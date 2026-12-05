@@ -52,9 +52,9 @@ describe('DOMContentLoaded initialization', () => {
             <div id="todo-dock-item" class="dock-item"></div>
             <div class="window" id="notes-window"><div id="notes-entries-list"></div></div>
             <div id="notes-dock-item" class="dock-item"></div>
-            <div class="window books-window notes-letter-window" id="books-window">
-                <div id="books-letter-title"></div>
-                <div id="books-letter-content"></div>
+            <div class="window list-window notes-letter-window" id="list-window">
+                <div id="list-letter-title"></div>
+                <div id="list-letter-content"></div>
             </div>
             <div class="window artwork-window lists-folder-window" id="lists-folder-window">
                 <div class="window-title"></div>
@@ -86,7 +86,7 @@ describe('DOMContentLoaded initialization', () => {
         await import('../applications/notes/notes-storage.js');
         await import('../applications/notes/notes.js');
         await import('../applications/lists/folders/books.js');
-        await import('../applications/lists/books.js');
+        await import('../applications/lists/lists.js');
         await import('../applications/lists/lists-folder.js');
         await import('../applications/terminal/terminal-app.js');
         await import('../applications/apod/apod.js');
@@ -110,7 +110,7 @@ describe('DOMContentLoaded initialization', () => {
         expect(window.SkyPanel).toBeDefined();
         expect(window.TodoApp).toBeDefined();
         expect(window.NotesApp).toBeDefined();
-        expect(window.BooksApp).toBeDefined();
+        expect(window.ListsApp).toBeDefined();
         expect(window.ListsFolderApp).toBeDefined();
         expect(window.TerminalApp).toBeDefined();
         expect(window.APODPanel).toBeDefined();

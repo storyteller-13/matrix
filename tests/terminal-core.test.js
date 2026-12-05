@@ -84,6 +84,13 @@ describe('createTerminal', () => {
         expect(run('ls .secrets').output).toBe('.secrets');
     });
 
+    it('hides WebP extensions in artwork listings', () => {
+        expect(run('ls /artwork').output)
+            .toBe('lion  love  memories  steinkirch  summer');
+        expect(run('ls -l /artwork').output).not.toContain('.webp');
+        expect(run('ls /artwork/love.webp').output).toBe('love');
+    });
+
     it('ls with several paths labels each block', () => {
         expect(run('ls /etc /bin').output).toBe('/etc:\nos-release\n\n/bin:\n');
     });
@@ -95,13 +102,15 @@ describe('createTerminal', () => {
     it('cat reads text, rejects directories, images and missing files', () => {
         expect(run('cat /etc/os-release').output).toContain('pretty_name');
         expect(run('cat /artwork').output).toBe('cat: /artwork: Is a directory');
-        expect(run('cat /artwork/love.jpg').output).toBe('cat: /artwork/love.jpg: binary file, use view');
+        expect(run('cat /artwork/love.webp').output).toBe('cat: /artwork/love.webp: binary file, use view');
         expect(run('cat nope').output).toBe('cat: nope: No such file or directory');
     });
 
     it('view returns an effect for pictures, with bare names looked up in artwork', () => {
-        expect(run('view love.jpg').effect).toEqual({ type: 'view', src: '/pages/artwork/love.jpg' });
-        expect(run('view ~/artwork/lion.jpg').effect).toEqual({ type: 'view', src: '/pages/artwork/lion.jpg' });
+        expect(run('view lion').effect).toEqual({ type: 'view', src: '/pages/artwork/lion.webp' });
+        expect(run('view artwork/lion').effect).toEqual({ type: 'view', src: '/pages/artwork/lion.webp' });
+        expect(run('view love.webp').effect).toEqual({ type: 'view', src: '/pages/artwork/love.webp' });
+        expect(run('view ~/artwork/lion.webp').effect).toEqual({ type: 'view', src: '/pages/artwork/lion.webp' });
         expect(run('view .secrets').output).toBe('view: .secrets: not a picture');
         expect(run('view nope.png').output).toBe('error: file does not exist: nope.png');
     });
@@ -141,7 +150,8 @@ describe('fun commands', () => {
 
     it('open returns an app effect, folder ids for lists, and errors for unknown names', () => {
         const shell = createTerminal();
-        expect(shell.execute('open books').effect).toEqual({ type: 'open', app: 'books' });
+        expect(shell.execute('open list').effect).toEqual({ type: 'open', app: 'list' });
+        expect(shell.execute('open books').effect).toEqual({ type: 'open', app: 'list' });
         expect(shell.execute('OPEN lists/adventures').effect).toEqual({ type: 'open', app: 'lists', folder: 'adventures' });
         expect(shell.execute('open terminal').output).toBe('open: unknown app: terminal');
         expect(shell.execute('open').output).toMatch(/missing app name/);
@@ -188,7 +198,7 @@ describe('fun commands', () => {
         clock = new Date(2026, 0, 1, 12, 2, 5);
         const text = shell.execute('neofetch').output;
         expect(text).toMatch(/^uptime:\s+2m 5s$/m);
-        expect(text).toMatch(/^artwork:\s+4 pictures$/m);
+        expect(text).toMatch(/^artwork:\s+5 pictures$/m);
         expect(text).toMatch(/^quotes:\s+2 thoughts$/m);
         const infoRows = text.split('\n').filter((line) => /^(?:os|uptime|artwork|quotes|notes|lists|mixtapes|todos):/.test(line));
         const valueColumns = infoRows.map((line) => line.indexOf(':') + line.match(/^.*?:\s+/)[0].split(':')[1].length);
@@ -212,7 +222,25 @@ describe('fun commands', () => {
         expect(text).toMatch(/^notes:\s+3 entries$/m);
         expect(text).toMatch(/^todos:\s+2 items$/m);
         expect(text).toMatch(/^lists:\s+\d+ entries$/m);
+        expect(text).toMatch(/^os:\s+MATRIX 2037\.13$/m);
         expect(text).not.toContain('anon@nullstar');
+    });
+
+    it('neofetch uses NULLSTAR system information in matrix mode and counts list folders', () => {
+        const getLists = () => ({
+            rootEntries: () => [
+                { id: 'guides', kind: 'folder', label: 'guides' },
+                { id: 'bookmark', kind: 'list', label: 'bookmark' },
+            ],
+            entriesForFolder: () => [
+                { id: 'guide-a', kind: 'list', label: 'guide a' },
+                { id: 'guide-b', kind: 'list', label: 'guide b' },
+            ],
+        });
+        const shell = createTerminal({ isMatrix: () => true, getLists, getQuotes: () => [] });
+        const text = shell.execute('neofetch').output;
+        expect(text).toMatch(/^os:\s+NULLSTAR 2037\.13$/m);
+        expect(text).toMatch(/^lists:\s+2 entries$/m);
     });
 
     it('sudo refuses politely', () => {
@@ -227,7 +255,8 @@ describe('fun commands', () => {
         expect(shell.execute('ls ~').output).toBe('.secrets');
         expect(shell.execute('grep friendships ~').output).toBe('~/.secrets:the future is about friendships.');
         expect(shell.execute('grep love ~').output).toBeNull();
-        expect(shell.execute('ls /artwork').output).toContain('love.jpg');
+        expect(shell.execute('ls /artwork').output).toContain('love');
+        expect(shell.execute('ls /artwork').output).not.toContain('.webp');
     });
 
     it('outside matrix mode the home folder lists everything', () => {
@@ -261,7 +290,7 @@ describe('fun commands', () => {
         expect(shell.execute('grep love ~').output).toBe("~/.secrets:let's be in love with life");
         expect(shell.execute('grep LOVE ~').output).toBeNull();
         expect(shell.execute('grep -i LOVE ~').output).toBe("~/.secrets:let's be in love with life");
-        expect(shell.execute('grep love /artwork').output).toBe('/artwork/love.jpg');
+        expect(shell.execute('grep love /artwork').output).toBe('/artwork/love.webp');
         expect(shell.execute('grep -z x').output).toBe("grep: invalid option -- 'z'");
         expect(shell.execute('grep').output).toBe('grep: missing pattern');
         expect(shell.execute('grep x /nope').output).toBe('grep: /nope: No such file or directory');

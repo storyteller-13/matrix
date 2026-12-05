@@ -1,11 +1,12 @@
 // Bump the version when the app shell changes shape. Old caches are deleted on activate.
-const CACHE_NAME = 'matrix-shell-v2';
+const CACHE_NAME = 'matrix-shell-v5';
 const APP_SHELL = [
     '/',
     '/index.html',
     '/main.js',
     '/core/actions.js',
     '/core/env.js',
+    '/core/date.js',
     '/core/storage.js',
     '/core/i18n.js',
     '/core/base-app.js',
@@ -32,7 +33,7 @@ const APP_SHELL = [
     '/applications/lists/folders/games.js',
     '/applications/lists/folders/friendships.js',
     '/applications/lists/folders/sublime.js',
-    '/applications/lists/books.js',
+    '/applications/lists/lists.js',
     '/applications/lists/podcast-player.js',
     '/applications/lists/lists-menu.js',
     '/applications/lists/lists-folder-data.js',
@@ -76,10 +77,11 @@ const APP_SHELL = [
     '/styles/responsive-touch-apps.css',
     '/assets/favicon.svg',
     '/assets/favicon-matrix.svg',
-    '/pages/artwork/memories.jpg',
-    '/pages/artwork/summer.jpg',
-    '/pages/artwork/love.jpg',
-    '/pages/artwork/lion.jpg',
+    '/pages/artwork/memories.webp',
+    '/pages/artwork/summer.webp',
+    '/pages/artwork/love.webp',
+    '/pages/artwork/lion.webp',
+    '/pages/artwork/steinkirch.webp',
 ];
 
 self.addEventListener('install', (event) => {

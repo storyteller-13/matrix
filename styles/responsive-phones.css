@@ -378,7 +378,7 @@
     }
 
     .notes-letter-window,
-    .books-window,
+    .list-window,
     .about-window {
         width: 100% !important;
         height: calc(100vh - 52px - 80px) !important;
@@ -392,9 +392,9 @@
         border-radius: 0;
     }
 
-    .books-window {
-        --books-max: calc(100dvh - 52px - 80px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-        --books-header: 54px;
+    .list-window {
+        --list-window-max: calc(100dvh - 52px - 80px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        --list-window-header: 54px;
         height: auto !important;
     }
 
@@ -442,7 +442,7 @@
     }
 
     .about-text {
-        font-size: 10px;
+        font-size: 11.5px;
         line-height: 1.4;
     }
 
@@ -507,3 +507,32 @@
     }
 }
 
+/* Music player on compact screens (phones and short landscape):
+   the box sizes to its content instead of stretching to the full available height,
+   so no empty space sits under the mixtape lists. Long lists scroll inside the player. */
+@media (max-width: 768px), (max-height: 500px) {
+    .calendar-box-content {
+        padding-bottom: 8px;
+    }
+
+    .music-player-content {
+        padding-bottom: 4px;
+    }
+
+    .music-player {
+        height: auto;
+    }
+
+    .music-player-content {
+        flex: 0 0 auto;
+        overflow: visible;
+    }
+
+    .music-song-list {
+        flex: 0 0 auto;
+        min-height: 0;
+        margin-top: 6px;
+        padding-top: 0;
+        overflow: visible;
+    }
+}

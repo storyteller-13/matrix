@@ -62,6 +62,14 @@ const LIST_ICONS = {
         '<path d="M12 17.4 V20.6 M8.8 20.6 H15.2" stroke="#E879A9" stroke-width="1.55" stroke-linecap="round"/>',
         '<path d="M10.9 7.1 L13.8 8.7 L10.9 10.3 Z" fill="#E879A9" stroke="#E879A9" stroke-width="0.7" stroke-linejoin="round"/>',
     ].join(''),
+    bridge: [
+        '<rect x="6.6" y="3.4" width="2.6" height="17.4" rx="0.7" fill="rgba(216, 70, 166, 0.18)" stroke="#E879A9" stroke-width="1.3"/>',
+        '<rect x="14.8" y="3.4" width="2.6" height="17.4" rx="0.7" fill="rgba(216, 70, 166, 0.18)" stroke="#E879A9" stroke-width="1.3"/>',
+        '<path d="M2.5 13 Q5.4 13 7.9 4.6 M16.1 4.6 Q18.6 13 21.5 13 M7.9 4.6 Q12 15.8 16.1 4.6" fill="none" stroke="#E879A9" stroke-width="1.35" stroke-linecap="round"/>',
+        '<path d="M10.4 9.4 V14.6 M12 11.4 V14.6 M13.6 9.4 V14.6" stroke="#E879A9" stroke-width="0.9" opacity="0.8"/>',
+        '<path d="M2 14.6 H22" fill="none" stroke="#E879A9" stroke-width="1.7" stroke-linecap="round"/>',
+        '<path d="M2.5 19.6 Q5 18.6 7.5 19.6 T12.5 19.6 T17.5 19.6 T21.5 19.6" fill="none" stroke="#E879A9" stroke-width="1" opacity="0.6"/>',
+    ].join(''),
 };
 
 class ListsFolderApp extends BaseApp {
@@ -97,11 +105,14 @@ class ListsFolderApp extends BaseApp {
 
     setupUrlRouting() {
         window.addEventListener('popstate', () => this.openFromUrl());
-        // Capture phase: runs before the window manager's close handler stops propagation.
-        this.window.addEventListener('click', (e) => {
-            if (!e.target.closest('.control.close')) return;
+        // The window manager fires "windowclose" for every close (close button, Enter on it, Escape).
+        const onClose = () => {
             this.writeFolderToUrl(null);
+        };
+        this.window.addEventListener('click', (e) => {
+            if (e.target.closest('.control.close')) onClose();
         }, true);
+        this.window.addEventListener('windowclose', onClose);
     }
 
     getFolderFromUrl() {
@@ -166,10 +177,10 @@ class ListsFolderApp extends BaseApp {
         if (!path) return;
         this.open(path);
         // A shared ?list= opens on top of the folder, not behind it.
-        const books = document.getElementById('books-window');
-        if (books && books.style.display !== 'none' && getComputedStyle(books).display !== 'none') {
-            if (window.bringToFront) window.bringToFront(books);
-            else window.WindowManager?.bringToFront?.(books);
+        const listWindow = document.getElementById('list-window');
+        if (listWindow && listWindow.style.display !== 'none' && getComputedStyle(listWindow).display !== 'none') {
+            if (window.bringToFront) window.bringToFront(listWindow);
+            else window.WindowManager?.bringToFront?.(listWindow);
         }
     }
 

@@ -7,6 +7,7 @@
 
 import './core/actions.js';
 import './core/env.js';
+import './core/date.js';
 import './core/storage.js';
 import './core/i18n.js';
 import './core/base-app.js';
@@ -40,7 +41,7 @@ import './applications/lists/folders/adventures.js';
 import './applications/lists/folders/games.js';
 import './applications/lists/folders/friendships.js';
 import './applications/lists/folders/sublime.js';
-import './applications/lists/books.js';
+import './applications/lists/lists.js';
 import './applications/lists/podcast-player.js';
 import './applications/lists/lists-menu.js';
 import './applications/lists/lists-folder-data.js';

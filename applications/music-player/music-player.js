@@ -1,3 +1,5 @@
+import { isNarrowViewport } from '../../core/env.js';
+
 /**
  * Music Player Application Module
  * Handles YouTube music player functionality
@@ -48,6 +50,8 @@ class MusicPlayer {
             close: 'music-close',
             title: 'music-title',
             soundtrackTitle: 'music-soundtrack-title',
+            previousSoundtrack: 'music-previous-soundtrack',
+            soundtrack2028Link: 'music-soundtrack-2028',
             prev: 'music-prev',
             next: 'music-next',
             songList: 'music-song-list'
@@ -84,6 +88,21 @@ class MusicPlayer {
     updateSoundtrackTitle() {
         const element = document.getElementById(this.selectors.soundtrackTitle);
         if (element) element.textContent = this.soundtrackTitle();
+
+        // The side links offer the two mixtapes that are not on screen, in year order.
+        const others = ['2026', '2027', '2028'].filter((id) => id !== this.soundtrackId);
+        const linkButtons = [
+            document.getElementById(this.selectors.previousSoundtrack),
+            document.getElementById(this.selectors.soundtrack2028Link)
+        ];
+        linkButtons.forEach((button, index) => {
+            if (!button) return;
+            const id = others[index];
+            button.style.display = id ? '' : 'none';
+            if (!id) return;
+            button.dataset.arg = id;
+            button.textContent = id;
+        });
     }
 
     /**
@@ -169,6 +188,7 @@ class MusicPlayer {
         this.setupUIControls();
         if (musicPlayer && this.shouldAutoOpen()) this.showPlayer(musicPlayer);
         this.updateSoundtrackTitle();
+        this.updateSongTitle();
         this.renderSongList();
         document.addEventListener('localechange', () => {
             this.updateSoundtrackTitle();
@@ -177,7 +197,7 @@ class MusicPlayer {
     }
 
     isMobile() {
-        return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px), (max-height: 500px)').matches;
+        return isNarrowViewport();
     }
 
     shouldAutoOpen() {

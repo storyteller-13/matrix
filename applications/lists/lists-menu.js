@@ -73,7 +73,7 @@ function fillSubmenu(menu, entries, app) {
     entries.forEach((entry, i) => {
         if (i > 0) menu.append(separator());
         if (entry.kind === 'list') {
-            menu.append(leafButton(entry.label, 'openBooksWindow', entry.id, app.listIconSvg(entry.icon, { gold: entry.gold })));
+            menu.append(leafButton(entry.label, 'openListWindow', entry.id, app.listIconSvg(entry.icon, { gold: entry.gold })));
         } else {
             menu.append(folderNode(entry, app));
         }

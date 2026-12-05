@@ -1,3 +1,6 @@
+import { isNarrowViewport } from '../../core/env.js';
+import { easternDateString } from '../../core/date.js';
+
 /**
  * Bird of the Day Module
  * Daily bird image panel (companion to APOD), sourced from iNaturalist + Wikipedia.
@@ -13,16 +16,7 @@ class BirdPanel {
     }
 
     easternDateString(offsetDays = 0) {
-        const parts = new Intl.DateTimeFormat('en-CA', {
-            timeZone: 'America/New_York',
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit'
-        }).formatToParts(new Date());
-        const year = Number(parts.find((p) => p.type === 'year').value);
-        const month = Number(parts.find((p) => p.type === 'month').value);
-        const day = Number(parts.find((p) => p.type === 'day').value);
-        return new Date(Date.UTC(year, month - 1, day + offsetDays)).toISOString().slice(0, 10);
+        return easternDateString(offsetDays);
     }
 
     dayOfYearFromDate(dateStr) {
@@ -55,7 +49,7 @@ class BirdPanel {
     }
 
     isMobile() {
-        return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px), (max-height: 500px)').matches;
+        return isNarrowViewport();
     }
 
     shouldAutoOpen() {

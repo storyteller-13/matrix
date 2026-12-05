@@ -343,7 +343,7 @@
 
 /* Curated lists on phones: keep the rating header whole, stack guide details, tighten cards. */
 @media (max-width: 480px) {
-    .books-table col.books-col-rating {
+    .lists-table col.lists-col-rating {
         width: 64px;
     }
 

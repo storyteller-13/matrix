@@ -63,14 +63,15 @@
 
 .about-role {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 800;
+    letter-spacing: 0.04em;
     color: #C084FC;
     text-align: center;
     margin-bottom: 14px;
 }
 
 .about-text {
-    font-size: 10px;
+    font-size: 11.5px;
     line-height: 1.45;
     color: var(--text);
     font-weight: 700;
@@ -113,39 +114,39 @@
 }
 
 /* Curated lists hug their content: short lists get a short window, long ones scroll inside
-   once they reach --books-max (the window cap); --books-header is the title bar plus borders. */
-.books-window {
-    --books-max: min(720px, calc(100dvh - var(--top-panel-height) - var(--dock-clearance)));
-    --books-header: 38px;
+   once they reach --list-window-max (the window cap); --list-window-header is the title bar plus borders. */
+.list-window {
+    --list-window-max: min(720px, calc(100dvh - var(--top-panel-height) - var(--dock-clearance)));
+    --list-window-header: 38px;
     width: min(780px, calc(100vw - 32px));
     height: auto;
 }
 
-.books-window--narrow {
+.list-window--narrow {
     width: min(560px, calc(100vw - 32px));
 }
 
-.books-window .window-content {
+.list-window .window-content {
     height: auto;
     overflow: hidden;
 }
 
-.books-window .letter-container {
+.list-window .letter-container {
     height: auto;
-    max-height: calc(var(--books-max) - var(--books-header));
+    max-height: calc(var(--list-window-max) - var(--list-window-header));
 }
 
-.books-window .letter-paper,
-.books-window .letter-body,
-.books-window .books-letter-text {
+.list-window .letter-paper,
+.list-window .letter-body,
+.list-window .list-letter-text {
     flex: 0 1 auto;
 }
 
-.books-window .letter-paper {
+.list-window .letter-paper {
     padding: 16px 20px 14px;
 }
 
-.books-window .letter-header {
+.list-window .letter-header {
     margin-bottom: 34px;
     padding-bottom: 0;
     border-bottom: none;
@@ -153,19 +154,19 @@
 }
 
 /* Title centred on the full letter width (so it lines up with the subtitle), share on the right. */
-.books-window .letter-header {
+.list-window .letter-header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: start;
 }
 
-.books-window .letter-share {
+.list-window .letter-share {
     grid-column: 3;
     grid-row: 1;
     justify-self: end;
 }
 
-.books-window .letter-title {
+.list-window .letter-title {
     grid-column: 2;
     grid-row: 1;
     margin-bottom: 0;
@@ -175,7 +176,7 @@
     text-align: center;
 }
 
-.books-letter-text {
+.list-letter-text {
     text-align: left;
     color: var(--text);
     overflow-y: auto;
@@ -184,7 +185,7 @@
     padding-right: 2px;
 }
 
-.books-tables {
+.lists-tables {
     display: flex;
     flex-direction: column;
     gap: 0;
@@ -192,29 +193,29 @@
 }
 
 /* Centered numbered lists (movie favorites): a narrow column with quieter chrome than the rated book tables. */
-.books-tables--centered > .books-award {
+.lists-tables--centered > .lists-award {
     width: min(100%, 520px);
     margin-inline: auto;
 }
 
 /* Center plain tables without changing their standard list appearance. */
-.books-tables--centered-plain {
+.lists-tables--centered-plain {
     display: flex;
     flex-direction: column;
     gap: 0;
     width: 100%;
 }
 
-.books-tables--centered-plain > .books-award {
+.lists-tables--centered-plain > .lists-award {
     width: min(100%, 420px);
     margin-inline: auto;
 }
 
-.books-tables--centered .books-award + .books-award {
+.lists-tables--centered .lists-award + .lists-award {
     margin-top: 14px;
 }
 
-.books-tables--centered .books-table--award {
+.lists-tables--centered .lists-table--award {
     width: 100%;
     background: rgba(255, 255, 255, 0.58);
     border: 1px solid rgba(255, 133, 162, 0.24);
@@ -223,7 +224,7 @@
     overflow: hidden;
 }
 
-.books-tables--centered .books-table--award thead th {
+.lists-tables--centered .lists-table--award thead th {
     padding: 12px 16px;
     background: linear-gradient(135deg, rgba(232, 121, 169, 0.18), rgba(192, 132, 252, 0.12));
     color: #B84F83;
@@ -232,53 +233,53 @@
     letter-spacing: 0.08em;
 }
 
-.books-tables--centered .books-table--award td {
+.lists-tables--centered .lists-table--award td {
     height: auto;
     padding: 11px 16px;
     border-bottom: 1px solid rgba(255, 133, 162, 0.16);
 }
 
-.books-tables--centered .books-table--award tbody tr:nth-child(even) {
+.lists-tables--centered .lists-table--award tbody tr:nth-child(even) {
     background: rgba(255, 245, 249, 0.55);
 }
 
-.books-tables--centered .books-table--award tbody tr:hover {
+.lists-tables--centered .lists-table--award tbody tr:hover {
     background: rgba(255, 133, 162, 0.11);
     transition: background-color 140ms ease;
 }
 
-.books-tables--centered .books-table--award td.books-col-rank {
+.lists-tables--centered .lists-table--award td.lists-col-rank {
     font-size: 13px;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
 /* The friendships movie list reads as two balanced cards on wide windows and stacks on phones. */
-.books-tables--two-up {
+.lists-tables--two-up {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: 14px;
 }
 
-.books-tables--two-up > .books-award {
+.lists-tables--two-up > .lists-award {
     min-width: 0;
     margin: 0;
 }
 
-.books-tables--two-up > .books-award + .books-award {
+.lists-tables--two-up > .lists-award + .lists-award {
     margin-top: 0;
 }
 
 /* Keep the familiar kids-movies table treatment, with matching widths and aligned headers. */
-.books-tables--two-up .books-table--plain {
+.lists-tables--two-up .lists-table--plain {
     width: 100%;
     background: rgba(255, 255, 255, 0.42);
     border: 1px solid rgba(255, 133, 162, 0.28);
     border-radius: 4px;
 }
 
-.books-tables--two-up .books-table--plain thead th {
+.lists-tables--two-up .lists-table--plain thead th {
     padding: 8px 12px;
     background: rgba(232, 121, 169, 0.14);
     color: #E879A9;
@@ -287,50 +288,50 @@
     letter-spacing: 0.04em;
 }
 
-.books-tables--two-up .books-table--plain td {
+.lists-tables--two-up .lists-table--plain td {
     padding: 8px 12px;
     line-height: 1.4;
     border-bottom-color: rgba(255, 133, 162, 0.14);
 }
 
-.books-tables--two-up .books-table--plain tbody tr:nth-child(even) {
+.lists-tables--two-up .lists-table--plain tbody tr:nth-child(even) {
     background: rgba(255, 245, 249, 0.55);
 }
 
-.books-tables--two-up .books-table--plain tbody tr:hover {
+.lists-tables--two-up .lists-table--plain tbody tr:hover {
     background: rgba(255, 133, 162, 0.12);
     transition: background-color 140ms ease;
 }
 
 @media (max-width: 620px) {
-    .books-tables--two-up {
+    .lists-tables--two-up {
         grid-template-columns: minmax(0, 1fr);
         gap: 12px;
     }
 }
 
 /* A trailing credit (director, year) after a list item's title. */
-.books-item-credit {
+.lists-item-credit {
     color: var(--text-muted);
     font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.03em;
 }
 
-.books-month {
+.lists-month {
     margin: 0;
     width: 100%;
 }
 
-.books-month + .books-month {
+.lists-month + .lists-month {
     margin-top: -6px;
 }
 
-.books-month + .books-month .books-table {
+.lists-month + .lists-month .lists-table {
     border-top: none;
 }
 
-.books-table {
+.lists-table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
@@ -341,32 +342,32 @@
     overflow: hidden;
 }
 
-.books-month:first-child .books-table {
+.lists-month:first-child .lists-table {
     border-radius: 4px 4px 0 0;
 }
 
-.books-month:last-child .books-table {
+.lists-month:last-child .lists-table {
     border-radius: 0 0 4px 4px;
 }
 
-.books-month:only-child .books-table {
+.lists-month:only-child .lists-table {
     border-radius: 4px;
 }
 
-.books-table col.books-col-title {
+.lists-table col.lists-col-title {
     width: 58%;
 }
 
-.books-table col.books-col-rating {
+.lists-table col.lists-col-rating {
     width: 16%;
 }
 
-.books-table col.books-col-notes {
+.lists-table col.lists-col-notes {
     width: 26%;
 }
 
-.books-table th,
-.books-table td {
+.lists-table th,
+.lists-table td {
     padding: 4px 8px;
     vertical-align: middle;
     border-bottom: 1px solid rgba(255, 133, 162, 0.14);
@@ -374,7 +375,7 @@
     overflow-wrap: break-word;
 }
 
-.books-table thead th {
+.lists-table thead th {
     background: rgba(232, 121, 169, 0.14);
     color: #E879A9;
     font-size: 11px;
@@ -384,69 +385,69 @@
     text-align: left;
 }
 
-.books-table thead th:first-child,
-.books-table td.books-col-title {
+.lists-table thead th:first-child,
+.lists-table td.lists-col-title {
     text-align: left;
     padding-left: 8px;
     padding-right: 8px;
 }
 
-.books-table thead th:nth-child(2),
-.books-table td.books-col-rating {
+.lists-table thead th:nth-child(2),
+.lists-table td.lists-col-rating {
     text-align: center;
 }
 
-.books-table thead th:nth-child(3),
-.books-table td.books-col-notes {
+.lists-table thead th:nth-child(3),
+.lists-table td.lists-col-notes {
     text-align: right;
     padding-left: 8px;
     padding-right: 8px;
 }
 
-.books-table tbody tr:nth-child(even) {
+.lists-table tbody tr:nth-child(even) {
     background: rgba(255, 245, 249, 0.55);
 }
 
-.books-table tbody tr:hover {
+.lists-table tbody tr:hover {
     background: rgba(255, 133, 162, 0.12);
 }
 
-.books-table tbody tr:last-child td {
+.lists-table tbody tr:last-child td {
     border-bottom: none;
 }
 
-.books-col-title {
+.lists-col-title {
     font-weight: 700;
     color: var(--text);
 }
 
-.books-col-title a,
-.books-col-notes a {
+.lists-col-title a,
+.lists-col-notes a {
     color: inherit;
     text-decoration: none;
     border-bottom: 1px solid rgba(232, 121, 169, 0.35);
 }
 
-.books-col-title a:hover,
-.books-col-notes a:hover {
+.lists-col-title a:hover,
+.lists-col-notes a:hover {
     color: #E879A9;
     border-bottom-color: #E879A9;
 }
 
-.books-col-rating {
+.lists-col-rating {
     color: #C084FC;
     font-weight: 800;
     font-size: 12px;
     white-space: nowrap;
 }
 
-.books-col-notes {
+.lists-col-notes {
     color: #5bbbf2;
     font-size: 11px;
     font-weight: 700;
 }
 
-.books-backlog {
+.lists-backlog {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -454,11 +455,11 @@
     margin-top: 22px;
 }
 
-.books-tables > .books-backlog:first-child {
+.lists-tables > .lists-backlog:first-child {
     margin-top: 0;
 }
 
-.books-subtitle {
+.lists-subtitle {
     margin: 0 0 14px;
     text-align: center;
     color: #C084FC;
@@ -467,19 +468,19 @@
     font-style: italic;
 }
 
-.books-subtitle a {
+.lists-subtitle a {
     color: inherit;
     text-decoration-color: rgba(192, 132, 252, 0.65);
     text-underline-offset: 2px;
 }
 
 /* The letter text keeps whitespace (pre-wrap); collapse template line breaks in award tables. */
-.books-subtitle,
-.books-award {
+.lists-subtitle,
+.lists-award {
     white-space: normal;
 }
 
-.books-award + .books-award {
+.lists-award + .lists-award {
     margin-top: 14px;
 }
 
@@ -713,15 +714,15 @@
     font-weight: 700;
 }
 
-.books-table.guide-table thead th,
-.books-table.guide-table td {
+.lists-table.guide-table thead th,
+.lists-table.guide-table td {
     text-align: left;
     overflow-wrap: normal;
     word-break: normal;
 }
 
-.books-table.guide-table th:first-child,
-.books-table.guide-table td:first-child {
+.lists-table.guide-table th:first-child,
+.lists-table.guide-table td:first-child {
     white-space: nowrap;
 }
 
@@ -751,7 +752,7 @@
 }
 
 /* Travel guides: a short line under a region's heading, after a place, and below a table. */
-.books-category-note {
+.lists-category-note {
     margin: 0;
     color: #C084FC;
     font-size: 12px;
@@ -760,17 +761,17 @@
     white-space: normal;
 }
 
-.books-category-note a {
+.lists-category-note a {
     color: inherit;
     text-decoration-color: rgba(192, 132, 252, 0.65);
     text-underline-offset: 2px;
 }
 
-.books-category-footnote {
+.lists-category-footnote {
     margin-top: 6px;
 }
 
-.books-item-note {
+.lists-item-note {
     color: #C084FC;
     font-style: italic;
 }

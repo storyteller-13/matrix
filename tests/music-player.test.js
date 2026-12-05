@@ -61,6 +61,7 @@ describe('MusicPlayer', () => {
         vi.stubGlobal('YT', yt);
         window.YT = yt;
         document.body.innerHTML = musicDom();
+        await import('../core/env.js');
         await import('../applications/music-player/music-player-storage.js');
         await import('../applications/music-player/music-player.js');
     });

@@ -1,6 +1,6 @@
 /**
  * Deep links: ?open=<app> opens that app's window on load, and ?open=<app>&item=<id> opens one item in it.
- * Example: ?open=books&item=books-2026, ?open=quotes, ?open=podcast&item=<episode id>.
+ * Example: ?open=list&item=books-2026, ?open=quotes, ?open=podcast&item=<episode id>.
  * (?folder= in the lists app keeps working on its own.)
  */
 import { APPS, openApp } from './app-catalog.js';
@@ -10,7 +10,8 @@ const ITEM_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /** The app and optional item in a query string, or null when there is no valid ?open=. */
 export function parseDeepLink(search) {
     const params = new URLSearchParams(search);
-    const app = (params.get('open') || '').toLowerCase();
+    const requestedApp = (params.get('open') || '').toLowerCase();
+    const app = requestedApp === 'books' ? 'list' : requestedApp;
     if (!APPS.some((entry) => entry.id === app)) return null;
     const item = params.get('item');
     return { app, item: item && ITEM_PATTERN.test(item) ? item : undefined };

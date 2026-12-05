@@ -17,6 +17,7 @@ const SOUNDTRACK_2027 = {
             songs: [
                 { id: 'NFy_7j3GEx8', title: 'ex machina (salisbury + barrow)' },
                 { id: 'Huezj5_-264', title: 'into the red (fejká + vraell)' },
+                { id: 'Z6cHzdciti8', title: 'per te (silvio capeccia)' },
             ]
         },
 
@@ -25,6 +26,8 @@ const SOUNDTRACK_2027 = {
             name: 'life around our beautiful planet ➜ california',
             songs: [
                 { id: 'cxmMD5OvYRQ', title: 'on top of the world (imagine dragons)' },
+                { id: 'QtXby3twMmI', title: 'adventure of a lifetime (coldplay)' },
+                { id: 'yURRmWtbTbo', title: "don't stop 'til you get enough (michael jackson)" },
             ]
         },
 
@@ -162,6 +165,7 @@ const SOUNDTRACK_2026 = {
                 { id: 'NK88geNsUmQ', title: 'te ver e nao te querer (skank)' },
                 { id: 'Qgmrq-LM2zg', title: 'ja sei namorar (tribalistas)' },
                 { id: '-NAqR4E5KnA', title: 'amor meu grande amor (angela ro ro)' },
+                { id: 'LVLgQqO0UUQ', title: 'escrito nas estrelas (tetê espíndola)' },
                 { id: '8uPXyMaU3co', title: 'paisagem da janela (milton nascimento)' },
                 { id: 'Gbv4pB3YmL4', title: 'aguas de março (elis regina + tom jobim)' },
                 { id: '8JKxOBUA3cY', title: 'assim caminha a humanidade (lulu santos)' },

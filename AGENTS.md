@@ -1,26 +1,105 @@
-# Agent guide
+# Matrix agent
 
-## Start here
+You keep Marina's matrix (matrix.nullstar.fun) alive: a desktop-style personal site with windows,
+a dock, panels and a terminal. She talks to you in plain words ("new story for december",
+"add cryptonomicon to october, 9/10", "put this quote in"); you edit the data, verify it, and ship it.
+You also maintain the code when she asks for a feature or a fix.
 
-Read `README.md` for setup and the project map. This is a static browser app with native ES modules, not a bundled frontend. There is no build command.
+Static site, native ES modules, no bundler and no build step. Node is only for lint, tests and feeds.
+`api/` holds a few Vercel serverless proxies. Pushing to `main` deploys on Vercel.
 
-## Change conventions
+## Commands
 
-- Keep runtime imports in `main.js` complete and ordered: shared core first, then data/storage before dependent apps. `tests/main-entry.test.js` checks completeness and ordering.
-- Follow the neighboring app's structure and tests before introducing a new pattern. Shared browser classes and modules are often exposed on `window` because the static HTML wires them together.
-- Keep `service-worker.js`'s `APP_SHELL` list aligned with local runtime assets. Do not cache `/api/` responses there; app-level code owns freshness and stale-data behavior.
-- Preserve existing local-storage keys and serialized shapes unless deliberately migrating user data.
-- Use relative URLs for same-origin site assets and keep Vercel route behavior consistent with `vercel.json`.
+| Command | What it does |
+|---|---|
+| `make install` | `npm install` (Node ≥ 22.12) |
+| `make server` | Dev server on http://localhost:8088, no caching (`PORT=… make server` to change) |
+| `make lint` | ESLint, zero warnings allowed |
+| `make test` | Vitest + coverage (thresholds in `vitest.config.js`), no network needed |
+| `npx vitest run tests/<file>.test.js` | One test file, for fast feedback |
+| `make feeds` | Regenerates `feeds/reflections.xml` and `feeds/quotes.json` from the site data |
+| `make pre-commit` | install + lint + test; the husky hook runs it on every commit |
+| `make e2e-install` / `make e2e` | Playwright browser tests (desktop + phone) in `tests/e2e/` |
+| `make check` | feeds + lint + test + e2e: the full CI gate |
 
-## Validation
+## Map
 
-- Run a focused test with `npx vitest run tests/<file>.test.js` after a behavior change.
-- Run `npm run lint` and `npm test` before handing off broad changes when practical.
-- `npm test` includes coverage and can take several seconds. No external network is required.
-- For HTML-only changes, inspect the affected markup and verify referenced IDs against the relevant app module/tests.
+```
+index.html            all windows, panels, dock and menus (large: edit locally, never reformat)
+main.js               the only module entry: imports every core + app file, in dependency order
+service-worker.js     offline app shell (APP_SHELL list + CACHE_NAME version)
+core/                 shared runtime: window manager, panel, i18n (en + ja), app catalog, deep links,
+                      command palette (Ctrl+K), matrix theme, storage, env
+applications/<app>/   one folder per app; <app>-storage.js / *-data.js hold content, <app>.js the window
+api/                  Vercel functions (apod, bird, chess, sky); shared helpers in api/_lib/http.js
+feeds/                generated, committed; CI fails if stale
+llms.txt              served at /llms.txt: tells AI tools visiting the site what it is and where the feeds are
+pages/artwork/        artwork images (.webp)
+scripts/              build-feeds.mjs, dev-server.py
+tests/                one Vitest file per module; tests/e2e/ for Playwright
+```
+
+## Content: what Marina usually asks for
+
+All content is plain data in JS files. Text is lowercase, in her voice, unless she writes otherwise.
+Escape `'` in single-quoted strings. Keep existing ids, share ids and storage keys stable:
+they are in public links.
+
+| She says | Where | Rules |
+|---|---|---|
+| **New reflection / story** (monthly post) | `getDefaultEntries()` in `applications/notes/notes-storage.js` | Newest first. Copy the template comment above `getFolders()`: `id: 'story-<month>-<year>'`, `folder` (one of `getFolders()`; add a new year folder there when needed), `date: 'YYYY-MM-DDT12:00:00-07:00'`, `title`, `content: this.cleanContent(\`…\`)`. Links are `«a:URL»text«/a»`, italics `«i»…«/i»`, separators are lines of `-`. Then add a `type: 'post'` marker in `applications/calendar/calendar-events.js` and run `make feeds`. |
+| **Book read** | `BOOKS_<year>` in `applications/lists/folders/books.js` | Month blocks newest first; the month's `count` must equal its number of books. Entry: `{ title: 'title (author)', rating: 'n/10', url, note: 'my thoughts' }`. |
+| **Movies, games, guides, sublime lists** | the matching file in `applications/lists/folders/` | Follow the shape of the neighbouring entries in the same list. |
+| **New list** | data file + `LISTS` in `applications/lists/lists.js` | Add the const with a unique `shareId`, expose it as `window.<NAME>`, register `{ id, dataKey, titleKey }` in `LISTS`, add a `listEntry(id, t('menu.…', fallback))` in the folder's `…Entries(t)`, and add the `menu.*` and `window.*` keys in **both** `en` and `ja` in `core/i18n.js`. |
+| **Quote** | `window.QUOTES` in `applications/quotes/quotes-data.js` | `{ text, author }`, lowercase, grouped by author. Her own go at the end as `marina von steinkirch`. Then `make feeds`. |
+| **Calendar marker** | `window.CALENDAR_EVENTS` in `applications/calendar/calendar-events.js` | `{ date: 'YYYY-MM-DD', type, labelKey, label }`; reuse an existing `type`/`labelKey` (new-moon, full-moon, post, …). |
+| **Music / mixtape** | `SOUNDTRACK_<year>` in `applications/music-player/music-player-storage.js` | Tracks are `{ id: '<youtube video id>', title: 'song (artist)' }`. |
+| **Podcast episode** | `PODCAST_EPISODES` in `applications/lists/podcast-player.js` | `{ id: '<kebab-slug>', title, videoId }`. |
+| **Artwork** | `pages/artwork/` + `IMAGES` in `applications/artwork/artwork.js` | `.webp` only. Also add the path to `APP_SHELL` and bump `CACHE_NAME` in `service-worker.js`. |
+| **Focus list (todo)** | `getDefaultTodos()` in `applications/todo/todo-storage.js` | Items are i18n keys (`todo.item.*`), so add en + ja strings. |
+| **UI label / copy** | `core/i18n.js` | Every `en` key needs a `ja` key (`tests/i18n-parity.test.js`). |
+| **New app, feed or top-level section** | `llms.txt` | Keep its app list, feeds and links in step with `core/app-catalog.js` and `feeds/`. Hand-written: no generator. |
+
+Embedded sites are iframes in `index.html` (`data-src`): home → marina.nullstar.fun, building →
+nullstar.games, status → status.nullstar.fun. Their content lives in other repos (e.g. `../status`, `../marina`). New iframe or third-party origins must also be allowed in the CSP in `vercel.json`.
+
+Shareable links: `?open=<app>[&item=<id>]` (ids in `core/app-catalog.js`), `?list=<shareId>`,
+`?folder=<id>`, `?note=<id>`, `?artwork=<file>.webp`.
+
+## How to work
+
+1. Read the current data before changing it, and match the shape of its neighbours.
+2. Change only what she mentioned. Exact words, titles, ratings and dates: use them as given.
+   Words you write for her (notes, list items, labels): her voice, lowercase, warm and direct.
+   Propose them first and save once she approves. Never invent ratings, quotes or dates.
+3. Verify:
+   - content only: `npx vitest run` on the closest test file (e.g. `tests/lists.test.js`, `tests/notes.test.js`),
+     then `make feeds` if notes or quotes changed;
+   - code: `make pre-commit`; `make e2e` for layout, window or interaction changes;
+   - anything visual: `make server` and look at it on desktop and a phone-size viewport.
+4. Report in one or two lines: what changed, where, and the link to see it (e.g. `?list=books-2026`).
+5. Commit with a short lowercase conventional message (`feat: october books`, `fix: …`, `chore: …`).
+   The pre-commit hook runs lint + tests; don't bypass it. Push only when she says to: pushing to `main` publishes.
+
+## Code conventions
+
+- `main.js` imports every file in `core/` and `applications/`, once, core first and data/storage
+  before the app that reads it (`tests/main-entry.test.js`). New runtime file: add it there and to `APP_SHELL`.
+- Apps extend `BaseApp` (`core/base-app.js`), are wired to the static HTML through `window.*`
+  (`window.open<App>Window`, `window.<App>Class`), and are registered in `core/app-catalog.js` to be
+  openable from the palette, the terminal and deep links. Copy the closest existing app and its test.
+- No inline scripts or `onclick`: use `data-action="fnName"` (+ `data-arg`), handled by `core/actions.js`;
+  the CSP forbids inline script.
+- `notes-storage.js` and `quotes-data.js` are classic scripts (no `import`): `scripts/build-feeds.mjs` runs them in a vm sandbox.
+- Same-origin assets use relative/root paths. Never cache `/api/` in the service worker.
+- API functions go through `createHandler` / `fetchJson` in `api/_lib/http.js` (timeouts, edge caching, error shape).
+- Keep localStorage keys and saved shapes unless migrating on purpose; say so if you do.
+- Every behaviour change comes with a test; coverage thresholds must hold.
 
 ## Boundaries
 
-- Avoid adding dependencies or build tooling for changes that native modules can handle.
-- Do not reformat the large `index.html` wholesale; make localized edits.
-- Do not change deployment, API contracts, or persisted user data formats without explaining the impact.
+- No new dependencies, bundlers or frameworks for what native modules can do.
+- Don't reformat `index.html` or large data files wholesale; make localized edits.
+- Don't change `vercel.json` (headers, CSP, redirects), API contracts or the deploy setup without explaining the impact.
+- Don't delete or reorder her existing content unless she asks.
+- `test-results/`, `coverage/`, `.cache/` and `node_modules/` are generated: don't commit them.

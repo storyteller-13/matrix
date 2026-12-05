@@ -41,7 +41,7 @@ export function listItems(app) {
             if (entry.kind === 'podcast') {
                 items.push({ label: entry.label, group: 'podcasts', fn: 'openPodcastEpisode', arg: entry.id });
             } else if (entry.kind === 'list') {
-                items.push({ label: entry.label, group, fn: 'openBooksWindow', arg: entry.id });
+                items.push({ label: entry.label, group, fn: 'openListWindow', arg: entry.id });
             } else if (entry.kind === 'folder') {
                 items.push({ label: entry.label, group, fn: 'openListsFolderWindow', arg: entry.id });
                 walk(app.entriesForFolder(entry.id), [...trail, entry.label]);

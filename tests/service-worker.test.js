@@ -111,7 +111,7 @@ describe('service worker', () => {
         await expect(response).resolves.toBe(cachedAsset);
     });
 
-    it('uses a new cache name so the stale v1 cache is removed on activate', () => {
-        expect(source).toMatch(/CACHE_NAME = 'matrix-shell-v2'/);
+    it('uses a new cache name so the previous cache is removed on activate', () => {
+        expect(source).toMatch(/CACHE_NAME = 'matrix-shell-v5'/);
     });
 });

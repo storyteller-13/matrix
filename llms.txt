@@ -1,0 +1,25 @@
+# marina von steinkirch's matrix
+
+> matrix.nullstar.fun is marina von steinkirch's personal site, built as a small desktop "operating system" in the browser: windows, a dock, panels and a terminal. it holds her monthly reflections (stories), curated lists (books, movies, games, travel guides), quotes, a music player, artwork and a few daily panels (astronomy picture, bird, chess puzzle, sky). content is lowercase and first person.
+
+the page is a single-page app, so most content is loaded by javascript. prefer the machine-readable feeds below. any window can be opened directly with a link: `?open=<app>` (apps: about, apod, artwork, bird, building, calendar, chess, home, lists, music, notes, podcast, quotes, sky, status, terminal, todo), a single list with `?list=<id>`, a reflection with `?note=<id>`, a lists folder with `?folder=<id>`.
+
+## Feeds
+
+- [reflections (rss)](https://matrix.nullstar.fun/feeds/reflections.xml): her monthly stories, newest first, with summaries and ids
+- [quotes (json)](https://matrix.nullstar.fun/feeds/quotes.json): every quote on the quotes panel, as `{ count, quotes: [{ text, author, link }] }`
+
+## Windows
+
+- [reflections](https://matrix.nullstar.fun/?open=notes): the stories, grouped by year and place
+- [curated lists](https://matrix.nullstar.fun/?open=lists): folders of books, movies, adventures, games, friendships and sublime
+- [books read in 2026](https://matrix.nullstar.fun/?list=books-2026): reading log by month, with ratings and links to her thoughts
+- [quotes](https://matrix.nullstar.fun/?open=quotes): the quotes panel
+- [about](https://matrix.nullstar.fun/?open=about): who she is
+
+## Related sites
+
+- [marina.nullstar.fun](https://marina.nullstar.fun/llms.txt): her home page and technical blog, with every post as Markdown (shown in the "home" window)
+- [status.nullstar.fun](https://status.nullstar.fun/): her current status (shown in the "status" window)
+- [nullstar.games](https://nullstar.games/): what she is building (shown in the "building" window)
+

@@ -13,27 +13,16 @@ const BOOKS_2026 = {
     shareId: 'books-2026',
     months: [
         {
-            id: 'november',
-            label: 'november',
-            count: 4,
-            books: [
-                { title: 'the divine invasion (philip k. dick)', rating: 'tba', url: '', note: 'my thoughts' },
-                { title: 'game programming patterns (b. nystrom)', url: '', rating: 'tba',  note: 'my thoughts' }, // https://gameprogrammingpatterns.com/
-                { title: 'machine learning systems (harvard edge)', url: '', rating: 'tba',  note: 'my thoughts' }, // https://github.com/harvard-edge/cs249r_book
-                { title: 'start doing graph theory (mikhail lavrov)', url: '', rating: 'tba',  note: 'my thoughts' }, // https://vertex.degree/
-            ]
-        },
-        {
             id: 'october',
             label: 'october',
-            count: 5,
+            count: 6,
             books: [
                 { title: 'cryptonomicon (neal stephenson)', rating: '9/10', url: 'https://gist.github.com/von-steinkirch/8e377166a33f5ced4a7662ff2788916a', note: 'my thoughts' },
                 { title: 'job-less utopia (marcus hutter)', rating: '8/10', url: 'https://gist.github.com/von-steinkirch/84dd53a6cb02ec6038661dee248cb7b5', note: 'my thoughts' },
                 { title: 'the road to general intelligence (j. swan et al.)', rating: '8/10', url: 'https://gist.github.com/von-steinkirch/030fbf9867ea362d2c5503434a44e4b9', note: 'my thoughts' },
                 { title: 'harness engineering (i. wijesiri)', rating: '8/10', url: 'https://marina.nullstar.fun/blog/book_harness_eng.html', note: 'my thoughts' },
                 { title: 'machine superintelligence (s. legg)', rating: '10/10', url: 'https://marina.nullstar.fun/blog/book_legg.html', note: 'my thoughts' },
-                { title: 'machine learning engineering (s. bekman)', rating: '10/10', url:'https://marina.nullstar.fun/blog/book_ml_eng.html', notes: 'my thoughts'}
+                { title: 'machine learning engineering (s. bekman)', rating: '10/10', url: 'https://marina.nullstar.fun/blog/book_ml_eng.html', note: 'my thoughts' },
             ]
         },
         {
@@ -378,6 +367,7 @@ const BOOKS_BACKLOG = {
         { title: 'exhalation: stories (ted chiang)' },
         { title: 'this is how you lose the time war (amal el-mohtar & max gladstone)' },
         { title: 'the time traveler’s almanac: a time travel anthology (ed. ann vandermeer & jeff vandermeer)' },
+        { title: 'the rise of endymion (dan simmons)' },
     ],
 };
 

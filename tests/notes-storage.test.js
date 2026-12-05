@@ -72,6 +72,13 @@ describe('NotesStorage', () => {
         expect(entry.read).toBe(false);
         expect(entry.italic).toBe(false);
         expect(entry.asciiArt).toBe(false);
+        expect(entry.folder).toBeNull();
+    });
+
+    it('assigns all existing notes to the 2026 brazil folder', () => {
+        const entries = new window.NotesStorage().load();
+        expect(entries.length).toBe(5);
+        expect(entries.every(entry => entry.folder === '2026 brazil')).toBe(true);
     });
 
     it('formatDate uses translated weekday names when I18n is present', () => {

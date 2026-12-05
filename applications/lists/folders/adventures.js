@@ -132,7 +132,7 @@ const CITIES_LIVED = {
         { city: 'port jefferson', where: 'ny' },
         { city: 'stony brook', where: 'ny' },
         { city: 'manhattan', where: 'ny' },
-        { city: 'san francisco', where: 'ca' },
+        { city: 'san francisco', where: 'ca', url: '?list=sf-13-things' },
         { city: 'cupertino', where: 'ca' },
         { city: 'honolulu', where: 'hi' },
         { city: 'north shore', where: 'hi' },

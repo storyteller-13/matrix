@@ -1,3 +1,5 @@
+import { isNarrowViewport } from '../../core/env.js';
+
 /**
  * Chess.com Daily Panel – fetches daily puzzle via API and renders board (no iframe)
  */
@@ -35,7 +37,7 @@ class ChessPanel {
   }
 
   isMobile() {
-    return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px), (max-height: 500px)').matches;
+    return isNarrowViewport();
   }
 
   shouldAutoOpen() {
@@ -122,16 +124,6 @@ class ChessPanel {
       }
       throw new Error('No FEN in response');
     } catch {
-      try {
-        const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://api.chess.com/pub/puzzle');
-        const data = await this.fetchPuzzle(proxyUrl);
-        const fen = this.extractFen(data);
-        if (fen) {
-          this.renderBoard(wrap, fen);
-          this.setLoading(false);
-          return;
-        }
-      } catch (_) {}
       this.setError();
     }
   }

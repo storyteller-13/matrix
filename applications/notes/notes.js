@@ -3,12 +3,20 @@
  * Self-contained notes application for creating and managing notes
  */
 
+// Unread mark: a small outlined envelope. Pink in the normal theme; matrix-theme.css turns it green.
+// The empty-folder message draws the same envelope in CSS (.notes-folder-empty::before).
+const UNREAD_ENVELOPE = `<svg class="notes-envelope" viewBox="0 0 24 18" width="22" height="17" aria-hidden="true" focusable="false">
+    <rect x="2" y="2" width="20" height="14" rx="3" fill="none" stroke="#E879A9" stroke-width="1.6"/>
+    <path d="M3.5 4.2 12 10 20.5 4.2" fill="none" stroke="#E879A9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
 class NotesApp extends BaseApp {
     constructor() {
         super({ windowId: 'notes-window', dockItemId: 'notes-dock-item' });
         this.storage = new NotesStorage();
         this.entries = [];
         this.entriesByDate = {};
+        this.entriesByFolder = {};
         this.elements = {};
         this.activeLetterEntry = null;
         this.shareResetTimer = null;
@@ -47,14 +55,16 @@ class NotesApp extends BaseApp {
 
         const letterWindow = document.getElementById('notes-letter-window');
         if (letterWindow) {
-            const closeBtn = letterWindow.querySelector('.control.close');
-            if (closeBtn) {
-                closeBtn.addEventListener('click', () => {
-                    this.activeLetterEntry = null;
-                    this.clearNoteFromUrl();
-                    this.resetShareButton();
-                });
-            }
+            // The window manager fires "windowclose" for every close (close button, Enter on it, Escape).
+            const onClose = () => {
+                this.activeLetterEntry = null;
+                this.clearNoteFromUrl();
+                this.resetShareButton();
+            };
+            letterWindow.addEventListener('click', (e) => {
+                if (e.target.closest('.control.close')) onClose();
+            }, true);
+            letterWindow.addEventListener('windowclose', onClose);
         }
 
         const { shareButton } = this.elements;
@@ -231,10 +241,40 @@ class NotesApp extends BaseApp {
         }
 
         this.groupEntriesByDate();
-        const sortedDates = this.getSortedDates();
-        entriesList.innerHTML = this.renderDateItems(sortedDates);
+        const folders = this.getFolderNames().map((folder) => {
+            const entriesByDate = this.entriesByFolder[folder] || {};
+            const count = Object.values(entriesByDate).flat().length;
+            const items = count > 0
+                ? this.renderDateItems(this.getSortedDates(entriesByDate), entriesByDate, folder)
+                : `<div class="notes-folder-empty">${window.I18n ? window.I18n.t('notes.empty') : 'no entries yet'}</div>`;
+            return `
+            <details class="notes-folder" data-folder="${this.escapeHtml(folder)}">
+                <summary class="notes-folder-title" data-count="${count}">${this.renderFolderTitle(this.getFolderTitle(folder))}</summary>
+                ${items}
+            </details>
+        `;
+        }).join('');
+        entriesList.innerHTML = `${this.renderDateItems(this.getSortedDates())}${folders}`;
         this.attachDateItemListeners(entriesList);
         this.updateBadge();
+    }
+
+    /** Declared folders first (they show even when empty), then any other folder a note names. */
+    getFolderNames() {
+        const declared = typeof this.storage.getFolders === 'function' ? this.storage.getFolders() : [];
+        return [...new Set([...declared, ...Object.keys(this.entriesByFolder)])];
+    }
+
+    getFolderTitle(folder) {
+        return typeof this.storage.getFolderTitle === 'function' ? this.storage.getFolderTitle(folder) : folder;
+    }
+
+    /** A leading year gets its own span so it can be colored apart from the rest of the title. */
+    renderFolderTitle(title) {
+        const match = String(title).match(/^(\d{4})(\s+)([\s\S]*)$/);
+        if (!match) return `<span class="notes-folder-name">${this.escapeHtml(title)}</span>`;
+        const [, year, space, rest] = match;
+        return `<span class="notes-folder-name"><span class="notes-folder-year">${year}</span>${space}${this.escapeHtml(rest)}</span>`;
     }
 
     renderEmptyState(container) {
@@ -248,33 +288,37 @@ class NotesApp extends BaseApp {
 
     groupEntriesByDate() {
         this.entriesByDate = {};
+        this.entriesByFolder = {};
         this.entries.forEach(entry => {
             const dateKey = this.storage.getDateKey(entry.createdAt);
-            if (!this.entriesByDate[dateKey]) {
-                this.entriesByDate[dateKey] = [];
+            const entriesByDate = entry.folder
+                ? (this.entriesByFolder[entry.folder] ||= {})
+                : this.entriesByDate;
+            if (!entriesByDate[dateKey]) {
+                entriesByDate[dateKey] = [];
             }
-            this.entriesByDate[dateKey].push(entry);
+            entriesByDate[dateKey].push(entry);
         });
     }
 
-    getSortedDates() {
+    getSortedDates(entriesByDate = this.entriesByDate) {
         // Keys are YYYY-MM-DD, so reverse string order puts the newest date first
-        return Object.keys(this.entriesByDate).sort((a, b) => b.localeCompare(a));
+        return Object.keys(entriesByDate).sort((a, b) => b.localeCompare(a));
     }
 
-    renderDateItems(sortedDates) {
+    renderDateItems(sortedDates, entriesByDate = this.entriesByDate, folder = null) {
         return sortedDates.map((dateKey) => {
-            const dateEntries = this.entriesByDate[dateKey];
+            const dateEntries = entriesByDate[dateKey];
             const firstEntry = dateEntries[0];
             const date = this.storage.formatDate(firstEntry.createdAt);
             const title = this.localizeEntry(firstEntry).title || '';
             const isRead = dateEntries.some(entry => entry.read === true);
 
-            // Show '✓' if read, otherwise show '🆕' if newest
-            const indicator = isRead ? '✓' : '💌';
+            // Show '✓' if read, otherwise a small envelope
+            const indicator = isRead ? '✓' : UNREAD_ENVELOPE;
 
             return `
-                <div class="notes-date-item ${isRead ? 'read' : ''}" data-date-key="${dateKey}" data-note-id="${this.escapeHtml(firstEntry.id)}">
+                <div class="notes-date-item ${isRead ? 'read' : ''}" data-date-key="${dateKey}"${folder ? ` data-folder="${this.escapeHtml(folder)}"` : ''} data-note-id="${this.escapeHtml(firstEntry.id)}">
                     <div class="notes-read-indicator">${indicator}</div>
                     <span class="notes-date-text">${this.escapeHtml(date)}</span>
                     ${title ? `<span class="notes-date-title">${this.escapeHtml(title)}</span>` : ''}
@@ -288,7 +332,9 @@ class NotesApp extends BaseApp {
             item.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const dateKey = item.getAttribute('data-date-key');
-                const dateEntries = this.entriesByDate[dateKey];
+                const folder = item.getAttribute('data-folder');
+                const entriesByDate = folder ? this.entriesByFolder[folder] : this.entriesByDate;
+                const dateEntries = entriesByDate?.[dateKey];
                 if (dateEntries && dateEntries.length > 0) {
                     this.openLetterWindow(dateEntries[0]);
                 }

@@ -1,3 +1,5 @@
+import { isNarrowViewport } from '../../core/env.js';
+
 /**
  * Calendar Panel – current-month grid with moon / post markers.
  */
@@ -81,7 +83,7 @@ class CalendarPanel {
     }
 
     isMobile() {
-        return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px), (max-height: 500px)').matches;
+        return isNarrowViewport();
     }
 
     bringToFront() {
@@ -131,6 +133,7 @@ class CalendarPanel {
     }
 
     eventLabel(ev) {
+        if (!ev.labelKey) return ev.label || '';
         return this.t(ev.labelKey, ev.label || '');
     }
 

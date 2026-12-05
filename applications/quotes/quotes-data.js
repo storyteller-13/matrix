@@ -924,6 +924,7 @@ window.QUOTES = [
     { text: 'if i had to describe myself in one sentence: i come from the future.', author: 'marina von steinkirch' },
     { text: 'i have a binary rule for publishing writings: either you take your time to make sure it’s perfect, or you put it out fast and iterate publicly, like in open-source development. the first is perfectionism; the second is pragmatism.', author: 'marina von steinkirch' },
     { text: 'if you consider yourself a serious researcher, it’s essential to read the original sources.', author: 'marina von steinkirch' },
+    { text: 'i really really really cannot stand fake people.', author: 'marina von steinkirch' },
     // rules of fame series
     { text: 'rule #1 of fame: it\'s a never-ending mixture of excruciating pain and heavy dopamine hits to your ego.', author: 'marina von steinkirch'},
     { text: 'rule #2 of fame: there will never be any privacy anymore unless you find a way to become unfamous again.', author: 'marina von steinkirch'},

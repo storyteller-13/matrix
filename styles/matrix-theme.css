@@ -162,6 +162,16 @@ html.matrix-theme svg [fill="rgba(255, 245, 249, 0.9)"] {
     fill: var(--mx-text);
 }
 
+/* Reflections: the envelopes (unread mark and empty folder) glow green. */
+html.matrix-theme .notes-envelope,
+html.matrix-theme .notes-folder-empty::before {
+    filter: drop-shadow(0 0 3px var(--mx-glow));
+}
+
+html.matrix-theme .notes-folder-empty::before {
+    background-color: var(--mx-bright);
+}
+
 html.matrix-theme svg [fill^="rgba(216, 70, 166"] {
     fill: rgba(18, 246, 87, 0.18);
 }

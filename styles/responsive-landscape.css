@@ -192,7 +192,7 @@
     .home-window,
     .artwork-window,
     .notes-letter-window,
-    .books-window,
+    .list-window,
     .about-window {
         width: 95%;
         height: calc(100dvh - 44px - 70px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
@@ -204,9 +204,9 @@
         transform: translateX(-50%);
     }
 
-    .books-window {
-        --books-max: calc(100dvh - 44px - 70px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-        --books-header: 46px;
+    .list-window {
+        --list-window-max: calc(100dvh - 44px - 70px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        --list-window-header: 46px;
         height: auto;
     }
 

@@ -1,5 +1,5 @@
 /**
- * Chess panel – FEN parsing, board render, fetch fallbacks, and visibility
+ * Chess panel – FEN parsing, board render, fetch failures, and visibility
  */
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 
@@ -78,24 +78,19 @@ describe('ChessPanel', () => {
         expect(document.getElementById('chess-error').style.display).toBe('none');
     });
 
-    it('loadPuzzle falls back to the proxy then shows an error', async () => {
+    it('loadPuzzle shows an error after the primary request fails without a proxy retry', async () => {
+        const autoOpen = vi.spyOn(window.Env, 'shouldAutoOpenDesktopPanels').mockReturnValue(false);
+        const panel = new window.ChessPanelClass();
+        autoOpen.mockRestore();
+
         global.fetch = vi.fn()
             .mockRejectedValueOnce(new Error('primary'))
             .mockResolvedValueOnce({ ok: true, json: async () => ({ title: 'no fen' }) });
-        const panel = new window.ChessPanelClass();
         await panel.loadPuzzle();
         expect(document.getElementById('chess-error').style.display).toBe('block');
         expect(document.getElementById('chess-puzzle-content').style.display).toBe('none');
-    });
-
-    it('loadPuzzle recovers via the allorigins proxy', async () => {
-        const panel = new window.ChessPanelClass();
-        global.fetch = vi.fn()
-            .mockResolvedValueOnce({ ok: false, statusText: 'fail' })
-            .mockResolvedValueOnce({ ok: true, json: async () => ({ fen: START_FEN }) });
-        await panel.loadPuzzle();
-        expect(document.getElementById('chess-board-wrap').querySelectorAll('.cell').length).toBe(64);
-        expect(fetch.mock.calls.some((call) => String(call[0]).includes('allorigins'))).toBe(true);
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(fetch).toHaveBeenCalledWith(panel.apiUrl, { headers: { Accept: 'application/json' } });
     });
 
     it('loadPuzzle returns early without wrap or content nodes', async () => {

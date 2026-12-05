@@ -76,7 +76,7 @@ describe('terminal keys', () => {
         type('cat /artwork/');
         press('Tab');
         expect(input().value).toBe('cat /artwork/');
-        expect(lastOutput()).toBe('/artwork/lion.jpg  /artwork/love.jpg  /artwork/memories.jpg  /artwork/summer.jpg');
+        expect(lastOutput()).toBe('/artwork/lion.webp  /artwork/love.webp  /artwork/memories.webp  /artwork/steinkirch.webp  /artwork/summer.webp');
         type('');
     });
 
@@ -114,9 +114,9 @@ describe('terminal keys', () => {
             get src() { return this._src; }
         }
         vi.stubGlobal('Image', OkImage);
-        enter('view love.jpg');
+        enter('view love.webp');
         await Promise.resolve();
-        expect(window.ArtworkApp.openImage).toHaveBeenCalledWith('/pages/artwork/love.jpg');
+        expect(window.ArtworkApp.openImage).toHaveBeenCalledWith('/pages/artwork/love.webp');
         vi.unstubAllGlobals();
         delete window.ArtworkApp;
     });
@@ -130,14 +130,14 @@ describe('terminal fun commands in the UI', () => {
 
     it('open calls the window function for the app', async () => {
         vi.resetModules();
-        window.openBooksWindow = vi.fn();
+        window.openListWindow = vi.fn();
         window.openListsFolderWindow = vi.fn();
         await import('../applications/terminal/terminal.js');
         enter('open books');
-        expect(window.openBooksWindow).toHaveBeenCalledWith();
+        expect(window.openListWindow).toHaveBeenCalledWith();
         enter('open lists/adventures');
         expect(window.openListsFolderWindow).toHaveBeenCalledWith('adventures');
-        delete window.openBooksWindow;
+        delete window.openListWindow;
         delete window.openListsFolderWindow;
     });
 

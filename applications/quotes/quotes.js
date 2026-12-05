@@ -1,3 +1,5 @@
+import { isNarrowViewport } from '../../core/env.js';
+
 /**
  * Quotes Panel – random quote from the curated list.
  */
@@ -53,7 +55,7 @@ class QuotesPanel {
     }
 
     isMobile() {
-        return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px), (max-height: 500px)').matches;
+        return isNarrowViewport();
     }
 
     showBox() {

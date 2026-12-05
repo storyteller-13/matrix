@@ -5,14 +5,14 @@ import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import { searchItems, buildItems, listItems, runItem } from '../core/command-palette.js';
 
 const sample = [
-    { label: 'books', group: 'apps', fn: 'openBooksWindow' },
-    { label: 'my favorite books', group: 'lists', fn: 'openBooksWindow', arg: 'x' },
+    { label: 'list', group: 'apps', fn: 'openListWindow' },
+    { label: 'my favorite books', group: 'lists', fn: 'openListWindow', arg: 'x' },
     { label: 'chess puzzle', group: 'apps', fn: 'openChessWindow' },
 ];
 
 describe('searchItems', () => {
     it('matches every word and ranks labels that start with the first word first', () => {
-        expect(searchItems(sample, 'book').map((i) => i.label)).toEqual(['books', 'my favorite books']);
+        expect(searchItems(sample, 'list').map((i) => i.label)).toEqual(['list', 'my favorite books']);
         expect(searchItems(sample, 'favorite book').map((i) => i.label)).toEqual(['my favorite books']);
         expect(searchItems(sample, 'nothing here')).toEqual([]);
     });
@@ -22,7 +22,7 @@ describe('searchItems', () => {
     });
 
     it('returns the first items for an empty query', () => {
-        expect(searchItems(sample, '  ', 2).map((i) => i.label)).toEqual(['books', 'my favorite books']);
+        expect(searchItems(sample, '  ', 2).map((i) => i.label)).toEqual(['list', 'my favorite books']);
     });
 });
 
@@ -46,7 +46,7 @@ describe('buildItems and listItems', () => {
         expect(item.label.endsWith('…')).toBe(true);
     });
 
-    it('walks the lists folder: lists open their book window, folders their folder, episodes their episode', () => {
+    it('walks the lists folder: lists open their list window, folders their folder, episodes their episode', () => {
         const app = {
             rootEntries: () => [
                 { id: 'books', label: 'books', kind: 'folder' },
@@ -59,7 +59,7 @@ describe('buildItems and listItems', () => {
         };
         const items = listItems(app);
         expect(items).toContainEqual({ label: 'books', group: 'lists', fn: 'openListsFolderWindow', arg: 'books' });
-        expect(items).toContainEqual({ label: 'books i read in 2026', group: 'lists › books', fn: 'openBooksWindow', arg: 'books-2026' });
+        expect(items).toContainEqual({ label: 'books i read in 2026', group: 'lists › books', fn: 'openListWindow', arg: 'books-2026' });
         expect(items).toContainEqual({ label: 'episode one', group: 'podcasts', fn: 'openPodcastEpisode', arg: 'ep-1' });
         expect(listItems(undefined)).toEqual([]);
     });
@@ -70,21 +70,21 @@ describe('buildItems and listItems', () => {
     });
 
     it('runs apps and optional window functions with or without arguments', () => {
-        window.openBooksWindow = vi.fn();
-        expect(runItem({ app: 'books' })).toBe(true);
-        expect(runItem({ fn: 'openBooksWindow', arg: 'favorites' })).toBe(true);
-        expect(window.openBooksWindow).toHaveBeenCalledWith('favorites');
-        expect(runItem({ fn: 'openBooksWindow' })).toBe(true);
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith();
+        window.openListWindow = vi.fn();
+        expect(runItem({ app: 'list' })).toBe(true);
+        expect(runItem({ fn: 'openListWindow', arg: 'favorites' })).toBe(true);
+        expect(window.openListWindow).toHaveBeenCalledWith('favorites');
+        expect(runItem({ fn: 'openListWindow' })).toBe(true);
+        expect(window.openListWindow).toHaveBeenLastCalledWith();
         expect(runItem({ fn: 'missingWindow' })).toBe(false);
-        window.openBooksWindow = null;
-        expect(runItem({ fn: 'openBooksWindow' })).toBe(false);
+        window.openListWindow = null;
+        expect(runItem({ fn: 'openListWindow' })).toBe(false);
     });
 });
 
 describe('Ctrl+K palette', () => {
     beforeAll(async () => {
-        window.openBooksWindow = vi.fn();
+        window.openListWindow = vi.fn();
         window.openQuotesWindow = vi.fn();
         window.QUOTES = [{ text: 'what you seek is seeking you.', author: 'rumi' }];
         await import('../core/command-palette.js');
@@ -109,11 +109,11 @@ describe('Ctrl+K palette', () => {
     });
 
     it('Escape closes without running anything', () => {
-        window.openBooksWindow.mockClear();
+        window.openListWindow.mockClear();
         press('k', { ctrlKey: true });
         input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         expect(document.querySelector('.command-palette').hidden).toBe(true);
-        expect(window.openBooksWindow).not.toHaveBeenCalled();
+        expect(window.openListWindow).not.toHaveBeenCalled();
     });
 
     it('shows a message when nothing matches', () => {
@@ -132,7 +132,7 @@ describe('Ctrl+K palette keyboard and mouse', () => {
     beforeEach(() => {
         document.querySelectorAll('.command-palette').forEach((el) => el.remove());
         window.openQuotesWindow = vi.fn();
-        window.openBooksWindow = vi.fn();
+        window.openListWindow = vi.fn();
         window.QUOTES = [{ text: 'a', author: 'x' }, { text: 'b', author: 'y' }];
     });
 
@@ -152,10 +152,10 @@ describe('Ctrl+K palette keyboard and mouse', () => {
 
     it('clicking a result runs it and clicking the backdrop closes the palette', () => {
         press('k', { ctrlKey: true });
-        input().value = 'books';
+        input().value = 'list';
         input().dispatchEvent(new Event('input'));
         document.querySelector('.command-palette-result').click();
-        expect(window.openBooksWindow).toHaveBeenCalled();
+        expect(window.openListWindow).toHaveBeenCalled();
 
         press('k', { ctrlKey: true });
         document.querySelector('.command-palette').dispatchEvent(new MouseEvent('click', { bubbles: true }));

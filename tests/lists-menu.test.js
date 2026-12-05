@@ -20,10 +20,10 @@ describe('generated lists menu', () => {
         document.body.innerHTML = `
             <div class="window artwork-window lists-folder-window" id="lists-folder-window"><div class="file-list"></div></div>
             <div id="lists-folder-dock-item" class="dock-item"><span id="lists-folder-count-badge"></span></div>
-            <div id="books-window" class="window"></div>
+            <div id="list-window" class="window"></div>
             <div class="menu-submenu"><div id="lists-menu-root"></div></div>
         `;
-        window.openBooksWindow = () => {};
+        window.openListWindow = () => {};
         await import('../core/base-app.js');
         await import('../applications/lists/podcast-player.js');
         await import('../applications/lists/lists-folder.js');

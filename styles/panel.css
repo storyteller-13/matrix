@@ -257,10 +257,8 @@
 }
 
 .menu-separator {
-    height: 1px;
-    background: rgba(255, 133, 162, 0.2);
+    height: 0;
     margin: 6px 12px;
-    box-shadow: var(--shadow-soft);
 }
 
 /* Submenu: parent row and flyout to the right */
@@ -351,10 +349,6 @@
 .menu-submenu .menu-submenu-arrow {
     font-size: 10px;
     margin-left: 2px;
-}
-
-.menu-submenu .menu-separator {
-    margin: 3px 8px;
 }
 
 .menu-submenu .menu-submenu {

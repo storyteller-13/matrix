@@ -2,12 +2,13 @@
  * Curated lists window
  */
 
-const BOOK_LISTS = [
+const LISTS = [
     { id: 'books-2026', dataKey: 'BOOKS_2026', titleKey: 'window.books' },
     { id: 'books-2027', dataKey: 'BOOKS_2027', titleKey: 'window.books2027' },
     { id: 'books-backlog', dataKey: 'BOOKS_BACKLOG', titleKey: 'window.booksBacklog' },
     { id: 'kids-books', dataKey: 'KIDS_BOOKS', titleKey: 'window.kidsBooks' },
     { id: 'smile-top-10-2026', dataKey: 'SMILE_TOP_10_2026', titleKey: 'window.smileTop102026' },
+    { id: 'sf-13-things', dataKey: 'SF_13_THINGS', titleKey: 'window.sf13Things' },
     { id: 'zeitgeist-2026', dataKey: 'ZEITGEIST_2026', titleKey: 'window.zeitgeist2026', subtitleKey: 'lists.zeitgeistReveal' },
     { id: 'kids-movies', dataKey: 'KIDS_MOVIES', titleKey: 'window.kidsMovies' },
     { id: 'strangers-friendships-movies', dataKey: 'STRANGERS_FRIENDSHIPS_MOVIES', titleKey: 'window.strangersFriendshipsMovies' },
@@ -26,22 +27,22 @@ const BOOK_LISTS = [
     { id: 'cities-lived', dataKey: 'CITIES_LIVED', titleKey: 'window.citiesLived' },
     { id: 'countries-explored', dataKey: 'COUNTRIES_EXPLORED', titleKey: 'window.countriesExplored' },
 ];
-const DEFAULT_BOOK_LIST = 'books-2026';
+const DEFAULT_LIST = 'books-2026';
 
-class BooksApp extends BaseApp {
+class ListsApp extends BaseApp {
     constructor() {
-        super({ windowId: 'books-window' });
+        super({ windowId: 'list-window' });
         this.elements = {};
         this.shareResetTimer = null;
         this.syncingFromUrl = false;
         this.shareOpen = false;
-        this.listId = DEFAULT_BOOK_LIST;
+        this.listId = DEFAULT_LIST;
         this.init();
     }
 
     /** Known lists whose data is loaded, keyed by their share id. */
     lists() {
-        return BOOK_LISTS
+        return LISTS
             .map((list) => ({ ...list, data: window[list.dataKey], id: window[list.dataKey]?.shareId || list.id }))
             .filter((list) => list.data);
     }
@@ -56,7 +57,7 @@ class BooksApp extends BaseApp {
     }
 
     get shareId() {
-        return this.currentList()?.id || DEFAULT_BOOK_LIST;
+        return this.currentList()?.id || DEFAULT_LIST;
     }
 
     init() {
@@ -73,19 +74,23 @@ class BooksApp extends BaseApp {
     }
 
     cacheElements() {
-        this.elements.shareButton = document.getElementById('books-letter-share');
+        this.elements.shareButton = document.getElementById('list-letter-share');
     }
 
     setupShareRouting() {
         window.addEventListener('popstate', () => this.openListFromUrl());
 
         if (this.window) {
-            this.window.addEventListener('click', (e) => {
-                if (!e.target.closest('.control.close')) return;
+            const onClose = () => {
                 this.shareOpen = false;
                 this.clearListFromUrl();
                 this.resetShareButton();
+            };
+            // Clicking the close button, and the window manager's "windowclose" (also fired by Enter and Escape).
+            this.window.addEventListener('click', (e) => {
+                if (e.target.closest('.control.close')) onClose();
             }, true);
+            this.window.addEventListener('windowclose', onClose);
         }
 
         const { shareButton } = this.elements;
@@ -226,7 +231,8 @@ class BooksApp extends BaseApp {
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     renderBookTitle(book) {
@@ -249,18 +255,18 @@ class BooksApp extends BaseApp {
                 notes = this.escapeHtml(book.note);
             }
             return `<tr>
-                <td class="books-col-title">${this.renderBookTitle(book)}</td>
-                <td class="books-col-rating">${rating}</td>
-                <td class="books-col-notes">${notes}</td>
+                <td class="lists-col-title">${this.renderBookTitle(book)}</td>
+                <td class="lists-col-rating">${rating}</td>
+                <td class="lists-col-notes">${notes}</td>
             </tr>`;
         }).join('');
 
-        return `<section class="books-month">
-            <table class="books-table">
+        return `<section class="lists-month">
+            <table class="lists-table">
                 <colgroup>
-                    <col class="books-col-title">
-                    <col class="books-col-rating">
-                    <col class="books-col-notes">
+                    <col class="lists-col-title">
+                    <col class="lists-col-rating">
+                    <col class="lists-col-notes">
                 </colgroup>
                 <thead>
                     <tr>
@@ -283,12 +289,12 @@ class BooksApp extends BaseApp {
             const cell = item.url
                 ? `<a href="${this.escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${title}</a>`
                 : title;
-            return `<tr><td class="books-col-title">${cell}</td></tr>`;
+            return `<tr><td class="lists-col-title">${cell}</td></tr>`;
         }).join('');
-        const headingHtml = heading ? `<h2 class="books-backlog-title">${label}</h2>` : '';
-        return `<section class="books-backlog" id="books-backlog">
+        const headingHtml = heading ? `<h2 class="lists-backlog-title">${label}</h2>` : '';
+        return `<section class="lists-backlog" id="books-backlog">
             ${headingHtml}
-            <table class="books-table books-table--backlog">
+            <table class="lists-table lists-table--backlog">
                 <tbody>${rows}</tbody>
             </table>
         </section>`;
@@ -306,21 +312,21 @@ class BooksApp extends BaseApp {
             const entry = items[i];
             const item = typeof entry === 'string' ? { title: entry } : (entry || {});
             const title = item.title ? this.renderBookTitle(item) : '';
-            const credit = item.credit ? ` <span class="books-item-credit">${this.escapeHtml(item.credit)}</span>` : '';
+            const credit = item.credit ? ` <span class="lists-item-credit">${this.escapeHtml(item.credit)}</span>` : '';
             return `<tr>
-                <td class="books-col-rank">${i + 1}</td>
-                <td class="books-col-title">${title}${credit}</td>
+                <td class="lists-col-rank">${i + 1}</td>
+                <td class="lists-col-title">${title}${credit}</td>
             </tr>`;
         }).join('');
 
         const heading = category.hideHeading ? '' : `<thead>
                     <tr><th scope="col" colspan="2">${label}</th></tr>
                 </thead>`;
-        return `<section class="books-award">
-            <table class="books-table books-table--award">
+        return `<section class="lists-award">
+            <table class="lists-table lists-table--award">
                 <colgroup>
-                    <col class="books-col-rank">
-                    <col class="books-col-title">
+                    <col class="lists-col-rank">
+                    <col class="lists-col-title">
                 </colgroup>
                 ${heading}
                 <tbody>${rows}</tbody>
@@ -374,25 +380,25 @@ class BooksApp extends BaseApp {
     renderPlainCategory(label, items, category = {}) {
         const rows = items.map((entry) => {
             const item = typeof entry === 'string' ? { title: entry } : (entry || {});
-            const note = item.note ? `<span class="books-item-note"> → ${this.escapeHtml(item.note)}</span>` : '';
-            const credit = item.credit ? ` <span class="books-item-credit">${this.escapeHtml(item.credit)}</span>` : '';
-            return `<tr><td class="books-col-title">${item.title ? this.renderBookTitle(item) : ''}${credit}${note}</td></tr>`;
+            const note = item.note ? `<span class="lists-item-note"> → ${this.escapeHtml(item.note)}</span>` : '';
+            const credit = item.credit ? ` <span class="lists-item-credit">${this.escapeHtml(item.credit)}</span>` : '';
+            return `<tr><td class="lists-col-title">${item.title ? this.renderBookTitle(item) : ''}${credit}${note}</td></tr>`;
         }).join('');
         const source = category.source?.url && category.source?.label
             ? `<a href="${this.escapeHtml(category.source.url)}" target="_blank" rel="noopener noreferrer">${this.escapeHtml(category.source.label)}</a>`
             : '';
         const noteRow = !category.hideHeading && (category.note || source)
-            ? `<tr><td class="books-category-note">${source || this.escapeHtml(category.note)}</td></tr>`
+            ? `<tr><td class="lists-category-note">${source || this.escapeHtml(category.note)}</td></tr>`
             : '';
         const footnote = category.footnote
-            ? `<p class="books-category-note books-category-footnote">${this.escapeHtml(category.footnote)}</p>`
+            ? `<p class="lists-category-note lists-category-footnote">${this.escapeHtml(category.footnote)}</p>`
             : '';
         const heading = category.hideHeading ? '' : `<thead>
                     <tr><th scope="col">${label}</th></tr>
                     ${noteRow}
                 </thead>`;
-        return `<section class="books-award">
-            <table class="books-table books-table--award books-table--plain">
+        return `<section class="lists-award">
+            <table class="lists-table lists-table--award lists-table--plain">
                 ${heading}
                 <tbody>${rows}</tbody>
             </table>${footnote}
@@ -410,7 +416,7 @@ class BooksApp extends BaseApp {
             const rows = (section.table.rows || [])
                 .map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('');
             const caption = section.table.caption ? `<caption>${esc(section.table.caption)}</caption>` : '';
-            table = `<table class="books-table guide-table">${caption}<thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+            table = `<table class="lists-table guide-table">${caption}<thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
         }
         const detailRows = (section.details || []).map((detail) => {
             const value = detail.url
@@ -471,8 +477,12 @@ class BooksApp extends BaseApp {
         if (!cities?.length) return '';
         const cards = cities.map((entry, i) => {
             const where = entry.where ? `<span class="city-where">, ${this.escapeHtml(entry.where)}</span>` : '';
+            const name = `${this.escapeHtml(entry.city || '')}${where}`;
+            const label = entry.url
+                ? `<a href="${this.escapeHtml(entry.url)}" target="_blank" rel="noopener noreferrer">${name}</a>`
+                : name;
             return `<li class="city-card"><span class="city-number">${String(i + 1).padStart(2, '0')}</span>`
-                + `<span class="city-name">${this.escapeHtml(entry.city || '')}${where}</span></li>`;
+                + `<span class="city-name">${label}</span></li>`;
         }).join('');
         return `<ol class="city-grid">${cards}</ol>`;
     }
@@ -488,18 +498,18 @@ class BooksApp extends BaseApp {
     }
 
     renderEmpty() {
-        const text = this.escapeHtml(this.i18nLabel('lists.empty', 'no books here yet'));
-        return `<p class="books-empty">${text}</p>`;
+        const text = this.escapeHtml(this.i18nLabel('lists.empty', 'no lists here yet'));
+        return `<p class="lists-empty">${text}</p>`;
     }
 
     render() {
-        const titleEl = this.window.querySelector('#books-letter-title');
+        const titleEl = this.window.querySelector('#list-letter-title');
         const headerTitleEl = this.window.querySelector('.window-header .window-title');
-        const bodyEl = this.window.querySelector('#books-letter-content');
+        const bodyEl = this.window.querySelector('#list-letter-content');
         const list = this.currentList();
         if (!list || !bodyEl) return;
         const { data } = list;
-        this.window.classList.toggle('books-window--narrow', Boolean(data.narrowWindow));
+        this.window.classList.toggle('list-window--narrow', Boolean(data.narrowWindow));
 
         const title = this.i18nLabel(list.titleKey, data.title);
         if (titleEl) titleEl.textContent = title;
@@ -508,8 +518,8 @@ class BooksApp extends BaseApp {
         // Above the list: subtitle, intro and a count line, each only when the list has one.
         const subtitle = data.subtitle ? this.i18nLabel(list.subtitleKey, data.subtitle) : '';
         const subtitleHtml = data.subtitleLink?.url && data.subtitleLink?.label
-            ? `<p class="books-subtitle"><a href="${this.escapeHtml(data.subtitleLink.url)}" target="_blank" rel="noopener noreferrer">${this.escapeHtml(data.subtitleLink.label)}</a></p>`
-            : (subtitle ? `<p class="books-subtitle">${this.escapeHtml(subtitle)}</p>` : '');
+            ? `<p class="lists-subtitle"><a href="${this.escapeHtml(data.subtitleLink.url)}" target="_blank" rel="noopener noreferrer">${this.escapeHtml(data.subtitleLink.label)}</a></p>`
+            : (subtitle ? `<p class="lists-subtitle">${this.escapeHtml(subtitle)}</p>` : '');
         const headerHtml = subtitleHtml
             + (data.intro ? `<p class="guide-intro">${this.escapeHtml(data.intro)}</p>` : '')
             + this.renderStats(data);
@@ -533,13 +543,13 @@ class BooksApp extends BaseApp {
         const categories = data.categories || [];
         const plain = categories.length > 0 && categories.every((category) => category.ranked === false);
         const tablesClass = data.tableLayout === 'two-up'
-            ? 'books-tables books-tables--two-up'
+            ? 'lists-tables lists-tables--two-up'
             : (data.centered
-                ? `books-tables ${plain ? 'books-tables--centered-plain' : 'books-tables--centered'}`
-                : (plain ? 'books-tables books-tables--columns' : 'books-tables'));
+                ? `lists-tables ${plain ? 'lists-tables--centered-plain' : 'lists-tables--centered'}`
+                : (plain ? 'lists-tables lists-tables--columns' : 'lists-tables'));
         // The note stays centred above the columns instead of flowing into the first one.
         bodyEl.innerHTML = plain
-            ? `<div class="books-tables">${headerHtml}<div class="${tablesClass}">${listHtml}</div></div>`
+            ? `<div class="lists-tables">${headerHtml}<div class="${tablesClass}">${listHtml}</div></div>`
             : `<div class="${tablesClass}">${content}</div>`;
     }
 
@@ -573,16 +583,16 @@ class BooksApp extends BaseApp {
     }
 }
 
-window.BooksAppClass = BooksApp;
+window.ListsAppClass = ListsApp;
 
-const initBooksApp = () => {
-    window.BooksApp = new BooksApp();
+const initListsApp = () => {
+    window.ListsApp = new ListsApp();
 };
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initBooksApp);
+    document.addEventListener('DOMContentLoaded', initListsApp);
 } else {
-    initBooksApp();
+    initListsApp();
 }
 
-window.openBooksWindow = (listId = null) => window.BooksApp?.open(listId);
+window.openListWindow = (listId = null) => window.ListsApp?.open(listId);

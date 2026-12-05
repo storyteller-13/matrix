@@ -81,25 +81,41 @@
                                     <stop offset="100%" stop-color="#E879A9" stop-opacity="0.2"/>
                                 </linearGradient>
                             </defs>
+                            <!-- Saturn: floats up and down, rocks on its axis, and its rings open and close
+                                 (like the ring tilt we see from earth); a storm spot drifts across the lower band. -->
                             <g class="saturn-spin">
-                                <animateTransform attributeName="transform" type="rotate" from="0 16 16" to="360 16 16" dur="20s" repeatCount="indefinite"/>
+                                <animateTransform attributeName="transform" type="translate" values="0 -1.2;0 1.2;0 -1.2" dur="5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
                                 <g class="icon-classic">
+                                    <animateTransform attributeName="transform" type="rotate" values="-12 16 16;12 16 16;-12 16 16" dur="14s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
                                     <g transform="translate(16 16) rotate(-20)" fill="none" stroke-linecap="round">
-                                        <ellipse cx="0" cy="0" rx="13" ry="4.4" stroke="url(#saturn-cool-ring)" stroke-width="1.3"/>
+                                        <ellipse cx="0" cy="0" rx="13" ry="4.4" stroke="url(#saturn-cool-ring)" stroke-width="1.3">
+                                            <animate attributeName="ry" values="4.4;1.3;4.4" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
+                                        </ellipse>
+                                        <ellipse cx="0" cy="0" rx="10.3" ry="3.3" stroke="url(#saturn-cool-ring)" stroke-width="0.7" opacity="0.75">
+                                            <animate attributeName="ry" values="3.3;1;3.3" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
+                                        </ellipse>
                                     </g>
                                     <circle cx="16" cy="16" r="6.2" fill="url(#saturn-cool-body)" stroke="#E879A9" stroke-width="1.1"/>
-                                    <g clip-path="url(#saturn-clip)" fill="#E879A9">
-                                        <ellipse cx="16" cy="13.6" rx="7" ry="0.9" opacity="0.35"/>
-                                        <ellipse cx="16" cy="18.4" rx="7" ry="0.7" opacity="0.25"/>
+                                    <g clip-path="url(#saturn-clip)">
+                                        <g transform="rotate(-20 16 16)" fill="#E879A9">
+                                            <ellipse cx="16" cy="13.4" rx="8" ry="0.8" opacity="0.32"/>
+                                            <ellipse cx="16" cy="15.6" rx="8" ry="0.45" opacity="0.18"/>
+                                            <ellipse cx="16" cy="18.3" rx="8" ry="0.7" opacity="0.26"/>
+                                            <ellipse class="saturn-storm" cx="16" cy="18.3" rx="1.3" ry="0.75" fill="#D8468F" opacity="0.7">
+                                                <animate attributeName="cx" values="7;25" dur="7s" repeatCount="indefinite"/>
+                                            </ellipse>
+                                        </g>
                                     </g>
                                     <g transform="translate(16 16) rotate(-20)" fill="none" stroke-linecap="round">
-                                        <path d="M -13 0 A 13 4.4 0 0 0 13 0" stroke="url(#saturn-cool-ring)" stroke-width="1.3"/>
+                                        <path d="M -10.3 0 A 10.3 3.3 0 0 0 10.3 0" stroke="url(#saturn-cool-ring)" stroke-width="0.7" opacity="0.75">
+                                            <animate attributeName="d" values="M -10.3 0 A 10.3 3.3 0 0 0 10.3 0;M -10.3 0 A 10.3 1 0 0 0 10.3 0;M -10.3 0 A 10.3 3.3 0 0 0 10.3 0" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
+                                        </path>
+                                        <path d="M -13 0 A 13 4.4 0 0 0 13 0" stroke="url(#saturn-cool-ring)" stroke-width="1.3">
+                                            <animate attributeName="d" values="M -13 0 A 13 4.4 0 0 0 13 0;M -13 0 A 13 1.3 0 0 0 13 0;M -13 0 A 13 4.4 0 0 0 13 0" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
+                                        </path>
                                     </g>
-                                    <ellipse cx="13.4" cy="13" rx="1.2" ry="2" fill="#FFFFFF" opacity="0.55" transform="rotate(-30 13.4 13)"/>
-                                    <circle cx="5.2" cy="7.4" r="0.6" fill="#E879A9" opacity="0.8"/>
-                                    <circle cx="27" cy="24.6" r="0.7" fill="#E879A9" opacity="0.7"/>
+                                    <ellipse cx="13.6" cy="13.2" rx="1.1" ry="1.9" fill="#FFFFFF" opacity="0.55" transform="rotate(-30 13.6 13.2)"/>
                                 </g>
-                                
                             </g>
                             <g class="icon-matrix">
                                     <defs>
@@ -938,13 +954,13 @@
         <div class="music-player" id="music-player" style="display: none;">
             <div class="music-player-glow"></div>
             <div class="music-player-content">
-                <div class="music-soundtrack-title" id="music-soundtrack-title">the soundtrack of 2027</div>
+                <div class="music-soundtrack-title" id="music-soundtrack-title"></div>
                 <div class="music-player-header">
                     <button class="music-close" id="music-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
                         <span class="close-icon" aria-hidden="true"></span>
                     </button>
                     <button class="music-nav" id="music-prev" title="Previous" data-i18n-title="panel.musicPrev">‹</button>
-                    <span class="music-title" id="music-title">space oddity (bowie)</span>
+                    <span class="music-title" id="music-title"></span>
                     <button class="music-nav" id="music-next" title="Next" data-i18n-title="panel.musicNext">›</button>
                     <button class="music-toggle" id="music-toggle" title="Play/Pause" data-i18n-title="panel.musicToggle">
                         <span class="play-icon">▶</span>
@@ -962,6 +978,10 @@
                     <div class="visualizer-bar"></div>
                 </div>
                 <div class="music-song-list" id="music-song-list"></div>
+                <div class="music-soundtrack-links">
+                    <button type="button" class="music-previous-soundtrack" id="music-previous-soundtrack" style="display: none;" data-action="openSoundtrack" data-arg="2026">2026</button>
+                    <button type="button" class="music-previous-soundtrack" id="music-soundtrack-2028" style="display: none;" data-action="openSoundtrack" data-arg="2028">2028</button>
+                </div>
             </div>
             <div id="music-youtube" style="display: none;"></div>
         </div>
@@ -1200,7 +1220,7 @@
         </div>
 
         <!-- Curated book lists (2026, 2027, backlog) -->
-        <div class="window notes-letter-window books-window" id="books-window" data-centered style="display: none;">
+        <div class="window notes-letter-window list-window" id="list-window" data-centered style="display: none;">
             <div class="window-header">
                 <div class="window-controls">
                     <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
@@ -1213,8 +1233,8 @@
                 <div class="letter-container">
                     <div class="letter-paper">
                         <div class="letter-header">
-                            <div class="letter-title" id="books-letter-title"></div>
-                            <button type="button" class="letter-share" id="books-letter-share"
+                            <div class="letter-title" id="list-letter-title"></div>
+                            <button type="button" class="letter-share" id="list-letter-share"
                                 data-i18n-title="notes.share"
                                 data-i18n-aria-label="notes.share"
                                 title="share"
@@ -1223,7 +1243,7 @@
                             </button>
                         </div>
                         <div class="letter-body">
-                            <div class="letter-text books-letter-text" id="books-letter-content"></div>
+                            <div class="letter-text list-letter-text" id="list-letter-content"></div>
                         </div>
                     </div>
                 </div>

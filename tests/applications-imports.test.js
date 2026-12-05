@@ -90,31 +90,31 @@ describe('Application modules (coverage)', () => {
         expect(document.getElementById('notes-window').style.display).not.toBe('block');
     });
 
-    it('books loads and exposes BooksAppClass and openBooksWindow', async () => {
+    it('lists loads and exposes ListsAppClass and openListWindow', async () => {
         document.body.innerHTML = `
-            <div id="books-window" class="window books-window notes-letter-window">
-                <div class="letter-title" id="books-letter-title"></div>
-                <div class="letter-text" id="books-letter-content"></div>
+            <div id="list-window" class="window list-window notes-letter-window">
+                <div class="letter-title" id="list-letter-title"></div>
+                <div class="letter-text" id="list-letter-content"></div>
             </div>
         `;
         await import('../core/base-app.js');
         await import('../applications/lists/folders/books.js');
-        await import('../applications/lists/books.js');
+        await import('../applications/lists/lists.js');
         expect(window.BOOKS_2026).toBeDefined();
         expect(window.BOOKS_2026.shareId).toBe('books-2026');
-        expect(window.BooksAppClass).toBeDefined();
-        expect(window.BooksApp).toBeDefined();
-        expect(typeof window.openBooksWindow).toBe('function');
-        expect(document.getElementById('books-letter-content').innerHTML).toContain('books-table');
-        expect(document.getElementById('books-letter-content').innerHTML).not.toContain('books-backlog');
+        expect(window.ListsAppClass).toBeDefined();
+        expect(window.ListsApp).toBeDefined();
+        expect(typeof window.openListWindow).toBe('function');
+        expect(document.getElementById('list-letter-content').innerHTML).toContain('lists-table');
+        expect(document.getElementById('list-letter-content').innerHTML).not.toContain('lists-backlog');
         expect(window.BOOKS_2026.backlog).toBeUndefined();
         expect(window.BOOKS_2027).toEqual({ title: 'books i read in 2027', shareId: 'books-2027', months: [] });
         expect(window.BOOKS_2027.backlog).toBeUndefined();
         expect(window.BOOKS_BACKLOG.shareId).toBe('books-backlog');
         expect(window.BOOKS_BACKLOG.backlog.length).toBeGreaterThan(0);
         expect(window.BOOKS_BACKLOG.backlog.every((b) => b.title === b.title.toLowerCase())).toBe(true);
-        expect(document.getElementById('books-letter-content').innerHTML).toContain('href=');
-        expect(document.getElementById('books-window').style.display).not.toBe('block');
+        expect(document.getElementById('list-letter-content').innerHTML).toContain('href=');
+        expect(document.getElementById('list-window').style.display).not.toBe('block');
     });
 
     it('lists-folder loads and browses books / empty music folders', async () => {
@@ -124,14 +124,14 @@ describe('Application modules (coverage)', () => {
                 <div class="file-list"></div>
             </div>
             <div id="lists-folder-dock-item" class="dock-item"><span id="lists-folder-count-badge" style="display: none;">0</span></div>
-            <div id="books-window" class="window"></div>
+            <div id="list-window" class="window"></div>
         `;
-        window.openBooksWindow = vi.fn();
+        window.openListWindow = vi.fn();
         await import('../core/base-app.js');
         await import('../applications/lists/podcast-player.js');
         await import('../applications/lists/lists-folder.js');
         const dockBadge = document.getElementById('lists-folder-count-badge');
-        expect(dockBadge.textContent).toBe('21');
+        expect(dockBadge.textContent).toBe('22');
         expect(dockBadge.style.display).toBe('flex');
         expect(window.ListsFolderAppClass).toBeDefined();
         expect(window.ListsFolderApp).toBeDefined();
@@ -156,7 +156,7 @@ describe('Application modules (coverage)', () => {
         expect(badgeFor('friendships').textContent).toBe('1');
         expect(badgeFor('games').textContent).toBe('2');
         expect(badgeFor('adventures').textContent).toBe('4');
-        expect(badgeFor('sublime').textContent).toBe('1');
+        expect(badgeFor('sublime').textContent).toBe('2');
         ['art', 'science'].forEach((label) => {
             expect(badgeFor(label)).toBeNull();
         });
@@ -168,19 +168,19 @@ describe('Application modules (coverage)', () => {
         expect(list.textContent).toContain('my endless ever-changing backlog');
         const clickList = (label) => [...list.querySelectorAll('.file-item')].find((el) => el.textContent.includes(label)).click();
         clickList('books i read in 2026');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('books-2026');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('books-2026');
         clickList('books i read in 2027');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('books-2027');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('books-2027');
         clickList('my endless ever-changing backlog');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('books-backlog');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('books-backlog');
         clickList('books our kids should read');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('kids-books');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('kids-books');
 
         app.open('games');
         expect(list.textContent).toContain('the videogames of my youth');
         expect(list.textContent).toContain('games i want to try someday');
         clickList('games i want to try someday');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('games-try-someday');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('games-try-someday');
 
         app.open('movies');
         expect(app.window.querySelector('.window-title').textContent).toBe('MOVIES');
@@ -188,33 +188,33 @@ describe('Application modules (coverage)', () => {
         expect(list.textContent).not.toContain('this folder is empty');
         expect(list.querySelectorAll('.file-item')[1].innerHTML).toContain('M10.6 10.6');
         clickList('zeitgeist awards 2026');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('zeitgeist-2026');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('zeitgeist-2026');
         clickList('movies to watch with our kids');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('kids-movies');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('kids-movies');
         clickList('classic american movies for the winter holiday');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('winter-movies');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('winter-movies');
 
         app.open('adventures');
         expect(app.window.querySelector('.window-title').textContent).toBe('ADVENTURES');
         expect(list.querySelectorAll('.file-item')[2].innerHTML).toContain('circle cx="12" cy="9.6"');
         clickList('my bucket list');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('bucket-list');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('bucket-list');
         expect(list.querySelectorAll('.file-item')[3].innerHTML).toContain('M9.8 20.4');
         clickList('cities i have lived');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('cities-lived');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('cities-lived');
         expect(list.querySelectorAll('.file-item')[4].innerHTML).toContain('M3.6 12 H20.4');
         clickList('countries i have explored');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('countries-explored');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('countries-explored');
         clickList('my guides');
         expect(app.window.querySelector('.window-title').textContent).toBe('MY GUIDES');
         expect(list.querySelectorAll('.file-item').length).toBe(4);
         expect(list.querySelector('.file-item:nth-child(2)').innerHTML).toContain('M9 4.2 V17.8');
         clickList('alagoas, brazil');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('guide-alagoas');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('guide-alagoas');
         clickList('reykjavík, iceland');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('guide-iceland');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('guide-iceland');
         clickList('berlin, germany');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('guide-berlin');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('guide-berlin');
 
         app.open('art');
         expect(list.textContent).toContain('this folder is empty');
@@ -275,7 +275,7 @@ describe('Application modules (coverage)', () => {
         expect(list.textContent).not.toContain('this folder is empty');
         expect(list.querySelectorAll('.file-item')[1].innerHTML).toContain('M7.6 10.2');
         clickList('the videogames of my youth');
-        expect(window.openBooksWindow).toHaveBeenLastCalledWith('games-youth');
+        expect(window.openListWindow).toHaveBeenLastCalledWith('games-youth');
     });
 
     it('podcast-player plays a youtube episode and stops on close', async () => {

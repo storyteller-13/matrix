@@ -1,3 +1,5 @@
+import { isNarrowViewport } from './env.js';
+
 /**
  * Panel Module
  * Handles top panel functionality (clock, menu)
@@ -163,7 +165,7 @@ class Panel {
     }
 
     isCompactMenu() {
-        return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px), (max-height: 500px)').matches;
+        return isNarrowViewport();
     }
 
     /**

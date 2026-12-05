@@ -25,7 +25,7 @@ const NULLSTAR_URL = 'https://nullstar.games/';
 
 // Apps `open` can start. The UI maps each name to its window function.
 const APP_TARGETS = [
-    'about', 'apod', 'artwork', 'bird', 'books', 'building', 'calendar', 'chess', 'home',
+    'about', 'apod', 'artwork', 'bird', 'list', 'building', 'calendar', 'chess', 'home',
     'lists', 'music', 'notes', 'podcast', 'quotes', 'sky', 'status', 'todo',
 ];
 
@@ -67,10 +67,11 @@ const ROOT = dir({
     }),
     usr: dir(),
     artwork: dir({
-        'summer.jpg': image(),
-        'love.jpg': image(),
-        'lion.jpg': image(),
-        'memories.jpg': image(),
+        'summer.webp': image(),
+        'love.webp': image(),
+        'lion.webp': image(),
+        'memories.webp': image(),
+        'steinkirch.webp': image(),
     }),
 });
 
@@ -116,6 +117,12 @@ function formatDate(date) {
 function formatLong(name, info) {
     const perms = info.isDir ? LS_DIR_PERMS : LS_FILE_PERMS;
     return `${perms}  1 ${LS_OWNER} ${LS_OWNER}  ${String(info.size).padStart(5)} ${formatDate(info.mtime)} ${name}`;
+}
+
+function displayName(name, parent) {
+    return parent.length === 1 && parent[0] === 'artwork' && name.endsWith('.webp')
+        ? name.slice(0, -'.webp'.length)
+        : name;
 }
 
 const splitPath = (path) => path.split('/').filter(Boolean);
@@ -353,10 +360,10 @@ export function createTerminal({
             } else if (isDirNode(node)) {
                 const entries = visibleChildren(node, at);
                 body = long
-                    ? entries.map((e) => formatLong(e.name, describe(e.node))).join('\n')
-                    : entries.map((e) => e.name).join('  ');
+                    ? entries.map((e) => formatLong(displayName(e.name, at), describe(e.node))).join('\n')
+                    : entries.map((e) => displayName(e.name, at)).join('  ');
             } else {
-                const name = at.at(-1) ?? path;
+                const name = displayName(at.at(-1) ?? path, at.slice(0, -1));
                 body = long ? formatLong(name, describe(node)) : name;
             }
             blocks.push(paths.length > 1 ? `${path}:\n${body}` : body);
@@ -396,8 +403,13 @@ export function createTerminal({
         if (args.length === 0) return ok(t('view.missing'));
         const name = args[0];
         let found = lookup(normalize(name));
-        // A bare file name is looked up in the artwork folder too.
-        if (!found && !name.includes('/')) found = lookup(['artwork', name]);
+        if (!found) {
+            const path = name.includes('/') ? normalize(name) : ['artwork', name];
+            found = lookup(path);
+            if (!found && !path.at(-1).endsWith('.webp')) {
+                found = lookup([...path.slice(0, -1), `${path.at(-1)}.webp`]);
+            }
+        }
         if (!found) return ok(t('view.noFile', { name }));
         if (found.node.type !== 'image') return ok(t('view.notPicture', { name }));
         const fileName = found.at.at(-1);
@@ -405,7 +417,8 @@ export function createTerminal({
     }
 
     function openApp(args) {
-        const target = (args[0] || '').toLowerCase();
+        const requestedTarget = (args[0] || '').toLowerCase();
+        const target = requestedTarget === 'books' ? 'list' : requestedTarget;
         if (!target) return ok(t('open.missing'));
         if (target.startsWith('lists/')) {
             return withEffect('open', { app: 'lists', folder: target.slice('lists/'.length) });

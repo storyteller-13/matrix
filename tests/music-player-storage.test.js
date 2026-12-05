@@ -79,6 +79,40 @@ describe('MusicPlayerStorage', () => {
         expect(storage.getCurrentPlaylist(data)).toBeNull();
     });
 
+    it('includes Adventure of a Lifetime in the California playlist', () => {
+        const storage = new window.MusicPlayerStorage({
+            defaultData: window.SOUNDTRACK_2027
+        });
+        const data = storage.load();
+        const california = storage.getPlaylist(
+            data,
+            'life around our beautiful planet ➜ california'
+        );
+        expect(california.songs).toContainEqual({
+            id: 'QtXby3twMmI',
+            title: 'adventure of a lifetime (coldplay)'
+        });
+        expect(california.songs).toContainEqual({
+            id: 'yURRmWtbTbo',
+            title: "don't stop 'til you get enough (michael jackson)"
+        });
+    });
+
+    it('includes Per Te in the machines dreaming playlist', () => {
+        const storage = new window.MusicPlayerStorage({
+            defaultData: window.SOUNDTRACK_2027
+        });
+        const data = storage.load();
+        const machines = storage.getPlaylist(
+            data,
+            'electric sounds of the machines dreaming'
+        );
+        expect(machines.songs).toContainEqual({
+            id: 'Z6cHzdciti8',
+            title: 'per te (silvio capeccia)'
+        });
+    });
+
     it('ensureDefaultPlaylists merges defaults and preserves order', () => {
         const storage = new window.MusicPlayerStorage();
         const data = { playlists: [], currentPlaylistId: null };

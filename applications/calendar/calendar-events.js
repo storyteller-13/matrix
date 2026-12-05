@@ -666,7 +666,6 @@ window.CALENDAR_EVENTS = [
     {
         date: '2026-10-31',
         type: 'halloween',
-        labelKey: 'calendar.event.newEvent',
         label: 'halloween'
     },
     {
@@ -679,11 +678,10 @@ window.CALENDAR_EVENTS = [
     {
         date: '2026-11-23',
         type: 'fibonacciDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'fibonacci day'
     },
     {
-        date: '2026-12-18',
+        date: '2026-12-11',
         type: 'post',
         labelKey: 'calendar.event.newPost',
         label: 'new story',
@@ -990,83 +988,70 @@ window.CALENDAR_EVENTS = [
     {
         date: '2027-01-17',
         type: 'worldSnowDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'world snow day'
     },
     {
         date: '2027-02-14',
         type: 'valentines',
-        labelKey: 'calendar.event.newEvent',
         label: 'valentines day'
     },
     {
         date: '2027-03-20',
         type: 'equinox',
-        labelKey: 'calendar.event.newEvent',
         label: 'spring equinox',
         icon: '🌸'
     },
     {
         date: '2027-04-22',
         type: 'earthDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'earth day'
     },
     {
         date: '2027-05-04',
         type: 'starWarsDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'star wars day',
         icon: '🚀'
     },
     {
         date: '2027-06-21',
         type: 'solstice',
-        labelKey: 'calendar.event.newEvent',
         label: 'midsummer',
         icon: '🌞'
     },
     {
         date: '2027-07-20',
         type: 'moonDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'world moon day'
     },
     {
         date: '2027-08-12',
         type: 'meteorShower',
-        labelKey: 'calendar.event.newEvent',
         label: 'perseid meteor shower peak'
     },
     {
         date: '2027-09-23',
         type: 'equinox',
-        labelKey: 'calendar.event.newEvent',
         label: 'autumn equinox'
     },
     {
         date: '2027-10-31',
         type: 'halloween',
-        labelKey: 'calendar.event.newEvent',
         label: 'halloween'
     },
     {
         date: '2027-11-23',
         type: 'fibonacciDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'fibonacci day'
     },
     {
         date: '2026-12-21',
         type: 'solstice',
-        labelKey: 'calendar.event.newEvent',
         label: 'winter solstice',
         icon: '🏂'
     },
     {
         date: '2027-12-21',
         type: 'solstice',
-        labelKey: 'calendar.event.newEvent',
         label: 'winter solstice',
         icon: '🏂'
     },
@@ -1075,76 +1060,64 @@ window.CALENDAR_EVENTS = [
     {
         date: '2028-01-16',
         type: 'worldSnowDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'world snow day'
     },
     {
         date: '2028-02-14',
         type: 'valentines',
-        labelKey: 'calendar.event.newEvent',
         label: 'valentines day'
     },
     {
         date: '2028-03-20',
         type: 'equinox',
-        labelKey: 'calendar.event.newEvent',
         label: 'spring equinox',
         icon: '🌸'
     },
     {
         date: '2028-04-22',
         type: 'earthDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'earth day'
     },
     {
         date: '2028-05-04',
         type: 'starWarsDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'star wars day',
         icon: '🚀'
     },
     {
         date: '2028-06-20',
         type: 'solstice',
-        labelKey: 'calendar.event.newEvent',
         label: 'midsummer',
         icon: '🌞'
     },
     {
         date: '2028-07-20',
         type: 'moonDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'world moon day'
     },
     {
         date: '2028-08-12',
         type: 'meteorShower',
-        labelKey: 'calendar.event.newEvent',
         label: 'perseid meteor shower peak'
     },
     {
         date: '2028-09-22',
         type: 'equinox',
-        labelKey: 'calendar.event.newEvent',
         label: 'autumn equinox'
     },
     {
         date: '2028-10-31',
         type: 'halloween',
-        labelKey: 'calendar.event.newEvent',
         label: 'halloween'
     },
     {
         date: '2028-11-23',
         type: 'fibonacciDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'fibonacci day'
     },
     {
         date: '2028-12-21',
         type: 'solstice',
-        labelKey: 'calendar.event.newEvent',
         label: 'winter solstice',
         icon: '🏂'
     },
@@ -1153,76 +1126,64 @@ window.CALENDAR_EVENTS = [
     {
         date: '2029-01-21',
         type: 'worldSnowDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'world snow day'
     },
     {
         date: '2029-02-14',
         type: 'valentines',
-        labelKey: 'calendar.event.newEvent',
         label: 'valentines day'
     },
     {
         date: '2029-03-20',
         type: 'equinox',
-        labelKey: 'calendar.event.newEvent',
         label: 'spring equinox',
         icon: '🌸'
     },
     {
         date: '2029-04-22',
         type: 'earthDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'earth day'
     },
     {
         date: '2029-05-04',
         type: 'starWarsDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'star wars day',
         icon: '🚀'
     },
     {
         date: '2029-06-21',
         type: 'solstice',
-        labelKey: 'calendar.event.newEvent',
         label: 'midsummer',
         icon: '🌞'
     },
     {
         date: '2029-07-20',
         type: 'moonDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'world moon day'
     },
     {
         date: '2029-08-12',
         type: 'meteorShower',
-        labelKey: 'calendar.event.newEvent',
         label: 'perseid meteor shower peak'
     },
     {
         date: '2029-09-22',
         type: 'equinox',
-        labelKey: 'calendar.event.newEvent',
         label: 'autumn equinox'
     },
     {
         date: '2029-10-31',
         type: 'halloween',
-        labelKey: 'calendar.event.newEvent',
         label: 'halloween'
     },
     {
         date: '2029-11-23',
         type: 'fibonacciDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'fibonacci day'
     },
     {
         date: '2029-12-21',
         type: 'solstice',
-        labelKey: 'calendar.event.newEvent',
         label: 'winter solstice',
         icon: '🏂'
     },
@@ -1231,76 +1192,64 @@ window.CALENDAR_EVENTS = [
     {
         date: '2030-01-20',
         type: 'worldSnowDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'world snow day'
     },
     {
         date: '2030-02-14',
         type: 'valentines',
-        labelKey: 'calendar.event.newEvent',
         label: 'valentines day'
     },
     {
         date: '2030-03-20',
         type: 'equinox',
-        labelKey: 'calendar.event.newEvent',
         label: 'spring equinox',
         icon: '🌸'
     },
     {
         date: '2030-04-22',
         type: 'earthDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'earth day'
     },
     {
         date: '2030-05-04',
         type: 'starWarsDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'star wars day',
         icon: '🚀'
     },
     {
         date: '2030-06-21',
         type: 'solstice',
-        labelKey: 'calendar.event.newEvent',
         label: 'midsummer',
         icon: '🌞'
     },
     {
         date: '2030-07-20',
         type: 'moonDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'world moon day'
     },
     {
         date: '2030-08-12',
         type: 'meteorShower',
-        labelKey: 'calendar.event.newEvent',
         label: 'perseid meteor shower peak'
     },
     {
         date: '2030-09-22',
         type: 'equinox',
-        labelKey: 'calendar.event.newEvent',
         label: 'autumn equinox'
     },
     {
         date: '2030-10-31',
         type: 'halloween',
-        labelKey: 'calendar.event.newEvent',
         label: 'halloween'
     },
     {
         date: '2030-11-23',
         type: 'fibonacciDay',
-        labelKey: 'calendar.event.newEvent',
         label: 'fibonacci day'
     },
     {
         date: '2030-12-21',
         type: 'solstice',
-        labelKey: 'calendar.event.newEvent',
         label: 'winter solstice',
         icon: '🏂'
     },

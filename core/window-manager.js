@@ -1,3 +1,5 @@
+import { isNarrowViewport } from './env.js';
+
 /**
  * Window Manager
  * Handles window lifecycle, dragging, z-index management, and window controls
@@ -28,7 +30,7 @@ class WindowManager {
     }
 
     isCompactViewport() {
-        return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px), (max-height: 500px)').matches;
+        return isNarrowViewport();
     }
 
     init() {

@@ -1,3 +1,5 @@
+import { isNarrowViewport } from '../../core/env.js';
+
 /**
  * Today's Sky panel – CosmyDay transit sky_summary (planet, sign, angle).
  */
@@ -88,7 +90,7 @@ class SkyPanel {
     }
 
     isMobile() {
-        return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px), (max-height: 500px)').matches;
+        return isNarrowViewport();
     }
 
     planetLabel(key) {

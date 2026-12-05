@@ -7,7 +7,7 @@ export const APPS = [
     { id: 'apod', label: 'astronomy picture of the day', labelKey: 'app.apod', fn: 'openApodWindow' },
     { id: 'artwork', label: 'artwork', labelKey: 'app.artwork', fn: 'openArtworkWindow' },
     { id: 'bird', label: 'bird of the day', labelKey: 'app.bird', fn: 'openBirdWindow' },
-    { id: 'books', label: 'books', labelKey: 'app.books', fn: 'openBooksWindow' },
+    { id: 'list', label: 'list', labelKey: 'app.list', fn: 'openListWindow' },
     { id: 'building', label: 'building', labelKey: 'app.building', fn: 'openBuildingWindow' },
     { id: 'calendar', label: 'calendar', labelKey: 'app.calendar', fn: 'openCalendarWindow' },
     { id: 'chess', label: 'chess puzzle', labelKey: 'app.chess', fn: 'openChessWindow' },
@@ -23,25 +23,26 @@ export const APPS = [
     { id: 'todo', label: 'todo', labelKey: 'app.todo', fn: 'openTodoWindow', shown: 'todo-window' },
 ];
 
-/** Apps whose window function takes an item id (a book list, a lists folder, a podcast episode). */
-const TAKES_ITEM = new Set(['books', 'lists', 'podcast']);
+/** Apps whose window function takes an item id (a list, a lists folder, a podcast episode). */
+const TAKES_ITEM = new Set(['list', 'lists', 'podcast']);
 
 /** Window function name for an app id, or undefined. */
 export const appFunction = (id) => APPS.find((app) => app.id === id)?.fn;
 
 /**
- * Opens an app, or does nothing when its window is already showing. The window functions
- * toggle some panels, so opening an open panel would close it. Returns false for unknown apps.
+ * Opens an app, or does nothing when its window is already showing. Item-taking apps still
+ * receive the item so they can navigate within an already-open app. Returns false for unknown apps.
  */
 export function openApp(id, item, { win = window, doc = document } = {}) {
     const app = APPS.find((entry) => entry.id === id);
     const fn = app && win[app.fn];
     if (typeof fn !== 'function') return false;
+    const takesItem = item !== undefined && TAKES_ITEM.has(id);
     if (app.shown) {
         const element = doc.getElementById(app.shown);
-        if (element && win.getComputedStyle(element).display !== 'none') return true;
+        if (element && win.getComputedStyle(element).display !== 'none' && !takesItem) return true;
     }
-    if (item !== undefined && TAKES_ITEM.has(id)) fn(item);
+    if (takesItem) fn(item);
     else fn();
     return true;
 }

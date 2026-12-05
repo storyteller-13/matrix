@@ -13,7 +13,7 @@ const MESSAGES = {
   grep [-i] pat [path]  find text in files and names under a path
   echo [text]     echo text (quotes keep spaces)
   view [file]     open picture file
-  open <app>      open an app window (try: open books, open lists/adventures)
+  open <app>      open an app window (try: open list, open lists/adventures)
   play/pause      start or stop the music player
   next/prev       change song
   fortune         print a random quote
@@ -43,7 +43,7 @@ const MESSAGES = {
         'view.missing': 'view: missing file operand',
         'view.noFile': 'error: file does not exist: {name}',
         'view.notPicture': 'view: {name}: not a picture',
-        'open.missing': "open: missing app name, try 'open books'",
+        'open.missing': "open: missing app name, try 'open list'",
         'open.unknown': 'open: unknown app: {target}',
         'fortune.none': 'fortune: no quotes available',
         'music.notLoaded': 'music: the player is not loaded',
@@ -82,7 +82,7 @@ const MESSAGES = {
   grep [-i] pat [path]  パス内のファイルと名前から文字列を検索
   echo [text]     テキストを表示（引用符でスペースを残す）
   view [file]     画像ファイルを開く
-  open <app>      アプリのウィンドウを開く（例: open books, open lists/adventures）
+  open <app>      アプリのウィンドウを開く（例: open list, open lists/adventures）
   play/pause      音楽プレーヤーを再生・停止
   next/prev       曲を切り替え
   fortune         ランダムな引用を表示
@@ -112,7 +112,7 @@ const MESSAGES = {
         'view.missing': 'view: ファイルが指定されていません',
         'view.noFile': 'error: ファイルが存在しません: {name}',
         'view.notPicture': 'view: {name}: 画像ではありません',
-        'open.missing': "open: アプリ名がありません。例: 'open books'",
+        'open.missing': "open: アプリ名がありません。例: 'open list'",
         'open.unknown': 'open: 不明なアプリ: {target}',
         'fortune.none': 'fortune: 引用がありません',
         'music.notLoaded': 'music: プレーヤーが読み込まれていません',

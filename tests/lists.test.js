@@ -3,9 +3,9 @@
  */
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 
-const booksDom = () => `
+const listsDom = () => `
     <div id="lists-folder-window" class="window" style="display: none;"></div>
-    <div id="books-window" class="window books-window notes-letter-window" style="display: none;">
+    <div id="list-window" class="window list-window notes-letter-window" style="display: none;">
         <div class="window-header">
             <span class="control close"></span>
             <div class="window-title">BOOKS I READ IN 2026</div>
@@ -13,31 +13,31 @@ const booksDom = () => `
         <div class="letter-container">
             <div class="letter-paper">
                 <div class="letter-header">
-                    <div class="letter-title" id="books-letter-title"></div>
-                    <button type="button" id="books-letter-share" class="letter-share">
+                    <div class="letter-title" id="list-letter-title"></div>
+                    <button type="button" id="list-letter-share" class="letter-share">
                         <span class="letter-share-label">share</span>
                     </button>
                 </div>
-                <div class="letter-text" id="books-letter-content"></div>
+                <div class="letter-text" id="list-letter-content"></div>
             </div>
         </div>
     </div>
 `;
 
-describe('BooksApp', () => {
+describe('ListsApp', () => {
     beforeAll(async () => {
-        document.body.innerHTML = booksDom();
+        document.body.innerHTML = listsDom();
         await import('../core/base-app.js');
         await import('../applications/lists/folders/books.js');
         await import('../applications/lists/folders/movies.js');
         await import('../applications/lists/folders/my-guides.js');
         await import('../applications/lists/folders/adventures.js');
         await import('../applications/lists/folders/games.js');
-        await import('../applications/lists/books.js');
+        await import('../applications/lists/lists.js');
     });
 
     beforeEach(() => {
-        document.body.innerHTML = booksDom();
+        document.body.innerHTML = listsDom();
         window.I18n = undefined;
         delete window.WindowManager;
         delete window.bringToFront;
@@ -50,12 +50,18 @@ describe('BooksApp', () => {
         vi.unstubAllGlobals();
     });
 
+    it('escapes apostrophes with the rest of HTML input', () => {
+        const app = new window.ListsAppClass();
+
+        expect(app.escapeHtml(`'&<>"`)).toBe('&#39;&amp;&lt;&gt;&quot;');
+    });
+
     it('renders the 2026 reading list tables without the backlog', () => {
-        const app = new window.BooksAppClass();
-        expect(document.getElementById('books-letter-title').textContent).toBe('books i read in 2026');
-        expect(document.getElementById('books-letter-content').innerHTML).toContain('books-table');
-        expect(document.getElementById('books-letter-content').innerHTML).not.toContain('books-backlog');
-        expect(document.getElementById('books-letter-content').innerHTML).not.toContain('highlights');
+        const app = new window.ListsAppClass();
+        expect(document.getElementById('list-letter-title').textContent).toBe('books i read in 2026');
+        expect(document.getElementById('list-letter-content').innerHTML).toContain('lists-table');
+        expect(document.getElementById('list-letter-content').innerHTML).not.toContain('lists-backlog');
+        expect(document.getElementById('list-letter-content').innerHTML).not.toContain('highlights');
         expect(app.shareId).toBe('books-2026');
     });
 
@@ -70,44 +76,44 @@ describe('BooksApp', () => {
                 return key;
             },
         };
-        new window.BooksAppClass();
-        expect(document.getElementById('books-letter-title').textContent).toBe('2026ねんによんでいるほん');
-        expect(document.getElementById('books-letter-content').innerHTML).toContain('ひょうか');
-        expect(document.getElementById('books-letter-content').innerHTML).toContain('かんそう');
+        new window.ListsAppClass();
+        expect(document.getElementById('list-letter-title').textContent).toBe('2026ねんによんでいるほん');
+        expect(document.getElementById('list-letter-content').innerHTML).toContain('ひょうか');
+        expect(document.getElementById('list-letter-content').innerHTML).toContain('かんそう');
     });
 
     it('opens the empty 2027 list with the same layout and an empty note', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('books-2027');
         const title = 'books i read in 2027';
-        expect(document.getElementById('books-letter-title').textContent).toBe(title);
-        expect(document.querySelector('#books-window .window-title').textContent).toBe(title.toUpperCase());
-        const html = document.getElementById('books-letter-content').innerHTML;
-        expect(html).toContain('books-tables');
-        expect(html).toContain('no books here yet');
-        expect(html).not.toContain('books-backlog');
+        expect(document.getElementById('list-letter-title').textContent).toBe(title);
+        expect(document.querySelector('#list-window .window-title').textContent).toBe(title.toUpperCase());
+        const html = document.getElementById('list-letter-content').innerHTML;
+        expect(html).toContain('lists-tables');
+        expect(html).toContain('no lists here yet');
+        expect(html).not.toContain('lists-backlog');
         expect(app.getShareUrl()).toContain('list=books-2027');
         expect(new URLSearchParams(window.location.search).get('list')).toBe('books-2027');
     });
 
     it('opens the backlog as its own list without repeating its name as a heading', () => {
         window.I18n = { t: (key) => (key === 'window.booksBacklog' ? 'マイバックログ' : key) };
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('books-backlog');
-        expect(document.getElementById('books-letter-title').textContent).toBe('マイバックログ');
-        const html = document.getElementById('books-letter-content').innerHTML;
-        expect(html).toContain('books-table--backlog');
+        expect(document.getElementById('list-letter-title').textContent).toBe('マイバックログ');
+        const html = document.getElementById('list-letter-content').innerHTML;
+        expect(html).toContain('lists-table--backlog');
         expect(html).toContain('the warmth of other suns');
-        expect(html).not.toContain('books-backlog-title');
-        expect(html).not.toContain('books-month');
+        expect(html).not.toContain('lists-backlog-title');
+        expect(html).not.toContain('lists-month');
         expect(app.shareId).toBe('books-backlog');
     });
 
     it('switches lists in the same window and opens shared 2027/backlog links', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('books-backlog');
         app.open('books-2026');
-        expect(document.getElementById('books-letter-title').textContent).toBe('books i read in 2026');
+        expect(document.getElementById('list-letter-title').textContent).toBe('books i read in 2026');
         expect(new URLSearchParams(window.location.search).get('list')).toBe('books-2026');
 
         app.open('unknown-list');
@@ -118,7 +124,7 @@ describe('BooksApp', () => {
         history.replaceState(null, '', url);
         window.dispatchEvent(new PopStateEvent('popstate'));
         expect(app.shareId).toBe('books-backlog');
-        expect(document.getElementById('books-letter-content').innerHTML).toContain('books-table--backlog');
+        expect(document.getElementById('list-letter-content').innerHTML).toContain('lists-table--backlog');
     });
 
     it('renders award cards with medals, credits, comments and to-be-revealed slots', () => {
@@ -141,10 +147,10 @@ describe('BooksApp', () => {
             ],
         };
         try {
-            const app = new window.BooksAppClass();
+            const app = new window.ListsAppClass();
             app.open('zeitgeist-2026');
-            const content = document.getElementById('books-letter-content');
-            expect(content.querySelector('.books-subtitle').textContent).toBe('はっぴょう');
+            const content = document.getElementById('list-letter-content');
+            expect(content.querySelector('.lists-subtitle').textContent).toBe('はっぴょう');
             const [monsters, unsized] = content.querySelectorAll('.award-category');
             expect(monsters.classList.contains('award-category--featured')).toBe(true);
             expect(unsized.classList.contains('award-category--featured')).toBe(false);
@@ -162,16 +168,16 @@ describe('BooksApp', () => {
             expect(entries[3].classList.contains('award-entry--empty')).toBe(true);
             expect(entries[3].querySelector('.award-pending').textContent).toBe('to be revealed');
             expect(unsized.querySelectorAll('.award-entry').length).toBe(0);
-            expect(content.querySelector('.books-table--award')).toBeNull();
+            expect(content.querySelector('.lists-table--award')).toBeNull();
         } finally {
             window.ZEITGEIST_2026 = original;
         }
     });
 
     it('gives every zeitgeist movie a credit and a one-line comment', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('zeitgeist-2026');
-        const entries = document.querySelectorAll('#books-letter-content .award-entry');
+        const entries = document.querySelectorAll('#list-letter-content .award-entry');
         expect(entries.length).toBe(38);
         entries.forEach((entry) => {
             expect(entry.querySelector('.award-comment')?.textContent).toBeTruthy();
@@ -179,42 +185,42 @@ describe('BooksApp', () => {
     });
 
     it('renders the videogames of my youth as unnumbered tables, one per console', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('games-youth');
         expect(app.shareId).toBe('games-youth');
-        expect(document.getElementById('books-letter-title').textContent).toBe('the videogames of my youth');
-        const content = document.getElementById('books-letter-content');
-        const tables = content.querySelectorAll('.books-table--plain');
+        expect(document.getElementById('list-letter-title').textContent).toBe('the videogames of my youth');
+        const content = document.getElementById('list-letter-content');
+        const tables = content.querySelectorAll('.lists-table--plain');
         expect(tables.length).toBe(5);
-        expect(content.querySelector('.books-tables--columns')).not.toBeNull();
+        expect(content.querySelector('.lists-tables--columns')).not.toBeNull();
         expect(tables[0].querySelector('th').textContent).toBe('atari 2600 / arcades');
         expect(tables[3].querySelectorAll('tbody tr').length).toBe(25);
-        expect(content.querySelector('.books-col-rank')).toBeNull();
+        expect(content.querySelector('.lists-col-rank')).toBeNull();
         expect(content.textContent).toContain('duke nukem 3d');
         expect(content.textContent).not.toContain('never played them');
     });
 
     it('renders movies to watch with our kids in era columns without a note', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('kids-movies');
         expect(app.shareId).toBe('kids-movies');
-        const content = document.getElementById('books-letter-content');
-        expect(content.querySelector('.books-subtitle')).toBeNull();
-        expect(content.querySelector('.books-tables--columns')).not.toBeNull();
-        expect(content.querySelectorAll('.books-table--plain').length).toBe(4);
+        const content = document.getElementById('list-letter-content');
+        expect(content.querySelector('.lists-subtitle')).toBeNull();
+        expect(content.querySelector('.lists-tables--columns')).not.toBeNull();
+        expect(content.querySelectorAll('.lists-table--plain').length).toBe(4);
         expect(content.querySelectorAll('tbody tr').length).toBe(23);
         expect(content.textContent).toContain('the wizard of oz (victor fleming, 1939)');
     });
 
     it('renders books our kids should read in age columns', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('kids-books');
         expect(app.shareId).toBe('kids-books');
-        expect(document.getElementById('books-letter-title').textContent).toBe('books our kids should read');
-        const content = document.getElementById('books-letter-content');
-        expect(content.querySelector('.books-subtitle')).toBeNull();
-        expect(content.querySelector('.books-tables--columns')).not.toBeNull();
-        const tables = content.querySelectorAll('.books-table--plain');
+        expect(document.getElementById('list-letter-title').textContent).toBe('books our kids should read');
+        const content = document.getElementById('list-letter-content');
+        expect(content.querySelector('.lists-subtitle')).toBeNull();
+        expect(content.querySelector('.lists-tables--columns')).not.toBeNull();
+        const tables = content.querySelectorAll('.lists-table--plain');
         expect(tables.length).toBe(3);
         expect(tables[0].querySelector('th').textContent).toBe('3-6 years-old');
         expect(content.querySelectorAll('tbody tr').length).toBe(33);
@@ -222,29 +228,29 @@ describe('BooksApp', () => {
     });
 
     it('renders the alagoas guide as region columns with notes', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('guide-alagoas');
         expect(app.shareId).toBe('guide-alagoas');
-        expect(document.getElementById('books-letter-title').textContent).toBe('alagoas, brazil');
-        const content = document.getElementById('books-letter-content');
-        expect(content.querySelector('.books-tables--columns')).not.toBeNull();
-        const tables = content.querySelectorAll('.books-table--plain');
+        expect(document.getElementById('list-letter-title').textContent).toBe('alagoas, brazil');
+        const content = document.getElementById('list-letter-content');
+        expect(content.querySelector('.lists-tables--columns')).not.toBeNull();
+        const tables = content.querySelectorAll('.lists-table--plain');
         expect(tables.length).toBe(5);
         expect(tables[0].querySelector('th').textContent).toBe('☀️ north — litoral norte');
-        expect(tables[0].querySelector('.books-category-note').textContent).toContain('natural pools');
-        expect(content.querySelectorAll('.books-col-title').length).toBe(16);
-        expect(content.querySelector('.books-category-footnote').textContent).toContain('canindé de são francisco');
+        expect(tables[0].querySelector('.lists-category-note').textContent).toContain('natural pools');
+        expect(content.querySelectorAll('.lists-col-title').length).toBe(16);
+        expect(content.querySelector('.lists-category-footnote').textContent).toContain('canindé de são francisco');
     });
 
     it('renders the iceland guide as full-width sections with details, a table and tips', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('guide-iceland');
         expect(app.shareId).toBe('guide-iceland');
-        expect(document.getElementById('books-letter-title').textContent).toBe('reykjavík, iceland');
-        const content = document.getElementById('books-letter-content');
-        expect(content.querySelector('.books-subtitle').textContent).toContain('witchcraft & sorcery');
+        expect(document.getElementById('list-letter-title').textContent).toBe('reykjavík, iceland');
+        const content = document.getElementById('list-letter-content');
+        expect(content.querySelector('.lists-subtitle').textContent).toContain('witchcraft & sorcery');
         expect(content.querySelector('.guide-intro').textContent).toContain('male-dominated');
-        expect(content.querySelector('.books-tables--columns')).toBeNull();
+        expect(content.querySelector('.lists-tables--columns')).toBeNull();
         const sections = content.querySelectorAll('.guide-section');
         expect(sections.length).toBe(6);
         expect(sections[0].querySelector('.guide-heading').textContent).toContain('museum of icelandic sorcery');
@@ -257,7 +263,7 @@ describe('BooksApp', () => {
     });
 
     it('renders guide sections with only a heading', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         const html = app.renderGuideSection({ table: { rows: [['a']] }, lists: [{ items: ['b'] }] });
         expect(html).toContain('<td>a</td>');
         expect(html).toContain('<li>b</li>');
@@ -266,22 +272,22 @@ describe('BooksApp', () => {
     });
 
     it('renders the winter holiday movies as a single list without a heading', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('winter-movies');
         expect(app.shareId).toBe('winter-movies');
-        expect(document.getElementById('books-letter-title').textContent).toBe('classic american movies for the winter holiday');
-        const content = document.getElementById('books-letter-content');
-        expect(content.querySelector('.books-backlog-title')).toBeNull();
+        expect(document.getElementById('list-letter-title').textContent).toBe('classic american movies for the winter holiday');
+        const content = document.getElementById('list-letter-content');
+        expect(content.querySelector('.lists-backlog-title')).toBeNull();
         expect(content.querySelectorAll('tbody tr').length).toBe(9);
         expect(content.textContent).toContain('it\'s a wonderful life (frank capra, 1946)');
     });
 
     it('renders the bucket list as continents of country cards with place pills', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('bucket-list');
         expect(app.shareId).toBe('bucket-list');
-        expect(document.getElementById('books-letter-title').textContent).toBe('my bucket list');
-        const content = document.getElementById('books-letter-content');
+        expect(document.getElementById('list-letter-title').textContent).toBe('my bucket list');
+        const content = document.getElementById('list-letter-content');
         const regions = content.querySelectorAll('.bucket-region');
         expect(regions.length).toBe(5);
         expect(regions[0].querySelector('.bucket-region-title').textContent).toContain('americas');
@@ -291,7 +297,7 @@ describe('BooksApp', () => {
     });
 
     it('renders a bucket region without emoji or countries', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         const html = app.renderBucketRegion({ label: 'nowhere' });
         expect(html).toContain('0 countries · 0 places');
         expect(html).not.toContain('bucket-region-emoji');
@@ -300,12 +306,12 @@ describe('BooksApp', () => {
     });
 
     it('renders the cities i have lived as numbered city cards', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('cities-lived');
         expect(app.shareId).toBe('cities-lived');
-        expect(document.getElementById('books-letter-title').textContent).toBe('cities i have lived');
-        const content = document.getElementById('books-letter-content');
-        expect(content.querySelector('.books-subtitle').textContent).toContain('more than a month');
+        expect(document.getElementById('list-letter-title').textContent).toBe('cities i have lived');
+        const content = document.getElementById('list-letter-content');
+        expect(content.querySelector('.lists-subtitle').textContent).toContain('more than a month');
         expect(content.querySelector('.list-stats')).toBeNull();
         const cards = content.querySelectorAll('.city-card');
         expect(cards.length).toBe(37);
@@ -318,23 +324,23 @@ describe('BooksApp', () => {
     });
 
     it('renders berlin, germany as category columns', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('guide-berlin');
         expect(app.shareId).toBe('guide-berlin');
-        expect(document.getElementById('books-letter-title').textContent).toBe('berlin, germany');
-        const content = document.getElementById('books-letter-content');
-        expect(content.querySelector('.books-tables--columns')).not.toBeNull();
-        const tables = content.querySelectorAll('.books-table--plain');
+        expect(document.getElementById('list-letter-title').textContent).toBe('berlin, germany');
+        const content = document.getElementById('list-letter-content');
+        expect(content.querySelector('.lists-tables--columns')).not.toBeNull();
+        const tables = content.querySelectorAll('.lists-table--plain');
         expect(tables[0].querySelector('th').textContent).toBe('🏛️ museums');
         expect(tables[1].querySelector('th').textContent).toBe('🖼️ galleries & collections');
     });
 
     it('renders countries i have explored as flag cards', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open('countries-explored');
         expect(app.shareId).toBe('countries-explored');
-        expect(document.getElementById('books-letter-title').textContent).toBe('countries i have explored');
-        const content = document.getElementById('books-letter-content');
+        expect(document.getElementById('list-letter-title').textContent).toBe('countries i have explored');
+        const content = document.getElementById('list-letter-content');
         expect(content.querySelector('.list-stats').textContent).toBe('30 countries');
         const cards = content.querySelectorAll('.country-card');
         expect(cards.length).toBe(30);
@@ -343,15 +349,15 @@ describe('BooksApp', () => {
         expect(app.renderVisited([{}])).not.toContain('country-flag');
     });
 
-    it('openBooksWindow forwards the list id', () => {
+    it('openListWindow forwards the list id', () => {
         const open = vi.fn();
-        const previous = window.BooksApp;
-        window.BooksApp = { open };
-        window.openBooksWindow('books-2027');
+        const previous = window.ListsApp;
+        window.ListsApp = { open };
+        window.openListWindow('books-2027');
         expect(open).toHaveBeenCalledWith('books-2027');
-        window.openBooksWindow();
+        window.openListWindow();
         expect(open).toHaveBeenLastCalledWith(null);
-        window.BooksApp = previous;
+        window.ListsApp = previous;
     });
 
     it('renders book notes, links, and string backlog entries', () => {
@@ -373,20 +379,20 @@ describe('BooksApp', () => {
             backlog: ['plain backlog', { title: 'Linked Backlog', url: 'https://example.com/back' }, null],
         };
         try {
-            new window.BooksAppClass();
-            const html = document.getElementById('books-letter-content').innerHTML;
+            new window.ListsAppClass();
+            const html = document.getElementById('list-letter-content').innerHTML;
             expect(html).toContain('https://example.com/thoughts');
             expect(html).toContain('another time');
             expect(html).not.toContain('highlights');
             expect(html).not.toContain('—');
-            expect(html).toMatch(/<td class="books-col-notes"><\/td>/);
-            expect(html).toMatch(/<td class="books-col-rating"><\/td>/);
+            expect(html).toMatch(/<td class="lists-col-notes"><\/td>/);
+            expect(html).toMatch(/<td class="lists-col-rating"><\/td>/);
             expect(html).toContain('https://example.com/book');
             expect(html).toContain('plain backlog');
             expect(html).toContain('linked backlog');
             expect(html).toContain('https://example.com/back');
-            expect(html).toContain('books-backlog-title');
-            expect(html).toMatch(/<h2 class="books-backlog-title">my endless ever-changing backlog<\/h2>/);
+            expect(html).toContain('lists-backlog-title');
+            expect(html).toMatch(/<h2 class="lists-backlog-title">my endless ever-changing backlog<\/h2>/);
             expect(html).not.toMatch(/<th[^>]*>my endless ever-changing backlog<\/th>/);
         } finally {
             window.BOOKS_2026 = original;
@@ -396,23 +402,23 @@ describe('BooksApp', () => {
     it('skips render without data or content node', () => {
         const original = window.BOOKS_2026;
         window.BOOKS_2026 = undefined;
-        const app = new window.BooksAppClass();
-        expect(document.getElementById('books-letter-content').innerHTML).toBe('');
+        const app = new window.ListsAppClass();
+        expect(document.getElementById('list-letter-content').innerHTML).toBe('');
         window.BOOKS_2026 = original;
 
-        document.getElementById('books-letter-content').remove();
+        document.getElementById('list-letter-content').remove();
         expect(() => app.render()).not.toThrow();
     });
 
     it('renderBacklog returns empty without entries', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         expect(app.renderBacklog()).toBe('');
         expect(app.renderBacklog([])).toBe('');
     });
 
     it('assigns a stable share id and updates the url when the list opens', () => {
         const replaceSpy = vi.spyOn(history, 'replaceState');
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         expect(app.getShareUrl()).toContain('list=books-2026');
         app.open();
         expect(replaceSpy).toHaveBeenCalled();
@@ -427,11 +433,11 @@ describe('BooksApp', () => {
         url.searchParams.set('list', 'books-2026');
         history.replaceState(null, '', url);
 
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         expect(app.shareOpen).toBe(true);
-        expect(document.getElementById('books-window').style.display).toBe('block');
+        expect(document.getElementById('list-window').style.display).toBe('block');
 
-        document.querySelector('#books-window .control.close').click();
+        document.querySelector('#list-window .control.close').click();
         expect(app.shareOpen).toBe(false);
         expect(new URLSearchParams(window.location.search).get('list')).toBeNull();
     });
@@ -443,14 +449,14 @@ describe('BooksApp', () => {
             value: { writeText },
         });
         vi.useFakeTimers();
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open();
         await app.copyShareUrl();
         expect(writeText).toHaveBeenCalledWith(expect.stringContaining('list=books-2026'));
-        expect(document.getElementById('books-letter-share').classList.contains('copied')).toBe(true);
+        expect(document.getElementById('list-letter-share').classList.contains('copied')).toBe(true);
         expect(document.querySelector('.letter-share-label').textContent).toBe('copied');
         vi.advanceTimersByTime(1600);
-        expect(document.getElementById('books-letter-share').classList.contains('copied')).toBe(false);
+        expect(document.getElementById('list-letter-share').classList.contains('copied')).toBe(false);
         expect(document.querySelector('.letter-share-label').textContent).toBe('share');
     });
 
@@ -468,12 +474,12 @@ describe('BooksApp', () => {
             value: { writeText },
         });
         vi.useFakeTimers();
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         const copySpy = vi.spyOn(app, 'copyShareUrl').mockResolvedValue(undefined);
         app.open();
         expect(document.querySelector('.letter-share-label').textContent).toBe('シェア');
 
-        document.getElementById('books-letter-share').click();
+        document.getElementById('list-letter-share').click();
         expect(copySpy).toHaveBeenCalled();
         copySpy.mockRestore();
 
@@ -490,11 +496,11 @@ describe('BooksApp', () => {
             value: undefined,
         });
         document.execCommand = vi.fn().mockReturnValue(true);
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open();
         await app.copyShareUrl();
         expect(document.execCommand).toHaveBeenCalledWith('copy');
-        expect(document.getElementById('books-letter-share').classList.contains('copied')).toBe(true);
+        expect(document.getElementById('list-letter-share').classList.contains('copied')).toBe(true);
     });
 
     it('falls back when clipboard.writeText rejects', async () => {
@@ -503,14 +509,14 @@ describe('BooksApp', () => {
             value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
         });
         document.execCommand = vi.fn().mockReturnValue(true);
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open();
         await app.copyShareUrl();
         expect(document.execCommand).toHaveBeenCalledWith('copy');
     });
 
     it('copyShareUrl no-ops without an open list and when fallback copy fails', async () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         await expect(app.copyShareUrl()).resolves.toBeUndefined();
 
         Object.defineProperty(navigator, 'clipboard', {
@@ -522,11 +528,11 @@ describe('BooksApp', () => {
         });
         app.open();
         await app.copyShareUrl();
-        expect(document.getElementById('books-letter-share').classList.contains('copied')).toBe(false);
+        expect(document.getElementById('list-letter-share').classList.contains('copied')).toBe(false);
     });
 
     it('openListFromUrl ignores missing ids and skips reopening the same list', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         const openSpy = vi.spyOn(app, 'open');
 
         expect(app.getListIdFromUrl()).toBeNull();
@@ -549,7 +555,7 @@ describe('BooksApp', () => {
     });
 
     it('opens a shared list on popstate', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         const url = new URL(window.location.href);
         url.searchParams.set('list', 'books-2026');
         history.replaceState(null, '', url);
@@ -559,7 +565,7 @@ describe('BooksApp', () => {
 
     it('setListInUrl no-ops while syncing or when the id is unchanged', () => {
         const replaceSpy = vi.spyOn(history, 'replaceState');
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         replaceSpy.mockClear();
 
         app.syncingFromUrl = true;
@@ -583,14 +589,14 @@ describe('BooksApp', () => {
     });
 
     it('resetShareButton and showShareCopied tolerate a missing share button', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.elements.shareButton = null;
         expect(() => app.resetShareButton()).not.toThrow();
         expect(() => app.showShareCopied()).not.toThrow();
     });
 
     it('i18nLabel falls back when i18n is missing or empty', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         expect(app.i18nLabel('notes.share', 'share')).toBe('share');
         window.I18n = {
             t(key) {
@@ -603,7 +609,7 @@ describe('BooksApp', () => {
     });
 
     it('getListIdFromUrl and url writers tolerate constructor failures', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         const OriginalParams = window.URLSearchParams;
         window.URLSearchParams = function () { throw new Error('bad params'); };
         expect(app.getListIdFromUrl()).toBeNull();
@@ -618,7 +624,7 @@ describe('BooksApp', () => {
 
     it('clearListFromUrl no-ops while syncing from the url', () => {
         const replaceSpy = vi.spyOn(history, 'replaceState');
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         const url = new URL(window.location.href);
         url.searchParams.set('list', 'books-2026');
         history.replaceState(null, '', url);
@@ -633,52 +639,52 @@ describe('BooksApp', () => {
         const folder = document.getElementById('lists-folder-window');
         folder.style.display = 'block';
         window.bringToFront = vi.fn();
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open();
-        expect(window.bringToFront).toHaveBeenCalledWith(document.getElementById('books-window'));
-        expect(document.getElementById('books-window').style.top).toContain('28px');
+        expect(window.bringToFront).toHaveBeenCalledWith(document.getElementById('list-window'));
+        expect(document.getElementById('list-window').style.top).toContain('28px');
 
         window.I18n = { t: (key) => (key === 'window.books' ? 'リスト' : key) };
         document.dispatchEvent(new Event('localechange'));
-        expect(document.getElementById('books-letter-title').textContent).toBe('リスト');
+        expect(document.getElementById('list-letter-title').textContent).toBe('リスト');
     });
 
     it('uses WindowManager.bringToFront when the global helper is missing', () => {
         window.WindowManager = { open: vi.fn(), bringToFront: vi.fn() };
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.open();
         expect(window.WindowManager.open).toHaveBeenCalled();
         expect(window.WindowManager.bringToFront).toHaveBeenCalled();
     });
 
     it('open no-ops without a window', () => {
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         app.window = null;
         expect(() => app.open()).not.toThrow();
         expect(app.shareOpen).toBe(false);
     });
 
     it('renders without a title node or month book lists', () => {
-        document.getElementById('books-letter-title').remove();
+        document.getElementById('list-letter-title').remove();
         const original = window.BOOKS_2026;
         window.BOOKS_2026 = { title: 'untitled', months: [{ label: 'january' }], backlog: [] };
-        expect(() => new window.BooksAppClass()).not.toThrow();
+        expect(() => new window.ListsAppClass()).not.toThrow();
         window.BOOKS_2026 = { title: 'untitled', months: null, backlog: [] };
-        expect(() => new window.BooksAppClass()).not.toThrow();
+        expect(() => new window.ListsAppClass()).not.toThrow();
         window.BOOKS_2026 = original;
     });
 
     it('init no-ops without a books window', () => {
         document.body.innerHTML = '';
-        const app = new window.BooksAppClass();
+        const app = new window.ListsAppClass();
         expect(app.window).toBeFalsy();
     });
 
     it('falls back to a default share id and skips a missing share button', () => {
         const original = window.BOOKS_2026;
         window.BOOKS_2026 = { ...original, shareId: undefined };
-        document.getElementById('books-letter-share').remove();
-        const app = new window.BooksAppClass();
+        document.getElementById('list-letter-share').remove();
+        const app = new window.ListsAppClass();
         expect(app.shareId).toBe('books-2026');
         expect(app.elements.shareButton).toBeNull();
         window.BOOKS_2026 = original;

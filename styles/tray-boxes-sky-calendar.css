@@ -84,7 +84,7 @@
 }
 
 .sky-box-close {
-    background: linear-gradient(135deg, rgba(255, 133, 162, 0.4) 0%, rgba(196, 181, 253, 0.45) 100%);
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.4) 0%, rgba(244, 114, 182, 0.4) 100%);
     border: 1px solid rgba(255, 133, 162, 0.6);
     color: var(--text);
     width: 18px;
@@ -124,7 +124,7 @@
 }
 
 .sky-box-close:hover {
-    background: linear-gradient(135deg, rgba(255, 133, 162, 0.6) 0%, rgba(196, 181, 253, 0.65) 100%);
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.6) 0%, rgba(244, 114, 182, 0.6) 100%);
     box-shadow: var(--shadow-soft);
     transform: scale(1.15) rotate(5deg);
     border-color: rgba(255, 133, 162, 0.9);

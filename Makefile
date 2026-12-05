@@ -1,4 +1,4 @@
-.PHONY: server install lint test coverage e2e e2e-install feeds check pre-commit clean
+.PHONY: server install lint test e2e e2e-install feeds check pre-commit clean
 
 PORT ?= 8088
 PYTHON := python3
@@ -23,8 +23,6 @@ test: node_modules/.installed
 # Checks required before committing: static analysis and the unit suite.
 pre-commit: install lint test
 
-coverage: test
-
 # Browser tests (Playwright). Install the browser once with `make e2e-install`.
 e2e-install: node_modules/.installed
 	bash -lc 'cd "$(CURDIR)" && npx playwright install --with-deps chromium'
@@ -37,7 +35,7 @@ feeds:
 	bash -lc 'cd "$(CURDIR)" && npm run feeds'
 
 # Everything: lint, unit tests and browser tests.
-check: feeds lint test e2e coverage
+check: feeds lint test e2e
 	git add feeds/
 
 clean:

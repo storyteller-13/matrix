@@ -59,6 +59,8 @@ describe('ArtworkApp', () => {
         const items = document.querySelectorAll('.file-item');
         expect(items.length).toBe(app.images.length);
         expect(items[0].querySelector('img').src).toContain('/pages/artwork/');
+        expect(items[0].querySelector('.file-name').textContent).toBe('summer');
+        expect(items[0].querySelector('img').alt).toBe('summer');
         app.open();
         expect(document.querySelectorAll('.file-item').length).toBe(app.images.length);
         openSpy.mockRestore();
@@ -72,14 +74,17 @@ describe('ArtworkApp', () => {
         const modal = document.getElementById('artwork-image-modal');
         expect(modal.style.display).toBe('flex');
         expect(modal.style.opacity).toBe('1');
-        expect(modal.querySelector('img').src).toContain('summer.jpg');
+        expect(modal.querySelector('img').src).toContain('summer.webp');
+        expect(modal.querySelector('.artwork-share-link')).toBeNull();
     });
 
     it('Escape and backdrop click close the lightbox', () => {
         vi.useFakeTimers();
         const app = new window.ArtworkAppClass();
-        app.openImage('/pages/artwork/love.jpg');
+        app.openImage('/pages/artwork/love.webp');
         const modal = document.getElementById('artwork-image-modal');
+        expect(new URL(modal.querySelector('img').src).pathname).toBe('/pages/artwork/love.webp');
+        expect(app.currentImage).toBe('love.webp');
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         expect(modal.style.display).toBe('flex');
         modal.querySelector('img').dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -88,7 +93,7 @@ describe('ArtworkApp', () => {
         vi.advanceTimersByTime(300);
         expect(modal.style.display).toBe('none');
 
-        app.openImage('/pages/artwork/love.jpg');
+        app.openImage('/pages/artwork/love.webp');
         modal.click();
         vi.advanceTimersByTime(300);
         expect(modal.style.display).toBe('none');
@@ -143,12 +148,12 @@ describe('ArtworkApp', () => {
 
     it('reads only known artwork names from the URL and removes the parameter when closed', () => {
         const app = new window.ArtworkAppClass();
-        history.replaceState(null, '', '/?artwork=love.jpg');
-        expect(app.getArtworkFromUrl()).toBe('love.jpg');
-        history.replaceState(null, '', '/?artwork=unknown.jpg');
+        history.replaceState(null, '', '/?artwork=love.webp');
+        expect(app.getArtworkFromUrl()).toBe('love.webp');
+        history.replaceState(null, '', '/?artwork=unknown.webp');
         expect(app.getArtworkFromUrl()).toBeNull();
-        app.setArtworkInUrl('summer.jpg');
-        expect(location.search).toBe('?artwork=summer.jpg');
+        app.setArtworkInUrl('summer.webp');
+        expect(location.search).toBe('?artwork=summer.webp');
         app.setArtworkInUrl(null);
         expect(location.search).toBe('');
     });
@@ -156,46 +161,15 @@ describe('ArtworkApp', () => {
     it('opens an artwork shared in the URL and ignores unknown names', () => {
         const app = new window.ArtworkAppClass();
         const openSpy = vi.spyOn(window.BaseApp.prototype, 'open').mockImplementation(() => {});
-        history.replaceState(null, '', '/?artwork=lion.jpg');
+        history.replaceState(null, '', '/?artwork=lion.webp');
         app.openImageFromUrl();
         expect(openSpy).toHaveBeenCalled();
-        expect(app.currentImage).toBe('lion.jpg');
+        expect(app.currentImage).toBe('lion.webp');
         app.closeImage();
-        history.replaceState(null, '', '/?artwork=unknown.jpg');
+        history.replaceState(null, '', '/?artwork=unknown.webp');
         openSpy.mockClear();
         app.openImageFromUrl();
         expect(openSpy).not.toHaveBeenCalled();
     });
 
-    it('copies a share link through the clipboard and reports success', async () => {
-        const app = new window.ArtworkAppClass();
-        const writeText = vi.fn().mockResolvedValue();
-        vi.stubGlobal('navigator', { clipboard: { writeText } });
-        const button = document.createElement('button');
-        app.currentImage = 'summer.jpg';
-        await app.copyShareLink(button);
-        expect(writeText).toHaveBeenCalledWith(expect.stringContaining('artwork=summer.jpg'));
-        expect(button.textContent).toBe('copied!');
-        delete app.currentImage;
-        await app.copyShareLink(button);
-        expect(writeText).toHaveBeenCalledTimes(1);
-    });
-
-    it('falls back to execCommand when clipboard access is unavailable or rejected', async () => {
-        const app = new window.ArtworkAppClass();
-        const button = document.createElement('button');
-        app.currentImage = 'love.jpg';
-        vi.stubGlobal('navigator', {});
-        Object.defineProperty(document, 'execCommand', { configurable: true, value: vi.fn().mockReturnValue(true) });
-        const copy = vi.spyOn(document, 'execCommand');
-        await app.copyShareLink(button);
-        expect(copy).toHaveBeenCalledWith('copy');
-        expect(button.textContent).toBe('copied!');
-        vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
-        copy.mockImplementation(() => { throw new Error('unsupported'); });
-        button.textContent = 'copy link';
-        await app.copyShareLink(button);
-        expect(button.textContent).toBe('copy link');
-        expect(document.querySelector('textarea')).toBeNull();
-    });
 });

@@ -56,8 +56,8 @@ describe('translation coverage', () => {
         expect(translateGroup('lists › books', t)).toBe('リスト › books');
         expect(translateGroup('quotes · confucius', t)).toBe('ことば · confucius');
         expect(translateGroup('podcasts', t)).toBe('ポッドキャスト');
-        expect(displayItem({ label: 'books', labelKey: 'app.books', group: 'apps' }, t)).toEqual({
-            label: 'ほん',
+        expect(displayItem({ label: 'list', labelKey: 'app.list', group: 'apps' }, t)).toEqual({
+            label: 'リスト',
             group: 'アプリ',
         });
         // Without a translation the English stays.

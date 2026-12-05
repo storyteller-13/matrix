@@ -1,3 +1,6 @@
+import { isNarrowViewport } from '../../core/env.js';
+import { easternDateString } from '../../core/date.js';
+
 /**
  * APOD (Astronomy Picture of the Day) Module
  * Fetches and displays NASA's Astronomy Picture of the Day
@@ -19,16 +22,7 @@ class APODPanel {
      * (and morning in Asia).
      */
     easternDateString(offsetDays = 0) {
-        const parts = new Intl.DateTimeFormat('en-CA', {
-            timeZone: 'America/New_York',
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit'
-        }).formatToParts(new Date());
-        const year = Number(parts.find((p) => p.type === 'year').value);
-        const month = Number(parts.find((p) => p.type === 'month').value);
-        const day = Number(parts.find((p) => p.type === 'day').value);
-        return new Date(Date.UTC(year, month - 1, day + offsetDays)).toISOString().slice(0, 10);
+        return easternDateString(offsetDays);
     }
 
     /** Build API URL for a given date (YYYY-MM-DD). */
@@ -51,7 +45,7 @@ class APODPanel {
     }
 
     isMobile() {
-        return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px), (max-height: 500px)').matches;
+        return isNarrowViewport();
     }
 
     shouldAutoOpen() {

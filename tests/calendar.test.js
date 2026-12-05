@@ -65,6 +65,15 @@ describe('CalendarPanel', () => {
         expect(fullMoon?.querySelector('.calendar-day-event-text')?.textContent).toMatch(/full moon/i);
     });
 
+    it('uses event labels directly when they have no translation key', () => {
+        const panel = new window.CalendarPanelClass();
+        const event = window.CALENDAR_EVENTS.find((entry) => entry.type === 'worldSnowDay');
+
+        expect(window.CALENDAR_EVENTS.some((entry) => entry.labelKey === 'calendar.event.newEvent')).toBe(false);
+        expect(event.labelKey).toBeUndefined();
+        expect(panel.eventLabel(event)).toBe('world snow day');
+    });
+
     it('starts minimized on load', () => {
         new window.CalendarPanelClass();
         expect(document.getElementById('calendar-box').style.display).toBe('none');

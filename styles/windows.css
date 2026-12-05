@@ -49,11 +49,40 @@
 }
 
 .artwork-window {
-    width: min(520px, calc(100vw - 32px));
-    height: min(300px, calc(100dvh - var(--top-panel-height) - var(--dock-clearance)));
+    width: min(820px, calc(100vw - 32px));
+    height: min(540px, calc(100dvh - var(--top-panel-height) - var(--dock-clearance)));
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
+}
+
+#artwork-window .file-list {
+    position: relative;
+    min-height: 220px;
+    padding: 20px 24px;
+    align-content: start;
+}
+
+#artwork-window .file-list > .file-item {
+    align-self: stretch;
+    justify-content: center;
+    padding: 8px 6px;
+}
+
+#artwork-window .artwork-thumbnail {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 104px;
+    object-fit: contain;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+#artwork-window .file-name {
+    word-break: normal;
+    overflow-wrap: break-word;
+    line-height: 1.35;
 }
 
 .window-header {

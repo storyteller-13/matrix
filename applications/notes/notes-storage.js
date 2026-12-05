@@ -25,6 +25,7 @@ class NotesStorage {
             content: entry.content || '',
             titleKey: entry.titleKey || undefined,
             contentKey: entry.contentKey || undefined,
+            folder: typeof entry.folder === 'string' ? entry.folder : null,
             createdAt: entry.date || entry.createdAt || new Date().toISOString(),
             updatedAt: entry.updatedAt || null,
             read: entry.read || false,
@@ -76,11 +77,102 @@ class NotesStorage {
     },
      */
 
+    /**
+     * Folders shown under the main list, top to bottom. A folder listed here shows even with no notes yet;
+     * a note whose folder is not listed still gets one, below these.
+     */
+    getFolders() {
+        return ['2027 san francisco', '2026 brazil'];
+    }
+
+    /** Title shown in a folder's header; a folder with no title here shows its own name. */
+    getFolderTitle(folder) {
+        const titles = {
+            '2027 san francisco': '2027 back home in san francisco building my best life',
+            '2026 brazil': '2026 returning to brazil after decades for a sabbatical',
+        };
+        return titles[folder] || folder;
+    }
+
     getDefaultEntries() {
         return [
 
             {
+                id: 'story-december-2026',
+                folder: '2026 brazil',
+                date: '2026-12-11T12:00:00-07:00',
+                title: 'we will never be the same',
+                content: this.cleanContent(`
+-------------------------------------------------------------
+"but every time he burnt himself up he sprang out of the ashes, he got himself born all over again."
+— ray bradbury, fahrenheit 451
+-------------------------------------------------------------
+
+hello there, my dear anon friend. here we are, at the end of 2026!
+
+in these last few days of the year, i find myself feeling quite grateful and excited about what's coming next. my career and work are finally back to being my main focus, and back to where they should be. and «a:https://matrix.nullstar.fun/?folder=sublime&list=sf-13-things»i am finally in san francisco«/a» and it feels really great to have «a:https://status.nullstar.fun/»completed such a long odyssey back home«/a».
+
+
+we are all now aware that we are living in the future, sitting on a very wild exponential curve of technological and societal change. in the years ahead, i believe we will never be the same again. so, well, here's to making the very best of the inevitable transformations unfolding in our (internal and external) worlds.
+
+
+-------------
+blood family
+-------------
+
+«a:https://matrix.nullstar.fun/?note=story-november-2026»in my last post«/a», i told you, my dear anon friend, how i released and healed a generational family trauma, marking a profound turning point and the end of a personal chapter. i saved the last bit of this brazilian tale for today: a story that encapsulates the essence of the holiday season (חנוכה שמח and Merry Christmas! 🕎🎄) and the joy of finding blood family that is «a:https://matrix.nullstar.fun/?artwork=steinkirch.webp»truly your unconditional, non-transactional kin«/a».
+
+those last days i spent in curitiba with them were the best days of the last two years. i slept like a baby, i played with the cutest doggos, ate non-stop delicious homemade meals and the best kind of barbecues there are, and was spoiled, taken care of, and loved, without a single reproach for having been, for so long, the prodigal daughter.
+
+you might ask me: why didn't i talk about them before? why didn't i meet them earlier? the truth is, i was healing, and healing is an inward process. but also, after being away for so long and not having social media, i thought i had lost them. the last time we spoke was during the pandemic. then, as things started becoming chaotic in my life, i got trapped in my little world. i was also very busy, i've been working non-stop for a long time.
+
+now, i was finally at a point where i could respectfully reach out and reconnect, giving them the love they deserve. i cannot describe the emotion i felt when i found their contact and received a very warm response right after writing to them, on that rainy wednesday of thanksgiving 2026. miracles are real.
+
+the patriarch in the house, uncle walter, my dad's older brother, has always been a source of wisdom and warmth in my life. his two daughters, the only cousins i have left, are a bit older than me and have always, always treated me like their beloved little sister. in their house, and together with their four dogs of all sizes and shapes (have you ever heard about «a:https://en.wikipedia.org/wiki/Fila_Brasileiro»filas«/a»?), i had the little vacation i definitely deserved.
+
+i grew up in my german grandma's georgian house, a three-story building with almost ten bedrooms at one of the most famous streets in curitiba. when i was in my pre-teens, uncle walter lived there for a little while, and he had a huge influence on my formation. first, he graduated in mechanical engineering but built a career as a programmer, most specifically a «a:https://en.wikipedia.org/wiki/COBOL»COBOL«/a» programmer, and he really loved the craft. he was the one who would bring home «a:https://www.pcmag.com/»PC magazines«/a» (and «a:https://www.dc.com/mad»MAD magazines«/a» too =p), where i first learned about (and dreamed about) silicon valley.
+
+he was also a weirdo (he is an aquarius rising). uncle walter was a freemason, and my first passionate discussions about astrology were with him. he used to read tarot, and sometimes he would read the cards for me, probably as a way to subtly give me life lessons and advice. it was pretty special to do this again now, with his «a:https://choices.vonsteinkirch.com/choices/choose-your-adventure/tarot/usd/thoth-tarot/the-thoth-tarot»kabbalah-based 40-year-old deck«/a». only this time, i was the one reading for him (despite being in his 70s, his memory is still sharp enough to remember the meaning of some of the arcanas, but i was proud of knowing them all by heart).
+
+and even at his age, he is still coding! he showed me a handful of projects in both «a:https://en.wikipedia.org/wiki/COBOL»COBOL«/a» and Python, including one he had written recently: a rather niche, scrum/trello-based piece of software. i was impressed (no, i didn't tell him that the robots are stealing our jobs). today, i realize that uncle walter is like a second father to me, and he reminds me so much of dad. again, this reunion was a miracle, and dad is smiling down on us from above.
+
+finally, man, my cousins are so cool. i could make a huge list of everything i love about them and everything i loved about those days spent in their house. and of how strong, awesome, badass, and smart they are. but for this note, all i'll say is that they are true family, that i love them so much, and that our astrology could explain a lot of it (tati is a leo rising and deia is an aries rising, plus a few other things).
+
+(perhaps here's a little hint of what the future might hold: deia is a software engineer, more OG than me and super competent. i think we should work together in the future, if i can convince her and her son to come to murica.)
+
+uncle walter kept saying how happy they were to give me the little boost i need to get back on my feet, reminding me that i have family and that i should call him whenever i needed anything, even if it's just to ask something silly. my cousins said the same, and it was amazing to remember who i am. love is one of those things that can, at the same time, show you who you are and make sure you are never quite the same again.
+
+---------------
+the coming sky
+---------------
+
+let's wrap up this month's update with our usual astrorenegade reflections.
+
+first of all, saturn and neptune, both in aries, finally go direct on december 10th and 12th, respectively, after having been retrograde since last july. for me, this is happening in my third house of communication, learning, and how i express myself and connect with the people around me, so i'm pretty excited about it. plus, i find it quite interesting that this was around the time when «a:https://marina.nullstar.fun/pages/blog.html»my personal technical blog took shape«/a» and began to develop its own voice. for 2027, it should hold the things i personally enjoy researching and learning.
+
+next, we have jupiter turning retrograde in leo on december 12th. this is happening in my seventh house of 1:1 relationships and partnerships, so it's definitely an opportunity to review that sector as i lock in and focus on building hard throughout the winter.
+
+then, to complete the month, we have a full moon in cancer on the evening of christmas. this feels particularly fitting as i celebrate my new day-to-day life and work ("the house of craftsmanship, practical skills, personal improvement, and the relationship between work and well-being"), which have finally come together and consolidated into a brand new chapter in my life.
+
+where are these events happening for you? do they make sense? for me, these observations are part of my never-ending empirical (and subjective) measurements, a perpetual quest to figure out what the freaking meaning of existence is. which, i don't know about you, my dear friend, is something i can never stop thinking about. and i can never stop adding different approaches, angles, and flavors to such puzzle.
+
+so, here's to another year full of outliers in this endless search.
+
+-----
+outro
+-----
+
+i am satisfied, my dear anon friend. this has been the most transformational year of my life. i am so, so, so different from the human who started last january. it was painful, it was shocking, it was heart-wrenching, it was lonely, and it was scary. but so is the process of shedding your skin to be born anew.
+
+life is what life is. it's not always easy, but it can always be an interesting tale if you wear the right lens. if you do, life's hurdles can become the story of how you will never be the same again; your own heroic saga as an imperfect, ever-evolving hero. and with the lens i hold today, i know that i will always have this last chapter as a shiny but sober badge of honor. i know i will never be the same, and this is exactly how it was supposed to be.
+
+and i can say, without hesitation or doubt, that the person i am today is the best person i have ever been. i am exactly who i want to be at this very moment, and i am so grateful for that. no one will ever convince me that i am anything less than what i know myself to be. i am hardworking, i am honest, i am kind, i am smart, i am beautiful, i am strong, and i am capable of accomplishing anything i set my mind to. there is absolutely no way anyone can take these truths away from me, and there is absolutely no way my future won't be filled with everything i deserve and everything i have been working so hard for, for so long. perhaps you will join me along the way, and, as john lennon liked to imagine, the world will become one abundant and awesome place for all of us.
+                `)
+            },
+
+            {
                 id: 'story-november-2026',
+                folder: '2026 brazil',
                 date: '2026-11-13T12:00:00-07:00',
                 title: 'grateful graceful memories',
                 content: this.cleanContent(`
@@ -176,7 +268,7 @@ i want my future notes to be about the good things in life, the beautiful storie
 
 i want my future notes to be very positive and inspiring, reflecting who i truly am. i also want them to sometimes be just pure storytelling. in the coming months, expect these types of stories: philosophy, learnings, wisdom, life, and the future. and since friendships and «a:https://matrix.nullstar.fun/?note=friendships»human connection«/a» are main themes of «a:https://www.nullstar.games/»NULLSTAR«/a»'s mission, let me tell you a quick one.
 
-my most recent pocket friends, bruno and rodrigo, own a super cute coffee shop two blocks from my grandma's old house, and it's where i've been working for the last month. by the way, «a:https://matrix.nullstar.fun/?artwork=memories.jpg»the new artwork«/a» is from my workspace, and through the window, you can see the patio of one of the campuses of the university of parana, where my dad taught me how to ride a bike and roller skate when i was a child.
+my most recent pocket friends, bruno and rodrigo, own a super cute coffee shop two blocks from my grandma's old house, and it's where i've been working for the last month. by the way, «a:https://matrix.nullstar.fun/?artwork=memories.webp»the new artwork«/a» is from my workspace, and through the window, you can see the patio of one of the campuses of the university of parana, where my dad taught me how to ride a bike and roller skate when i was a child.
 
 rodrigo was the first one i met. on the first day, i asked if i could spend the day working there. i was focusing on my project, and i had fond memories of the place. he was absolutely kind from the very beginning. between delicious coffee, free «a:https://en.wikipedia.org/wiki/Brigadeiro»brigadeiros«/a» (a brazilian delicacy), and chats on the balcony, i learned that this guy is about to win the lottery big time. he told me about this girl he is about to marry, who lives in a very small town in the middle of the state. they own a huge piece of land by the river, and he is going to move there, build a business with her, and spend his days in the water. this is someone very young who already understands what true happiness is.
 
@@ -208,6 +300,7 @@ so, whether you believe in astrology or not, here's to a great release, a little
 
             {
                 id: 'friendships',
+                folder: '2026 brazil',
                 date: '2026-10-16T12:00:00-07:00',
                 titleKey: 'notes.friendships.title',
                 contentKey: 'notes.friendships.content',
@@ -330,6 +423,7 @@ lots of love, your wannabe lifelong friend
 
             {
                 id: 'prelude',
+                folder: '2026 brazil',
                 date: '2026-09-28T12:00:00-07:00',
                 titleKey: 'notes.prelude.title',
                 contentKey: 'notes.prelude.content',
@@ -338,7 +432,7 @@ lots of love, your wannabe lifelong friend
 hello there, my dear anon friend
 artists, philosophers, youtubers, scientists, engineers
 all of you who have entered my life when i needed angels
-all of you who stay my friends now that i've my own wings
+all of you who stay my friends now that i've got my wings
 
 (and to all those who decided to part ways, 
 my respectful goodbye; thanks for everything)
@@ -422,6 +516,7 @@ and i promise you a ride for life
 
             {
                 id: 'hi',
+                folder: '2026 brazil',
                 date: '2026-08-02T12:00:00-07:00',
                 titleKey: 'notes.hi.title',
                 contentKey: 'notes.hi.content',

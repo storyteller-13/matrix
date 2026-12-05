@@ -288,18 +288,64 @@
     }
 }
 
+/* Play and pause are drawn in CSS like the close x, so they look the same on every system
+   (the text glyphs stay in the markup but are hidden; ⏸ renders as a colored emoji tile on many). */
 .play-icon,
 .pause-icon {
     position: relative;
     z-index: 1;
-    display: inline-block;
+    display: block;
+    width: 7px;
+    height: 8px;
+    font-size: 0;
+    line-height: 0;
+    color: var(--text);
+    pointer-events: none;
     transition: opacity 0.3s, transform 0.3s;
 }
 
-.pause-icon {
-    opacity: 0;
-    transform: scale(0);
+/* A soft triangle, nudged right so it looks centered in the circle. */
+.play-icon {
+    margin-left: 2px;
+}
+
+.play-icon::before {
+    content: '';
     position: absolute;
+    inset: 0;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    border-radius: 1px;
+}
+
+/* Two rounded bars. */
+.pause-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 7px;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+}
+
+.pause-icon::before,
+.pause-icon::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 2px;
+    height: 100%;
+    background: currentColor;
+    border-radius: 1px;
+}
+
+.pause-icon::before {
+    left: 0;
+}
+
+.pause-icon::after {
+    right: 0;
 }
 
 .music-toggle.playing .play-icon {
@@ -309,7 +355,7 @@
 
 .music-toggle.playing .pause-icon {
     opacity: 1;
-    transform: scale(1);
+    transform: translate(-50%, -50%) scale(1);
 }
 
 .music-close {
@@ -490,7 +536,6 @@
 .music-song-list {
     margin-top: 8px;
     padding-top: 8px;
-    border-top: 1px solid rgba(255, 133, 162, 0.3);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -626,8 +671,9 @@
 .music-soundtrack-title {
     flex-shrink: 0;
     margin: 0 0 6px;
+    padding: 6px 8px;
     color: #E879A9;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.04em;
     line-height: 16px;
@@ -641,4 +687,33 @@
 /* The soundtrack name shown in the player is in capitals. */
 .music-soundtrack-title {
     text-transform: uppercase;
+}
+
+/* Row of side links (previous year and 2028), kept on one line so the player never clips them */
+.music-soundtrack-links {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Link from the current mixtape to another soundtrack */
+.music-previous-soundtrack {
+    flex-shrink: 0;
+    margin-top: 6px;
+    padding: 10px 6px 2px;
+    background: none;
+    border: none;
+    color: #E879A9;
+    font: inherit;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.music-previous-soundtrack:hover {
+    color: #F472B6;
 }

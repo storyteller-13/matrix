@@ -3,10 +3,11 @@
  */
 
 const IMAGES = [
-    'summer.jpg',
-    'love.jpg',
-    'lion.jpg',
-    'memories.jpg',
+    'summer.webp',
+    'love.webp',
+    'lion.webp',
+    'memories.webp',
+    'steinkirch.webp',
 ];
 
 const BASE_PATH = '/pages/artwork/';
@@ -57,27 +58,21 @@ class ArtworkApp extends BaseApp {
         const fragment = document.createDocumentFragment();
 
         for (const imageName of this.images) {
+            const displayName = imageName.replace(/\.webp$/i, '');
             const fileItem = document.createElement('div');
             fileItem.className = 'file-item';
             fileItem.style.cursor = 'pointer';
             fileItem.addEventListener('click', () => this.openImage(imageName));
 
             const img = document.createElement('img');
+            img.className = 'artwork-thumbnail';
             img.src = BASE_PATH + imageName;
-            img.alt = imageName;
+            img.alt = displayName;
             img.loading = 'lazy';
-            Object.assign(img.style, {
-                width: '100%',
-                height: 'auto',
-                maxHeight: '120px',
-                objectFit: 'contain',
-                borderRadius: '4px',
-                marginBottom: '8px'
-            });
 
             const fileName = document.createElement('div');
             fileName.className = 'file-name';
-            fileName.textContent = imageName;
+            fileName.textContent = displayName;
 
             fileItem.appendChild(img);
             fileItem.appendChild(fileName);
@@ -126,30 +121,6 @@ class ArtworkApp extends BaseApp {
         img.addEventListener('click', (e) => e.stopPropagation());
         modal.appendChild(img);
 
-        const shareBtn = document.createElement('button');
-        shareBtn.type = 'button';
-        shareBtn.className = 'artwork-share-link';
-        shareBtn.textContent = window.I18n?.t?.('artwork.copyLink') ?? 'copy link';
-        Object.assign(shareBtn.style, {
-            position: 'absolute',
-            bottom: '24px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            padding: '6px 14px',
-            font: 'inherit',
-            fontSize: '13px',
-            color: '#E879A9',
-            background: 'rgba(0, 0, 0, 0.4)',
-            border: '1px solid rgba(232, 121, 169, 0.6)',
-            borderRadius: '999px',
-            cursor: 'pointer'
-        });
-        shareBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            this.copyShareLink(shareBtn);
-        });
-        modal.appendChild(shareBtn);
-
         document.body.appendChild(modal);
         return modal;
     }
@@ -178,52 +149,13 @@ class ArtworkApp extends BaseApp {
         }
     }
 
-    getShareUrl(imageName) {
-        const url = new URL(window.location.href);
-        url.searchParams.set('artwork', imageName);
-        return url.toString();
-    }
-
-    async copyShareLink(button) {
-        if (!this.currentImage) return;
-        const shareUrl = this.getShareUrl(this.currentImage);
-        let copied = false;
-        try {
-            if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(shareUrl);
-                copied = true;
-            }
-        } catch {
-            copied = false;
-        }
-        if (!copied) {
-            const input = document.createElement('textarea');
-            input.value = shareUrl;
-            input.setAttribute('readonly', '');
-            input.style.position = 'fixed';
-            input.style.opacity = '0';
-            document.body.appendChild(input);
-            input.select();
-            try {
-                copied = document.execCommand('copy');
-            } catch {
-                copied = false;
-            }
-            input.remove();
-        }
-        if (copied) {
-            const i18n = window.I18n;
-            button.textContent = i18n?.t?.('artwork.copied') ?? 'copied!';
-            setTimeout(() => { button.textContent = i18n?.t?.('artwork.copyLink') ?? 'copy link'; }, 1600);
-        }
-    }
-
     openImage(imageName) {
+        const name = imageName.startsWith(BASE_PATH) ? imageName.slice(BASE_PATH.length) : imageName;
         const modal = this.ensureModal();
         const img = modal.querySelector('img');
-        this.currentImage = imageName;
-        this.setArtworkInUrl(imageName);
-        img.src = BASE_PATH + imageName;
+        this.currentImage = name;
+        this.setArtworkInUrl(name);
+        img.src = BASE_PATH + name;
         modal.style.display = 'flex';
         requestAnimationFrame(() => { modal.style.opacity = '1'; });
     }
@@ -237,7 +169,7 @@ class ArtworkApp extends BaseApp {
         setTimeout(() => { modal.style.display = 'none'; }, 300);
     }
 
-    /** Opens the window and the picture named in the URL, e.g. ?artwork=love.jpg. */
+    /** Opens the window and the picture named in the URL, e.g. ?artwork=love.webp. */
     openImageFromUrl() {
         const imageName = this.getArtworkFromUrl();
         if (!imageName) return;

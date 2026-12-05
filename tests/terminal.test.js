@@ -113,7 +113,8 @@ describe('Terminal', () => {
         typeCommand('pwd');
         expect(lastOutput()).toBe('/artwork');
         typeCommand('ls');
-        expect(lastOutput()).toContain('summer.jpg');
+        expect(lastOutput()).toContain('summer');
+        expect(lastOutput()).not.toContain('.webp');
         typeCommand('cd ..');
         typeCommand('pwd');
         expect(lastOutput()).toBe('/');
@@ -204,9 +205,11 @@ describe('Terminal', () => {
         typeCommand('ls /');
         expect(lastOutput()).toContain('bin');
         typeCommand('ls /artwork');
-        expect(lastOutput()).toContain('summer.jpg');
+        expect(lastOutput()).toContain('summer');
+        expect(lastOutput()).not.toContain('.webp');
         typeCommand('ls artwork');
-        expect(lastOutput()).toContain('summer.jpg');
+        expect(lastOutput()).toContain('summer');
+        expect(lastOutput()).not.toContain('.webp');
         typeCommand('ls /nope/');
         expect(lastOutput()).toMatch(/no such file or directory/i);
         typeCommand('cd /etc');
@@ -227,7 +230,7 @@ describe('Terminal', () => {
         typeCommand('cd /artwork');
         typeCommand('pwd');
         expect(lastOutput()).toBe('/artwork');
-        typeCommand('cat /artwork/summer.jpg');
+        typeCommand('cat /artwork/summer.webp');
         expect(lastOutput()).toMatch(/binary file, use view/);
     });
 
@@ -260,19 +263,22 @@ describe('Terminal', () => {
             get src() { return this._src; }
         }
         vi.stubGlobal('Image', MockImage);
-        typeCommand('view summer.jpg');
+        typeCommand('view summer.webp');
         await Promise.resolve();
-        expect(window.ArtworkApp.openImage).toHaveBeenCalledWith('/pages/artwork/summer.jpg');
-        typeCommand('view artwork/love.jpg');
+        expect(window.ArtworkApp.openImage).toHaveBeenCalledWith('/pages/artwork/summer.webp');
+        typeCommand('view artwork/love.webp');
         await Promise.resolve();
-        expect(window.ArtworkApp.openImage).toHaveBeenCalledWith('/pages/artwork/love.jpg');
-        typeCommand('view pages/artwork/lion.jpg');
+        expect(window.ArtworkApp.openImage).toHaveBeenCalledWith('/pages/artwork/love.webp');
+        typeCommand('view artwork/lion');
         await Promise.resolve();
-        expect(lastOutput()).toMatch(/file does not exist: pages\/artwork\/lion.jpg/);
-        expect(window.ArtworkApp.openImage).toHaveBeenCalledTimes(2);
+        expect(window.ArtworkApp.openImage).toHaveBeenCalledWith('/pages/artwork/lion.webp');
+        typeCommand('view pages/artwork/lion.webp');
+        await Promise.resolve();
+        expect(lastOutput()).toMatch(/file does not exist: pages\/artwork\/lion.webp/);
+        expect(window.ArtworkApp.openImage).toHaveBeenCalledTimes(3);
 
         window.ArtworkApp = undefined;
-        typeCommand('view summer.jpg');
+        typeCommand('view summer.webp');
         await Promise.resolve();
         await Promise.resolve();
         const modal = document.getElementById('terminal-image-modal');
@@ -286,7 +292,7 @@ describe('Terminal', () => {
         modal.click();
         await new Promise((r) => setTimeout(r, 310));
         expect(modal.style.display).toBe('none');
-        typeCommand('view summer.jpg');
+        typeCommand('view summer.webp');
         await Promise.resolve();
         expect(document.getElementById('terminal-image-modal')).toBe(modal);
         vi.unstubAllGlobals();

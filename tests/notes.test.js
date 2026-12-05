@@ -78,6 +78,46 @@ describe('NotesApp', () => {
         expect(app.elements.menuCount.style.display).toBe('flex');
     });
 
+    it('shows existing notes in the bottom folder and keeps new notes in the main list', () => {
+        const app = new window.NotesAppClass();
+        const existingCount = app.entries.length;
+        app.entries.unshift({
+            id: 'new-note',
+            title: 'new note',
+            content: 'new content',
+            createdAt: '2027-01-01T12:00:00-08:00',
+            read: false,
+        });
+        app.render();
+
+        const list = document.getElementById('notes-entries-list');
+        const folders = [...list.querySelectorAll('.notes-folder')];
+        expect(folders.map(f => f.querySelector('.notes-folder-title').textContent))
+            .toEqual(['2027 back home in san francisco building my best life', '2026 returning to brazil after decades for a sabbatical']);
+        expect(folders.map(f => f.dataset.folder)).toEqual(['2027 san francisco', '2026 brazil']);
+        const [emptyFolder, folder] = folders;
+        expect(emptyFolder.querySelector('.notes-folder-title').dataset.count).toBe('0');
+        expect(emptyFolder.querySelectorAll('.notes-date-item')).toHaveLength(0);
+        expect(emptyFolder.querySelector('.notes-folder-empty')).not.toBeNull();
+        expect(folder.querySelector('.notes-folder-title').dataset.count).toBe(String(existingCount));
+        expect(folder.querySelectorAll('.notes-date-item')).toHaveLength(existingCount);
+        expect(folder.open).toBe(false);
+        expect(list.querySelector('.notes-date-item').closest('.notes-folder')).toBeNull();
+        expect(list.lastElementChild).toBe(folder);
+
+        folder.querySelector('.notes-folder-title').click();
+        expect(folder.open).toBe(true);
+        expect(folder.querySelectorAll('.notes-date-item')).toHaveLength(existingCount);
+    });
+
+    it('still shows a folder that only a note names, below the declared ones', () => {
+        const app = new window.NotesAppClass();
+        app.entries.push({ id: 'x', title: 'x', content: '', folder: 'misc', createdAt: '2020-01-01T12:00:00-08:00' });
+        app.render();
+        const titles = [...document.querySelectorAll('.notes-folder-title')].map(t => t.textContent);
+        expect(titles).toEqual(['2027 back home in san francisco building my best life', '2026 returning to brazil after decades for a sabbatical', 'misc']);
+    });
+
     it('shows empty state and hides badges when there are no entries', () => {
         const app = new window.NotesAppClass();
         app.entries = [];
