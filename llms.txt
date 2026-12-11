@@ -2,7 +2,7 @@
 
 > matrix.nullstar.fun is marina von steinkirch's personal site, built as a small desktop "operating system" in the browser: windows, a dock, panels and a terminal. it holds her monthly reflections (stories), curated lists (books, movies, games, travel guides), quotes, a music player, artwork and a few daily panels (astronomy picture, bird, chess puzzle, sky). content is lowercase and first person.
 
-the page is a single-page app, so most content is loaded by javascript. prefer the machine-readable feeds below. any window can be opened directly with a link: `?open=<app>` (apps: about, apod, artwork, bird, building, calendar, chess, home, lists, music, notes, podcast, quotes, sky, status, terminal, todo), a single list with `?list=<id>`, a reflection with `?note=<id>`, a lists folder with `?folder=<id>`.
+the page is a single-page app, so most content is loaded by javascript. prefer the machine-readable feeds below. any window can be opened directly with a link: `?open=<app>` (apps: about, apod, artwork, bird, building, calendar, chess, home, lists, love, music, notes, podcast, quotes, sky, status, terminal, todo), a single list with `?list=<id>`, a reflection with `?note=<id>`, a lists folder with `?folder=<id>`.
 
 ## Feeds
 

@@ -112,6 +112,6 @@ describe('service worker', () => {
     });
 
     it('uses a new cache name so the previous cache is removed on activate', () => {
-        expect(source).toMatch(/CACHE_NAME = 'matrix-shell-v5'/);
+        expect(source).toMatch(/CACHE_NAME = 'matrix-shell-v6'/);
     });
 });

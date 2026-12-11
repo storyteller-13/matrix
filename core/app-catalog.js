@@ -12,6 +12,7 @@ export const APPS = [
     { id: 'calendar', label: 'calendar', labelKey: 'app.calendar', fn: 'openCalendarWindow' },
     { id: 'chess', label: 'chess puzzle', labelKey: 'app.chess', fn: 'openChessWindow' },
     { id: 'home', label: 'home', labelKey: 'app.home', fn: 'openHomeWindow' },
+    { id: 'love', label: 'love lapse', labelKey: 'app.love', fn: 'openLoveWindow', shown: 'love-box' },
     { id: 'lists', label: 'my curated lists', labelKey: 'app.lists', fn: 'openListsFolderWindow', shown: 'lists-folder-window' },
     { id: 'music', label: 'music player', labelKey: 'app.music', fn: 'openSoundtrack' },
     { id: 'notes', label: 'reflections', labelKey: 'app.notes', fn: 'openNotesWindow', shown: 'notes-window' },

@@ -79,6 +79,9 @@ import './applications/building/building.js';
 // Current Status App
 import './applications/status/status.js';
 
+// Love Lapse Panel (time since the last kiss)
+import './applications/love/love.js';
+
 // Artwork App
 import './applications/artwork/artwork.js';
 

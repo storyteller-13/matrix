@@ -47,6 +47,7 @@
     <link rel="stylesheet" href="styles/responsive-phones.css">
     <link rel="stylesheet" href="styles/responsive-landscape.css">
     <link rel="stylesheet" href="styles/responsive-touch-apps.css">
+    <link rel="stylesheet" href="styles/love.css">
 </head>
 <body>
     <div class="desktop">
@@ -195,6 +196,17 @@
                                     </span>
                                     <span class="menu-item-text" data-i18n="menu.currentStatus">current status</span>
                                 </button>
+                                <div class="menu-separator"></div>
+                                <button type="button" class="menu-item" data-action="openLoveWindow">
+                                    <span class="menu-item-icon">
+                                        <svg width="18" height="18" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M4.6 2.4 H11.4 L14.6 6.1 L8 14.2 L1.4 6.1 Z" fill="rgba(216, 70, 166, 0.15)" stroke="#E879A9" stroke-width="1.1" stroke-linejoin="round"/>
+                                            <path d="M1.4 6.1 H14.6 M4.6 2.4 L6.2 6.1 L8 2.4 L9.8 6.1 L11.4 2.4 M6.2 6.1 L8 14.2 L9.8 6.1" fill="none" stroke="#E879A9" stroke-width="0.8" stroke-linejoin="round"/>
+                                            <path d="M6.2 6.1 L8 2.4 L9.8 6.1 Z" fill="#E879A9" fill-opacity="0.45"/>
+                                        </svg>
+                                    </span>
+                                    <span class="menu-item-text" data-i18n="menu.loveLapse">love lapse</span>
+                                </button>
                             </div>
                         </div>
                         <div class="menu-separator"></div>
@@ -324,13 +336,12 @@
                             <button type="button" class="menu-item" data-action="openQuotesWindow">
                                     <span class="menu-item-icon">
                                         <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                            <g fill="none" stroke="#E879A9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M12 1.9 v1.85 M4.85 5.35 l1.45 1.45 M19.15 5.35 l-1.45 1.45" opacity="0.85"/>
-                                                <circle cx="12" cy="11.15" r="5.35" fill="rgba(216, 70, 166, 0.22)"/>
-                                                <path d="M10 16.4 v1.35 h4 v-1.35" fill="rgba(216, 70, 166, 0.16)"/>
-                                                <rect x="9.2" y="17.7" width="5.6" height="3.7" rx="1.2" fill="rgba(216, 70, 166, 0.12)"/>
-                                            </g>
-                                            <ellipse cx="10.45" cy="9.55" rx="1.35" ry="1.85" fill="rgba(255, 255, 255, 0.55)"/>
+                                            <path d="M12 2.9 C7.2 2.9 4 6.2 4 10.4 C4 12.9 5.2 14.7 6.9 15.7 V18.3 C6.9 19.4 7.8 20.3 8.9 20.3 H15.1 C16.2 20.3 17.1 19.4 17.1 18.3 V15.7 C18.8 14.7 20 12.9 20 10.4 C20 6.2 16.8 2.9 12 2.9 Z" fill="rgba(216, 70, 166, 0.22)" stroke="#E879A9" stroke-width="1.6" stroke-linejoin="round"/>
+                                            <ellipse cx="9" cy="11.2" rx="2" ry="2.2" fill="#E879A9"/>
+                                            <ellipse cx="15" cy="11.2" rx="2" ry="2.2" fill="#E879A9"/>
+                                            <path d="M12 13.6 L10.9 15.6 H13.1 Z" fill="#E879A9"/>
+                                            <path d="M10 17.4 V20.3 M12 17.4 V20.3 M14 17.4 V20.3" fill="none" stroke="#E879A9" stroke-width="1.1" stroke-linecap="round"/>
+                                            <ellipse cx="8.4" cy="6.9" rx="1.5" ry="0.9" fill="rgba(255, 255, 255, 0.6)" transform="rotate(-30 8.4 6.9)"/>
                                         </svg>
                                     </span>
                                     <span class="menu-item-text" data-i18n="tray.wisdom">today's wisdom</span>
@@ -339,7 +350,13 @@
                                 <button type="button" class="menu-item" data-action="openApodWindow">
                                     <span class="menu-item-icon">
                                         <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                            <polygon points="12,2.7 14.29,8.84 20.75,9.16 15.71,13.21 17.41,19.5 12,15.9 6.59,19.5 8.29,13.21 3.25,9.16 9.71,8.84" fill="rgba(216, 70, 166, 0.22)" stroke="#E879A9" stroke-width="1.55" stroke-linejoin="round"/>
+                                            <g transform="translate(12 12) scale(1.18) rotate(45) translate(-12 -12)" stroke-linejoin="round" stroke-linecap="round">
+                                                <path d="M10.1 16.3 C10.1 18.4 11 19.9 12 21.4 C13 19.9 13.9 18.4 13.9 16.3 Z" fill="#E879A9" fill-opacity="0.55" stroke="none"/>
+                                                <path d="M8 12.6 L5.3 15.3 V17.6 L8 16 Z M16 12.6 L18.7 15.3 V17.6 L16 16 Z" fill="rgba(216, 70, 166, 0.22)" stroke="#E879A9" stroke-width="1.4"/>
+                                                <path d="M12 2.4 C14.9 4.5 16 7.9 16 11.4 V16.3 H8 V11.4 C8 7.9 9.1 4.5 12 2.4 Z" fill="rgba(216, 70, 166, 0.22)" stroke="#E879A9" stroke-width="1.55"/>
+                                                <circle cx="12" cy="9.6" r="1.85" fill="rgba(255, 255, 255, 0.75)" stroke="#E879A9" stroke-width="1.3"/>
+                                                <path d="M9.6 6 C10.2 5 10.9 4.2 11.6 3.6" fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.7"/>
+                                            </g>
                                         </svg>
                                     </span>
                                     <span class="menu-item-text" data-i18n="tray.apod">today's universe</span>
@@ -792,20 +809,25 @@
                     <button type="button" class="tray-button" id="quotes-icon-tray" title="today's wisdom" aria-label="today's wisdom" data-i18n-title="tray.wisdom" data-i18n-aria-label="tray.wisdom" data-action="openQuotesWindow">
                         <span class="tray-icon tray-icon-wisdom" aria-hidden="true">
                             <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <g fill="none" stroke="#E879A9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 1.9 v1.85 M4.85 5.35 l1.45 1.45 M19.15 5.35 l-1.45 1.45" opacity="0.85"/>
-                                    <circle cx="12" cy="11.15" r="5.35" fill="rgba(216, 70, 166, 0.22)"/>
-                                    <path d="M10 16.4 v1.35 h4 v-1.35" fill="rgba(216, 70, 166, 0.16)"/>
-                                    <rect x="9.2" y="17.7" width="5.6" height="3.7" rx="1.2" fill="rgba(216, 70, 166, 0.12)"/>
-                                </g>
-                                <ellipse cx="10.45" cy="9.55" rx="1.35" ry="1.85" fill="rgba(255, 255, 255, 0.55)"/>
+                                <path d="M12 2.9 C7.2 2.9 4 6.2 4 10.4 C4 12.9 5.2 14.7 6.9 15.7 V18.3 C6.9 19.4 7.8 20.3 8.9 20.3 H15.1 C16.2 20.3 17.1 19.4 17.1 18.3 V15.7 C18.8 14.7 20 12.9 20 10.4 C20 6.2 16.8 2.9 12 2.9 Z" fill="rgba(216, 70, 166, 0.22)" stroke="#E879A9" stroke-width="1.6" stroke-linejoin="round"/>
+                                <ellipse cx="9" cy="11.2" rx="2" ry="2.2" fill="#E879A9"/>
+                                <ellipse cx="15" cy="11.2" rx="2" ry="2.2" fill="#E879A9"/>
+                                <path d="M12 13.6 L10.9 15.6 H13.1 Z" fill="#E879A9"/>
+                                <path d="M10 17.4 V20.3 M12 17.4 V20.3 M14 17.4 V20.3" fill="none" stroke="#E879A9" stroke-width="1.1" stroke-linecap="round"/>
+                                <ellipse cx="8.4" cy="6.9" rx="1.5" ry="0.9" fill="rgba(255, 255, 255, 0.6)" transform="rotate(-30 8.4 6.9)"/>
                             </svg>
                         </span>
                     </button>
                     <button type="button" class="tray-button" id="apod-icon-tray" title="today's universe" aria-label="today's universe" data-i18n-title="tray.apod" data-i18n-aria-label="tray.apod" data-action="openApodWindow">
                         <span class="tray-icon" aria-hidden="true">
                             <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <polygon points="12,2.7 14.29,8.84 20.75,9.16 15.71,13.21 17.41,19.5 12,15.9 6.59,19.5 8.29,13.21 3.25,9.16 9.71,8.84" fill="rgba(216, 70, 166, 0.22)" stroke="#E879A9" stroke-width="1.55" stroke-linejoin="round"/>
+                                <g transform="translate(12 12) scale(1.18) rotate(45) translate(-12 -12)" stroke-linejoin="round" stroke-linecap="round">
+                                    <path d="M10.1 16.3 C10.1 18.4 11 19.9 12 21.4 C13 19.9 13.9 18.4 13.9 16.3 Z" fill="#E879A9" fill-opacity="0.55" stroke="none"/>
+                                    <path d="M8 12.6 L5.3 15.3 V17.6 L8 16 Z M16 12.6 L18.7 15.3 V17.6 L16 16 Z" fill="rgba(216, 70, 166, 0.22)" stroke="#E879A9" stroke-width="1.4"/>
+                                    <path d="M12 2.4 C14.9 4.5 16 7.9 16 11.4 V16.3 H8 V11.4 C8 7.9 9.1 4.5 12 2.4 Z" fill="rgba(216, 70, 166, 0.22)" stroke="#E879A9" stroke-width="1.55"/>
+                                    <circle cx="12" cy="9.6" r="1.85" fill="rgba(255, 255, 255, 0.75)" stroke="#E879A9" stroke-width="1.3"/>
+                                    <path d="M9.6 6 C10.2 5 10.9 4.2 11.6 3.6" fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.7"/>
+                                </g>
                             </svg>
                         </span>
                     </button>
@@ -820,8 +842,14 @@
                                 </defs>
                                 <rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3" fill="rgba(255, 245, 249, 0.9)" stroke="#E879A9" stroke-width="1.75"/>
                                 <g clip-path="url(#tray-chess-board)">
-                                    <rect x="3.4" y="3.4" width="8.6" height="8.6" fill="#E879A9" opacity="0.42"/>
-                                    <rect x="12" y="12" width="8.6" height="8.6" fill="#E879A9" opacity="0.42"/>
+                                    <rect x="7.7" y="3.4" width="4.3" height="4.3" fill="#E879A9" opacity="0.42"/>
+                                    <rect x="16.3" y="3.4" width="4.3" height="4.3" fill="#E879A9" opacity="0.42"/>
+                                    <rect x="3.4" y="7.7" width="4.3" height="4.3" fill="#E879A9" opacity="0.42"/>
+                                    <rect x="12.0" y="7.7" width="4.3" height="4.3" fill="#E879A9" opacity="0.42"/>
+                                    <rect x="7.7" y="12.0" width="4.3" height="4.3" fill="#E879A9" opacity="0.42"/>
+                                    <rect x="16.3" y="12.0" width="4.3" height="4.3" fill="#E879A9" opacity="0.42"/>
+                                    <rect x="3.4" y="16.3" width="4.3" height="4.3" fill="#E879A9" opacity="0.42"/>
+                                    <rect x="12.0" y="16.3" width="4.3" height="4.3" fill="#E879A9" opacity="0.42"/>
                                 </g>
                             </g>
                         <g class="icon-matrix">
@@ -868,6 +896,15 @@
                             </svg>
                         </span>
                     </button>
+                    <button type="button" class="tray-button" id="love-icon-tray" title="love lapse" aria-label="love lapse" data-i18n-title="tray.love" data-i18n-aria-label="tray.love" data-action="openLoveWindow">
+                        <span class="tray-icon tray-icon-love" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M7 4 H17 L21.6 9.4 L12 21 L2.4 9.4 Z" fill="rgba(216, 70, 166, 0.22)" stroke="#E879A9" stroke-width="1.55" stroke-linejoin="round"/>
+                                <path d="M2.4 9.4 H21.6 M7 4 L9.4 9.4 L12 4 L14.6 9.4 L17 4 M9.4 9.4 L12 21 L14.6 9.4" fill="none" stroke="#E879A9" stroke-width="1.05" stroke-linejoin="round"/>
+                                <path d="M9.4 9.4 L12 4 L14.6 9.4 Z" fill="#E879A9" fill-opacity="0.45"/>
+                            </svg>
+                        </span>
+                    </button>
                     <button type="button" class="tray-button" id="sound-icon-toggle" title="mixtapes" aria-label="mixtapes" data-i18n-title="tray.music" data-i18n-aria-label="tray.music">
                         <span class="tray-icon tray-icon-music" aria-hidden="true">
                             <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -894,6 +931,39 @@
         </div>
 
         <div class="desktop-panels desktop-panels-left">
+        <!-- Love Lapse Box: time since the last kiss (opens from the menu, under "my status") -->
+        <div class="love-box" id="love-box" role="region" aria-labelledby="love-box-title" style="display: none;">
+            <div class="love-box-glow"></div>
+            <div class="love-hearts" aria-hidden="true"><span>&#9829;</span><span>&#9829;</span><span>&#9829;</span><span>&#9829;</span><span>&#9829;</span></div>
+            <div class="love-box-content">
+                <div class="love-box-header">
+                    <button type="button" class="love-box-close" id="love-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
+                        <span class="close-icon" aria-hidden="true"></span>
+                    </button>
+                    <span class="love-box-title" id="love-box-title" data-i18n="panel.loveTitle">love lapse</span>
+                </div>
+                <div class="love-quote">
+                    <div class="love-hero">
+                        <svg class="love-watch" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <circle cx="16" cy="18" r="11.5" fill="#FFF5F7" stroke="#E879A9" stroke-width="1.3"/>
+                            <circle cx="16" cy="18" r="9.2" fill="none" stroke="#E879A9" stroke-width="0.5" opacity="0.5"/>
+                            <path d="M13 3 H19 M16 3 V6.5 M24.6 8 L26.4 6.2" fill="none" stroke="#E879A9" stroke-width="1.3" stroke-linecap="round"/>
+                            <path d="M16 9.6 V11 M16 25 V26.4 M7.6 18 H9 M23 18 H24.4" stroke="#E879A9" stroke-width="1" stroke-linecap="round"/>
+                            <path d="M16 18 V12.2 M16 18 L19.6 20.2" fill="none" stroke="#FF85A2" stroke-width="1.2" stroke-linecap="round"/>
+                            <circle cx="16" cy="18" r="1.1" fill="#E879A9"/>
+                        </svg>
+                        <p class="love-subtitle" data-i18n="love.subtitle">since the last time i kissed someone</p>
+                    </div>
+                    <div class="love-counter" role="timer" aria-labelledby="love-box-title">
+                        <div class="love-tile love-tile-days"><span class="love-num" data-love-unit="days">0</span><span class="love-unit" data-i18n="love.days">days</span></div>
+                        <div class="love-tile"><span class="love-num" data-love-unit="hours">00</span><span class="love-unit" data-i18n="love.hours">hours</span></div>
+                        <div class="love-tile"><span class="love-num" data-love-unit="minutes">00</span><span class="love-unit" data-i18n="love.minutes">mins</span></div>
+                        <div class="love-tile love-tile-seconds"><span class="love-num" data-love-unit="seconds">00</span><span class="love-unit" data-i18n="love.seconds">secs</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Quotes Box -->
         <div class="quotes-box" id="quotes-box" style="display: none;">
             <div class="quotes-box-glow"></div>

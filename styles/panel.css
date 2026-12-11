@@ -540,14 +540,3 @@
     transform: scale(1.08);
 }
 
-.tray-icon-music svg {
-    transform-origin: 50% 55%;
-    animation: piano-bob 2.8s ease-in-out infinite;
-    transition: none;
-}
-
-@keyframes piano-bob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-1.5px); }
-}
-

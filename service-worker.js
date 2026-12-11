@@ -1,5 +1,5 @@
 // Bump the version when the app shell changes shape. Old caches are deleted on activate.
-const CACHE_NAME = 'matrix-shell-v5';
+const CACHE_NAME = 'matrix-shell-v6';
 const APP_SHELL = [
     '/',
     '/index.html',
@@ -50,6 +50,7 @@ const APP_SHELL = [
     '/applications/home/home.js',
     '/applications/building/building.js',
     '/applications/status/status.js',
+    '/applications/love/love.js',
     '/applications/artwork/artwork.js',
     '/applications/terminal/terminal-app.js',
     '/applications/terminal/terminal-core.js',
@@ -75,6 +76,7 @@ const APP_SHELL = [
     '/styles/responsive-phones.css',
     '/styles/responsive-landscape.css',
     '/styles/responsive-touch-apps.css',
+    '/styles/love.css',
     '/assets/favicon.svg',
     '/assets/favicon-matrix.svg',
     '/pages/artwork/memories.webp',

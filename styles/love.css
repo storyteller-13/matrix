@@ -1,0 +1,324 @@
+/* Love Lapse – time since the last kiss. Styled like the "today's wisdom" quotes panel, a little larger;
+   top centre on desktop, centred on phones. Opens from the menu and the diamond in the top-right tray. */
+
+.love-box {
+    display: none;
+    position: fixed;
+    top: calc(var(--top-panel-height) + 16px);
+    left: calc(50% - (var(--panel-width) + 56px) / 2);
+    width: calc(var(--panel-width) + 56px);
+    max-width: calc(100vw - 2 * var(--desktop-gap));
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 133, 162, 0.6);
+    border-radius: 12px;
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    z-index: 1001;
+    padding: 0;
+    overflow: hidden;
+    animation: love-pop 0.4s ease both;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s ease;
+}
+
+.love-box::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 133, 162, 0.1) 0%, transparent 70%);
+    animation: rotate-glow 8s linear infinite;
+    pointer-events: none;
+}
+
+.love-box.is-closing {
+    animation: love-out 0.25s ease forwards;
+    pointer-events: none;
+}
+
+@keyframes love-pop {
+    from { opacity: 0; translate: 0 -10px; scale: 0.95; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@keyframes love-out {
+    from { opacity: 1; translate: 0 0; scale: 1; }
+    to { opacity: 0; translate: 0 -10px; scale: 0.95; }
+}
+
+.love-box-glow {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.1) 0%, rgba(244, 114, 182, 0.1) 100%);
+    opacity: 0.5;
+    pointer-events: none;
+    border-radius: 12px;
+}
+
+/* Little hearts drifting up behind the counter */
+.love-hearts {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.love-hearts span {
+    position: absolute;
+    bottom: -16px;
+    color: rgba(255, 133, 162, 0.45);
+    font-size: 12px;
+    line-height: 1;
+    animation: love-float 7s ease-in infinite;
+}
+
+.love-hearts span:nth-child(1) { left: 8%; animation-delay: 0s; }
+.love-hearts span:nth-child(2) { left: 26%; font-size: 9px; animation-delay: 2.4s; animation-duration: 8s; }
+.love-hearts span:nth-child(3) { left: 52%; font-size: 14px; animation-delay: 4.1s; }
+.love-hearts span:nth-child(4) { left: 74%; font-size: 10px; animation-delay: 1.2s; animation-duration: 9s; }
+.love-hearts span:nth-child(5) { left: 90%; animation-delay: 5.6s; animation-duration: 7.5s; }
+
+@keyframes love-float {
+    0% { transform: translateY(0) rotate(-8deg); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translateY(-240px) rotate(12deg); opacity: 0; }
+}
+
+.love-box-content {
+    position: relative;
+    z-index: 1;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+}
+
+.love-box-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-size: 11px;
+    margin-bottom: 8px;
+    min-height: 18px;
+}
+
+.love-box-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.love-box-close {
+    position: relative;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 133, 162, 0.6);
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.4) 0%, rgba(244, 114, 182, 0.4) 100%);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.love-box-close:hover {
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.6) 0%, rgba(244, 114, 182, 0.6) 100%);
+    box-shadow: var(--shadow-soft);
+    transform: scale(1.15) rotate(5deg);
+    border-color: rgba(255, 133, 162, 0.9);
+}
+
+.love-box-close:active {
+    transform: scale(1.05) rotate(-5deg);
+}
+
+.love-box-close:focus-visible {
+    outline: 2px solid var(--accent-deep);
+    outline-offset: 2px;
+}
+
+/* The inner box: same frame and serif voice as the quote */
+.love-quote {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 133, 162, 0.25);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.love-quote:hover {
+    border-color: rgba(255, 133, 162, 0.5);
+    box-shadow: var(--shadow-soft);
+}
+
+.love-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.love-watch {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.love-subtitle {
+    margin: 0;
+    color: var(--text-muted);
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    text-align: center;
+}
+
+/* Days · hours · minutes · seconds, split by thin lines */
+.love-counter {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.love-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 2px 4px;
+}
+
+.love-tile + .love-tile {
+    border-left: 1px solid rgba(255, 133, 162, 0.25);
+}
+
+.love-num {
+    font-family: inherit; /* the round site font (Nunito), same as the mixtape songs */
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--text);
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+.love-tile-days .love-num {
+    color: var(--accent-deep);
+}
+
+.love-unit {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* Desktop: top centre of the page, just under the top bar; lifts on hover like the quotes. */
+@media (min-width: 769px) and (min-height: 501px) {
+    .desktop-panels-left > .love-box {
+        position: fixed;
+        top: calc(var(--top-panel-height) + 16px);
+        bottom: auto;
+        left: calc(50% - (var(--panel-width) + 56px) / 2);
+        width: calc(var(--panel-width) + 56px);
+        max-width: calc(var(--panel-width) + 56px);
+        margin: 0;
+    }
+
+    .love-box:hover {
+        transform: translateY(-4px) scale(1.02);
+        box-shadow:
+            0 12px 40px rgba(0, 0, 0, 0.9),
+            inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 133, 162, 0.8);
+    }
+}
+
+/* Short desktop screens: a bit more compact. */
+@media (min-width: 769px) and (max-height: 800px) {
+    .love-quote { padding: 10px; gap: 8px; }
+    .love-num { font-size: 21px; }
+}
+
+/* Phones, tablets and landscape phones: centred between the top bar and the dock, like the other panels. */
+@media (max-width: 768px), (max-height: 500px) {
+    .love-box {
+        left: 50%;
+        top: calc(var(--compact-top, 52px) + (100dvh - var(--compact-top, 52px) - var(--compact-bottom, 80px)) / 2);
+        width: min(380px, calc(100vw - 16px - 2 * var(--compact-safe-x, 0px)));
+        max-width: none;
+        max-height: calc(100dvh - var(--compact-top, 52px) - var(--compact-bottom, 80px) - 12px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transform: translate(-50%, -50%);
+        z-index: 960;
+    }
+
+    .love-box-content { padding: 10px; }
+    .love-box-title { font-size: 11px; }
+
+    /* 32px close button, 44px touch area */
+    .love-box-close { width: 32px; height: 32px; overflow: visible; }
+    .love-box-close::after { content: ''; position: absolute; inset: -6px; }
+    .love-box-close .close-icon,
+    .love-box-close .close-icon::before,
+    .love-box-close .close-icon::after { width: 11px; }
+
+    .love-watch { width: 20px; height: 20px; }
+    .love-subtitle { font-size: 14px; }
+    .love-num { font-size: 28px; }
+    .love-unit { font-size: 10px; }
+}
+
+@media (max-width: 360px) {
+    .love-quote { padding: 12px 8px; }
+    .love-num { font-size: 22px; }
+    .love-unit { font-size: 8px; letter-spacing: 0.04em; }
+}
+
+/* Landscape phones: tighter so it fits without scrolling. */
+@media (max-height: 500px) {
+    .love-quote { padding: 10px; gap: 8px; }
+    .love-num { font-size: 22px; }
+}
+
+@media (hover: none) {
+    .love-box-close:hover { transform: none; }
+}
+
+/* Matrix mode: the generic theme turns it green; the days count stays the brightest. */
+html.matrix-theme .love-tile-days .love-num {
+    color: var(--mx-bright) !important;
+    text-shadow: 0 0 6px var(--mx-glow) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .love-box,
+    .love-box.is-closing,
+    .love-box::before {
+        animation: none;
+    }
+
+    .love-hearts { display: none; }
+}
