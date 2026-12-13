@@ -48,10 +48,28 @@ describe('date query validation', () => {
         expect(fetch).not.toHaveBeenCalled();
     });
 
-    it('falls back to the default for malformed values, as before', async () => {
-        vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))));
-        const res = mockRes();
-        await apod({ method: 'GET', query: { date: 'soon' } }, res);
-        expect(res.statusCode).not.toBe(400);
+    it('rejects malformed values with 400 instead of a fresh cache entry, and no upstream call', async () => {
+        for (const date of ['soon', '', '2026-1-2', '2026-12-13x']) {
+            for (const handler of [apod, bird]) {
+                const res = mockRes();
+                await handler({ method: 'GET', query: { date } }, res);
+                expect(res.statusCode).toBe(400);
+                expect(res.headers['Cache-Control']).toBeUndefined();
+            }
+        }
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('rejects unknown and repeated query parameters with 400, before any upstream call', async () => {
+        for (const query of [{ zz: '1' }, { date: '2026-12-13', cachebust: 'x' }, { date: ['2026-12-12', '2026-12-13'] }]) {
+            for (const handler of [apod, bird]) {
+                const res = mockRes();
+                await handler({ method: 'GET', query }, res);
+                expect(res.statusCode).toBe(400);
+                expect(res.body.message).toMatch(/unsupported query parameter/);
+                expect(res.headers['Cache-Control']).toBeUndefined();
+            }
+        }
+        expect(fetch).not.toHaveBeenCalled();
     });
 });

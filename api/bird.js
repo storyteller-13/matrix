@@ -5,6 +5,7 @@
 
 import { createHandler, fetchJson, dateParam } from './_lib/http.js';
 import { easternDateString } from '../core/date.js';
+import { safeImageUrl, safeLinkUrl } from '../core/safe-url.js';
 
 const INAT_TAXA = 'https://api.inaturalist.org/v1/taxa';
 const WIKI_SUMMARY = 'https://en.wikipedia.org/api/rest_v1/page/summary/';
@@ -52,14 +53,14 @@ async function pickBird(dateStr) {
 
   for (let i = 0; i < results.length; i++) {
     const bird = results[(hash + i) % results.length];
-    const url = photoUrl(bird.default_photo);
+    const url = safeImageUrl(photoUrl(bird.default_photo));
     if (!url) continue;
     return {
       title: bird.preferred_common_name || bird.name,
       scientific_name: bird.name,
       url,
       date: dateStr,
-      wikipedia_url: bird.wikipedia_url || null,
+      wikipedia_url: safeLinkUrl(bird.wikipedia_url),
       avibase_url: bird.name
         ? `https://avibase.bsc-eoc.org/search.jsp?qstr=${encodeURIComponent(bird.name)}`
         : null,
@@ -78,8 +79,8 @@ async function enrichWithWikipedia(bird) {
     return {
       ...bird,
       explanation: summary.extract || '',
-      wikipedia_url: summary.content_urls?.desktop?.page || bird.wikipedia_url,
-      url: bird.url || summary.originalimage?.source || summary.thumbnail?.source,
+      wikipedia_url: safeLinkUrl(summary.content_urls?.desktop?.page) || bird.wikipedia_url,
+      url: bird.url || safeImageUrl(summary.originalimage?.source) || safeImageUrl(summary.thumbnail?.source),
     };
   } catch (_) {
     return { ...bird, explanation: '' };
@@ -91,4 +92,4 @@ async function loadBird(req) {
   return enrichWithWikipedia(await pickBird(dateStr));
 }
 
-export default createHandler({ name: 'bird', load: loadBird });
+export default createHandler({ name: 'bird', load: loadBird, params: ['date'] });

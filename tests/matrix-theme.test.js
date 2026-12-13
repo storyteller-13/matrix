@@ -143,6 +143,22 @@ describe('matrix theme', () => {
         expect(cancel).toHaveBeenCalled();
     });
 
+    it('fits the LOGIC title inside the screen width on narrow phones', () => {
+        const ctx = createCanvasContext();
+        const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
+        vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
+        vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })));
+        vi.stubGlobal('I18n', { locale: 'ja' });
+        vi.stubGlobal('innerWidth', 320);
+        setMatrixTheme(true);
+        const title = ctx.fillText.mock.calls.find(([text]) => text === 'ロジック');
+        expect(title).toBeDefined();
+        const canvasWidth = document.getElementById('matrix-rain').width;
+        expect(title[3]).toBe(Math.max(canvasWidth - 24, 0));
+        setMatrixTheme(false);
+        context.mockRestore();
+    });
+
     it('draws each city tower style and rain accent across varied deterministic seeds', () => {
         const randomValues = [0.01, 0.25, 0.42, 0.61, 0.85, 0.99, 0.03, 0.33, 0.53, 0.73, 0.93];
         let randomIndex = 0;

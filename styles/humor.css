@@ -1,0 +1,626 @@
+/* Today's Humor – the latest xkcd comic, in the same card as the other daily panels.
+   Closed on load (like today's sky and love lapse); opened from the tray, the menu, the palette,
+   the terminal or ?open=humor.
+   Desktop: centred under love lapse, in the free middle of the desktop, clear of the desktop icons,
+   the dock and the panels open on load. Phones and tablets: a centred overlay like the others. */
+.humor-box {
+    --humor-width: calc(var(--panel-width) + 56px);
+    position: fixed;
+    top: calc(var(--top-panel-height) + 176px);
+    left: calc(50% - var(--humor-width) / 2);
+    width: var(--humor-width);
+    max-width: calc(100vw - 2 * var(--desktop-gap));
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 133, 162, 0.6);
+    border-radius: 12px;
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    z-index: 1001;
+    padding: 0;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.humor-box::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 133, 162, 0.1) 0%, transparent 70%);
+    animation: rotate-glow 8s linear infinite;
+    pointer-events: none;
+}
+
+.humor-box-glow {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.1) 0%, rgba(244, 114, 182, 0.1) 100%);
+    opacity: 0.5;
+    pointer-events: none;
+    border-radius: 12px;
+}
+
+.humor-box:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 133, 162, 0.8);
+}
+
+.humor-box-content {
+    position: relative;
+    z-index: 1;
+    padding: 8px;
+}
+
+.humor-box-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-size: 11px;
+    text-shadow: none;
+    margin-bottom: 8px;
+    min-height: 18px;
+}
+
+.humor-box-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    line-height: 18px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.humor-box-close {
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.4) 0%, rgba(244, 114, 182, 0.4) 100%);
+    border: 1px solid rgba(255, 133, 162, 0.6);
+    color: var(--text);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-shadow: none;
+    padding: 0;
+    line-height: 0;
+    flex-shrink: 0;
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.humor-box-close::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s;
+}
+
+.humor-box-close:hover::before {
+    width: 100%;
+    height: 100%;
+}
+
+.humor-box-close:hover {
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.6) 0%, rgba(244, 114, 182, 0.6) 100%);
+    box-shadow: var(--shadow-soft);
+    transform: scale(1.15) rotate(5deg);
+    border-color: rgba(255, 133, 162, 0.9);
+}
+
+.humor-box-close:active {
+    transform: scale(1.05) rotate(-5deg);
+}
+
+/* The comic sits on white paper (xkcd's own background), letterboxed so a wide strip or a tall
+   comic both fit whole; a click opens it full size. */
+.humor-box-image-container {
+    width: 100%;
+    height: 190px;
+    box-sizing: border-box;
+    padding: 6px;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: zoom-in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    border: 1px solid rgba(255, 133, 162, 0.2);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.humor-box-image-container:hover,
+.humor-box-image-container:focus-visible {
+    border-color: rgba(255, 133, 162, 0.5);
+    box-shadow: var(--shadow-soft);
+}
+
+.humor-box-image-container:focus-visible {
+    outline: 2px solid rgba(216, 70, 166, 0.5);
+    outline-offset: 1px;
+}
+
+.humor-box-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.humor-box-caption {
+    margin-top: 6px;
+    padding: 0 2px;
+    color: #E879A9;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    text-transform: lowercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.humor-box-caption:empty {
+    display: none;
+}
+
+.humor-loading,
+.humor-error {
+    padding: 0 12px;
+    font-size: 12px;
+    color: #FF85A2;
+    text-align: center;
+    text-shadow: none;
+}
+
+/* Narrower desktops: the middle column is tighter, so it takes the panels' width and lines up
+   with love lapse's right edge, which keeps it clear of today's sky and the right-hand panels. */
+@media (min-width: 769px) and (max-width: 1400px) {
+    .humor-box {
+        --humor-width: var(--panel-width);
+        left: calc(50% + (var(--panel-width) + 56px) / 2 - var(--humor-width));
+    }
+}
+
+/* With today's sky open (it reaches up from beside chess, its right edge at panel width + 296px,
+   328px in Japanese), humor steps right of it when the middle is too tight for both. */
+@media (min-width: 1101px) and (max-width: 1400px) {
+    html:has(#sky-box[style*="display: block"]) .humor-box {
+        left: max(calc(50% + (var(--panel-width) + 56px) / 2 - var(--humor-width)), calc(var(--panel-width) + 304px));
+    }
+
+    html[lang="ja"]:has(#sky-box[style*="display: block"]) .humor-box {
+        left: max(calc(50% + (var(--panel-width) + 56px) / 2 - var(--humor-width)), calc(var(--panel-width) + 336px));
+    }
+}
+
+/* Wider desktops: centred humor clears the sky, except the wider Japanese sky just above 1400px */
+@media (min-width: 1401px) {
+    html[lang="ja"]:has(#sky-box[style*="display: block"]) .humor-box {
+        left: max(calc(50% - var(--humor-width) / 2), calc(var(--panel-width) + 336px));
+    }
+}
+
+/* Narrow desktops with today's sky open: no room right of the sky before the music player, so humor
+   moves under the music player, above universe, at the bird and universe's width. */
+@media (min-width: 769px) and (max-width: 1100px) and (min-height: 750px) {
+    html:has(#sky-box[style*="display: block"]) .humor-box {
+        --panel-width: 210px;
+        top: calc(var(--top-panel-height) + 326px);
+        left: auto;
+        right: 20px;
+    }
+}
+
+@media (min-width: 769px) and (max-height: 800px) {
+    .humor-box-image-container {
+        height: 150px;
+    }
+}
+
+@media (min-width: 769px) and (max-height: 680px) {
+    .humor-box-image-container {
+        height: 112px;
+    }
+}
+
+/* Tray icon: a little laughing face that giggles on hover */
+@keyframes humor-giggle {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-12deg) translateY(-0.5px); }
+    40% { transform: rotate(10deg); }
+    60% { transform: rotate(-8deg) translateY(-0.5px); }
+    80% { transform: rotate(5deg); }
+}
+
+.tray-button:hover .tray-icon-humor svg,
+.tray-button:focus-visible .tray-icon-humor svg {
+    transform-origin: 50% 60%;
+    animation: humor-giggle 0.6s ease-in-out;
+}
+
+/* Popup: the full comic, its title-text (xkcd's hidden joke), the date, the link and the credit */
+.humor-popup {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    animation: fadeIn 0.3s ease;
+}
+
+.humor-popup-content {
+    width: min(820px, 100%);
+    max-height: 92vh;
+    max-height: 92dvh;
+    background: #FFF7FA;
+    border: 1px solid rgba(255, 133, 162, 0.5);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.3s ease;
+}
+
+.humor-popup-header {
+    flex-shrink: 0;
+    padding: 14px 16px 14px 20px;
+    border-bottom: 1px solid rgba(255, 133, 162, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 133, 162, 0.12);
+}
+
+.humor-num {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(232, 121, 169, 0.16);
+    color: #A3246F;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.humor-num:empty {
+    display: none;
+}
+
+.humor-title {
+    flex: 1;
+    min-width: 0;
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 700;
+    text-transform: lowercase;
+    text-shadow: none;
+    overflow-wrap: anywhere;
+}
+
+.humor-close {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 28px;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s;
+    line-height: 1;
+}
+
+.humor-close:hover,
+.humor-close:focus-visible {
+    background: rgba(255, 133, 162, 0.2);
+    color: #A3246F;
+    text-shadow: none;
+}
+
+/* The comic and the joke scroll together, so a tall comic stays readable at full size */
+.humor-popup-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.humor-popup-image-container {
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+    background: #FFFFFF;
+    border-bottom: 1px solid rgba(255, 133, 162, 0.2);
+}
+
+.humor-popup-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: auto;
+}
+
+.humor-alt-block {
+    margin: 14px 20px 16px;
+    padding: 10px 14px 12px;
+    border: 1px dashed rgba(232, 121, 169, 0.55);
+    border-radius: 10px;
+    background: rgba(255, 133, 162, 0.08);
+}
+
+.humor-alt-label {
+    display: block;
+    margin-bottom: 4px;
+    color: #A3246F;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: lowercase;
+}
+
+.humor-alt {
+    margin: 0;
+    color: var(--text);
+    font-size: 14px;
+    font-style: italic;
+    line-height: 1.6;
+}
+
+.humor-popup-footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px 6px;
+    border-top: 1px solid rgba(255, 133, 162, 0.2);
+    background: rgba(255, 133, 162, 0.07);
+}
+
+.humor-popup-date {
+    color: #7D5A6B;
+    font-size: 12px;
+    text-transform: lowercase;
+    letter-spacing: 0.5px;
+}
+
+.humor-link {
+    color: #A3246F;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.humor-link:hover,
+.humor-link:focus-visible {
+    text-decoration: underline;
+    opacity: 0.9;
+}
+
+.humor-credit {
+    flex-shrink: 0;
+    padding: 0 20px 10px;
+    background: rgba(255, 133, 162, 0.07);
+    color: #7D5A6B;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+}
+
+.humor-license {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 133, 162, 0.4);
+}
+
+/* Phones, tablets and landscape phones: centred between the top bar and the dock, like the other
+   daily panels (see responsive-touch-apps.css), and scrolling if it does not fit. */
+@media (max-width: 768px), (max-height: 500px) {
+    .humor-box {
+        position: fixed;
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        top: calc(var(--compact-top) + (100dvh - var(--compact-top) - var(--compact-bottom)) / 2);
+        width: min(380px, calc(100vw - 16px - 2 * var(--compact-safe-x)));
+        max-width: none;
+        max-height: calc(100dvh - var(--compact-top) - var(--compact-bottom) - 12px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        transform: translate(-50%, -50%);
+        z-index: 900;
+    }
+
+    .humor-box:hover {
+        transform: translate(-50%, -50%) translateY(-4px) scale(1.02);
+    }
+
+    .humor-box-content {
+        padding: 10px;
+    }
+
+    .humor-box-image-container {
+        height: 230px;
+    }
+
+    /* Below the top bar, which stays on top on phones */
+    .humor-popup {
+        z-index: 1800;
+        padding: calc(var(--compact-top) + 6px) calc(10px + var(--compact-safe-x)) calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .humor-popup-content {
+        max-height: 100%;
+    }
+
+    .humor-popup-header {
+        padding: 10px 10px 10px 14px;
+    }
+
+    .humor-title {
+        font-size: 16px;
+    }
+
+    .humor-popup-image-container {
+        padding: 10px;
+    }
+
+    .humor-alt-block {
+        margin: 12px 14px 14px;
+    }
+
+    .humor-alt {
+        font-size: 13px;
+    }
+
+    .humor-popup-footer {
+        padding: 10px 14px 4px;
+    }
+
+    .humor-credit {
+        padding: 0 14px 10px;
+    }
+}
+
+/* Small phones: 32px visible close button with a 44px touch area, like the other panels */
+@media (max-width: 480px) {
+    .humor-box-close {
+        position: relative;
+        overflow: visible;
+    }
+
+    .humor-box-close::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+    }
+
+    .humor-box-image-container {
+        height: 200px;
+    }
+}
+
+@media (max-width: 768px) and (orientation: landscape), (max-height: 500px) and (orientation: landscape) {
+    .humor-box-image-container {
+        height: 150px;
+    }
+
+    /* Short screens: the whole comic fits above the joke instead of filling the popup */
+    .humor-popup-image {
+        width: auto;
+        max-height: calc(100dvh - var(--compact-top) - 150px);
+    }
+}
+
+@media (pointer: coarse) {
+    .humor-box-close {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+    }
+}
+
+@media (hover: none) and (max-width: 768px), (hover: none) and (max-height: 500px) {
+    .humor-box:hover {
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* Matrix mode: the panel is hidden until opened (styles/matrix-theme.css). The comic keeps its
+   ink but turns green-on-dark, so it reads as part of the rain rather than a white card. */
+html.matrix-theme .humor-box,
+html.matrix-theme .humor-box-glow,
+html.matrix-theme .humor-box-close,
+html.matrix-theme .humor-box-image-container,
+html.matrix-theme .humor-popup-content,
+html.matrix-theme .humor-alt-block,
+html.matrix-theme .humor-num {
+    border-radius: 0 !important;
+}
+
+html.matrix-theme .humor-box::before {
+    display: none;
+}
+
+/* The caption is text on the panel, not a surface of its own */
+html.matrix-theme .humor-box .humor-box-caption {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+html.matrix-theme .humor-box-image,
+html.matrix-theme .humor-popup-image {
+    filter: invert(1) sepia(1) saturate(6) hue-rotate(75deg) brightness(1.05);
+    mix-blend-mode: screen;
+}
+
+html.matrix-theme .humor-popup {
+    background-color: rgba(0, 0, 0, 0.85) !important;
+}
+
+html.matrix-theme .humor-popup-content {
+    background-color: var(--mx-surface) !important;
+    box-shadow: 0 0 18px rgba(18, 246, 87, 0.2) !important;
+}
+
+html.matrix-theme .humor-alt-block {
+    border-style: dashed !important;
+}
+
+html.matrix-theme .humor-box-caption,
+html.matrix-theme .humor-alt-label,
+html.matrix-theme .humor-num {
+    color: var(--mx-dim) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .humor-box::before {
+        animation: none;
+    }
+
+    .tray-button:hover .tray-icon-humor svg,
+    .tray-button:focus-visible .tray-icon-humor svg {
+        animation: none;
+    }
+}

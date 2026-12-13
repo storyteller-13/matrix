@@ -109,6 +109,17 @@
     color: #FFF7FA;
 }
 
+/* The label under the thumb is hidden, so the thumb shows only its blossom (not "✿n").
+   The visible label is the language you can switch to. */
+.locale-toggle-opt {
+    transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.locale-toggle:not(.is-ja) .locale-toggle-opt.locale-toggle-en,
+.locale-toggle.is-ja .locale-toggle-opt.locale-toggle-ja {
+    opacity: 0;
+}
+
 .menu-button {
     padding: 4px 10px;
     color: #D946A6;

@@ -61,6 +61,28 @@ describe('service worker', () => {
         expect(sandbox.caches.match).toHaveBeenCalledWith('/index.html');
     });
 
+    it('stores only the app page itself as the offline shell', async () => {
+        const put = vi.fn();
+        const { listeners, sandbox } = createWorker({ open: vi.fn().mockResolvedValue({ put }) });
+        const page = { ok: true, clone: () => ({ copy: true }) };
+        sandbox.fetch.mockResolvedValue(page);
+
+        for (const [url, stored] of [['https://matrix.test/?open=sky', true], ['https://matrix.test/index.html', true], ['https://matrix.test/llms.txt', false], ['https://matrix.test/nope', false]]) {
+            put.mockClear();
+            const waits = [];
+            let response;
+            listeners.fetch({
+                request: { method: 'GET', mode: 'navigate', url },
+                respondWith: (promise) => { response = promise; },
+                waitUntil: (promise) => waits.push(promise),
+            });
+            await expect(response).resolves.toBe(page);
+            await Promise.all(waits);
+            if (stored) expect(put, url).toHaveBeenCalledWith('/index.html', { copy: true });
+            else expect(put, url).not.toHaveBeenCalled();
+        }
+    });
+
     it('does not intercept API requests', () => {
         const { listeners } = createWorker();
         const respondWith = vi.fn();
@@ -112,6 +134,6 @@ describe('service worker', () => {
     });
 
     it('uses a new cache name so the previous cache is removed on activate', () => {
-        expect(source).toMatch(/CACHE_NAME = 'matrix-shell-v6'/);
+        expect(source).toMatch(/CACHE_NAME = 'matrix-shell-v9'/);
     });
 });

@@ -1,5 +1,5 @@
 // Bump the version when the app shell changes shape. Old caches are deleted on activate.
-const CACHE_NAME = 'matrix-shell-v6';
+const CACHE_NAME = 'matrix-shell-v9';
 const APP_SHELL = [
     '/',
     '/index.html',
@@ -7,6 +7,7 @@ const APP_SHELL = [
     '/core/actions.js',
     '/core/env.js',
     '/core/date.js',
+    '/core/safe-url.js',
     '/core/storage.js',
     '/core/i18n.js',
     '/core/base-app.js',
@@ -41,6 +42,9 @@ const APP_SHELL = [
     '/applications/quotes/quotes-data.js',
     '/applications/quotes/quotes.js',
     '/applications/bird/bird.js',
+    '/applications/flower/flower-source.js',
+    '/applications/flower/flower.js',
+    '/applications/humor/humor.js',
     '/applications/apod/apod.js',
     '/applications/chess/chess.js',
     '/applications/sky/sky.js',
@@ -63,6 +67,8 @@ const APP_SHELL = [
     '/styles/tray-boxes.css',
     '/styles/tray-boxes-apod-chess.css',
     '/styles/tray-boxes-sky-calendar.css',
+    '/styles/flower.css',
+    '/styles/humor.css',
     '/styles/music.css',
     '/styles/desktop-icons.css',
     '/styles/windows.css',
@@ -111,7 +117,9 @@ self.addEventListener('fetch', (event) => {
     if (request.mode === 'navigate') {
         event.respondWith(fetch(request)
             .then((response) => {
-                if (response.ok) {
+                // Only the app page itself is the offline shell (not /llms.txt, a 404 page, …).
+                const isShell = url.pathname === '/' || url.pathname === '/index.html';
+                if (response.ok && isShell) {
                     const copy = response.clone();
                     event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy)));
                 }

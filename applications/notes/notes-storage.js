@@ -152,7 +152,7 @@ first of all, saturn and neptune, both in aries, finally go direct on december 1
 
 next, we have jupiter turning retrograde in leo on december 12th. this is happening in my seventh house of 1:1 relationships and partnerships, so it's definitely an opportunity to review that sector as i lock in and focus on building hard throughout the winter.
 
-then, to complete the month, we have a full moon in cancer on the evening of christmas. this feels particularly fitting as i celebrate my new day-to-day life and work ("the house of craftsmanship, practical skills, personal improvement, and the relationship between work and well-being"), which have finally come together and consolidated into a brand new chapter in my life.
+then, to complete the month, we have a full moon in my 6th on the evening of christmas. this feels particularly fitting as i celebrate my new day-to-day life and work ("the house of craftsmanship, practical skills, personal improvement, and the relationship between work and well-being"), which have finally come together and consolidated into a brand new chapter in my life.
 
 where are these events happening for you? do they make sense? for me, these observations are part of my never-ending empirical (and subjective) measurements, a perpetual quest to figure out what the freaking meaning of existence is. which, i don't know about you, my dear friend, is something i can never stop thinking about. and i can never stop adding different approaches, angles, and flavors to such puzzle.
 

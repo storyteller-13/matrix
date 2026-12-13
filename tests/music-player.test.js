@@ -26,6 +26,9 @@ function FakePlayer(elementId, options) {
     this.loadVideoById = vi.fn((id) => { this.videoId = id; });
     this.cueVideoById = vi.fn((id) => { this.videoId = id; });
     this.getPlayerState = vi.fn(() => this.state);
+    this.setVolume = vi.fn();
+    this.mute = vi.fn();
+    this.unMute = vi.fn();
     if (options.events?.onReady) {
         options.events.onReady();
     }
@@ -49,12 +52,16 @@ const musicDom = () => `
         <button id="music-next"></button>
         <button id="music-toggle"></button>
         <button id="music-close"></button>
+        <button id="music-mute"></button>
+        <input type="range" id="music-volume-slider" min="0" max="100" value="70">
+        <span id="music-volume-value"></span>
         <div id="music-song-list"></div>
         <div id="music-youtube"></div>
     </div>
 `;
 
 describe('MusicPlayer', () => {
+    let musicModule;
     beforeAll(async () => {
         vi.stubGlobal('localStorage', makeFakeStorage());
         const yt = { Player: FakePlayer, PlayerState: YT_STATES };
@@ -63,7 +70,7 @@ describe('MusicPlayer', () => {
         document.body.innerHTML = musicDom();
         await import('../core/env.js');
         await import('../applications/music-player/music-player-storage.js');
-        await import('../applications/music-player/music-player.js');
+        musicModule = await import('../applications/music-player/music-player.js');
     });
 
     beforeEach(() => {
@@ -641,5 +648,168 @@ describe('MusicPlayer', () => {
         expect(() => player.renderSongList()).not.toThrow();
         player.playlistsData = { playlists: null };
         expect(() => player.renderSongList()).not.toThrow();
+    });
+
+    it('splitSongTitle separates the artist in the trailing parentheses', () => {
+        const { splitSongTitle } = musicModule;
+        expect(splitSongTitle('the art of fugue (bach + glenn gould)')).toEqual({ song: 'the art of fugue', artist: 'bach + glenn gould' });
+        expect(splitSongTitle('no artist here')).toEqual({ song: 'no artist here', artist: '' });
+        expect(splitSongTitle('(only parens)')).toEqual({ song: '(only parens)', artist: '' });
+        expect(splitSongTitle(undefined)).toEqual({ song: '', artist: '' });
+    });
+
+    it('renders numbered songs with the artist apart, a count per mixtape and escaped text', () => {
+        const player = new window.MusicPlayerClass();
+        player.playlistsData = {
+            currentPlaylistId: 'a',
+            playlists: [{ id: 'a', name: 'mix <one>', songs: [{ id: 'x1', title: 'song "one" (band & co)' }] }],
+        };
+        player.expandedPlaylists.add('a');
+        player.currentSongIndex = 0;
+        player.renderSongList();
+        const header = document.querySelector('.music-playlist-header');
+        expect(header.getAttribute('aria-expanded')).toBe('true');
+        expect(header.querySelector('.music-playlist-name').textContent).toBe('mix <one>');
+        expect(header.querySelector('.music-playlist-count').textContent).toBe('1');
+        const item = document.querySelector('.music-song-item-small');
+        expect(item.classList.contains('active')).toBe(true);
+        expect(item.getAttribute('aria-current')).toBe('true');
+        expect(item.getAttribute('tabindex')).toBe('0');
+        expect(item.querySelector('.music-song-number')).toBeNull();
+        expect(item.querySelector('.music-song-title-small').textContent).toBe('song "one"');
+        expect(item.querySelector('.music-song-artist').textContent).toBe('band & co');
+        expect(item.getAttribute('title')).toBe('song "one" (band & co)');
+    });
+
+    it('keeps an open list scrolled where it was when the list re-renders', () => {
+        // jsdom has no layout, so give scrollTop somewhere to live for this test.
+        const original = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
+        const positions = new WeakMap();
+        Object.defineProperty(Element.prototype, 'scrollTop', {
+            configurable: true,
+            get() { return positions.get(this) ?? 0; },
+            set(value) { positions.set(this, value); },
+        });
+        try {
+            const player = new window.MusicPlayerClass();
+            // An open mixtape that is not playing, so revealing the playing song does not move it.
+            const id = player.playlistsData.playlists.find((p) => p.id !== player.playlistsData.currentPlaylistId).id;
+            player.expandedPlaylists.add(id);
+            player.renderSongList();
+            const list = () => document.querySelector('.music-playlist-songs.expanded');
+            list().scrollTop = 40;
+            player.renderSongList();
+            expect(list().scrollTop).toBe(40);
+        } finally {
+            Object.defineProperty(Element.prototype, 'scrollTop', original);
+        }
+    });
+
+    it('Enter on a playlist header toggles it and keeps focus on it', () => {
+        const player = new window.MusicPlayerClass();
+        const id = player.playlistsData.currentPlaylistId;
+        const header = document.querySelector('.music-playlist-header.active');
+        header.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        expect(player.expandedPlaylists.has(id)).toBe(true);
+        expect(document.activeElement.classList.contains('music-playlist-header')).toBe(true);
+        expect(document.activeElement.getAttribute('data-playlist-id')).toBe(id);
+        document.querySelector('.music-playlist-header.active')
+            .dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+        expect(player.expandedPlaylists.has(id)).toBe(true);
+    });
+
+    it('Space on a song plays it', () => {
+        const player = new window.MusicPlayerClass();
+        const id = player.playlistsData.currentPlaylistId;
+        player.expandedPlaylists.add(id);
+        player.renderSongList();
+        const spy = vi.spyOn(player, 'playSongAtIndex');
+        document.querySelector('.music-song-item-small[data-song-index="1"]')
+            .dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+        expect(spy).toHaveBeenCalledWith(1);
+    });
+
+    it('starts at the default volume and applies it when the player is ready', () => {
+        const player = new window.MusicPlayerClass();
+        expect(player.volume).toBe(70);
+        expect(player.muted).toBe(false);
+        expect(player.player.setVolume).toHaveBeenCalledWith(70);
+        expect(player.player.unMute).toHaveBeenCalled();
+        expect(document.getElementById('music-volume-value').textContent).toBe('70');
+        expect(document.getElementById('music-mute').dataset.level).toBe('high');
+    });
+
+    it('the slider sets, saves and applies the volume', () => {
+        const player = new window.MusicPlayerClass();
+        const slider = document.getElementById('music-volume-slider');
+        slider.value = '30';
+        slider.dispatchEvent(new Event('input'));
+        expect(player.volume).toBe(30);
+        expect(player.player.setVolume).toHaveBeenLastCalledWith(30);
+        expect(JSON.parse(localStorage.getItem('music-player-volume'))).toEqual({ volume: 30, muted: false });
+        expect(slider.style.getPropertyValue('--music-volume')).toBe('30%');
+        expect(document.getElementById('music-mute').dataset.level).toBe('low');
+
+        slider.value = '0';
+        slider.dispatchEvent(new Event('input'));
+        expect(player.muted).toBe(true);
+        expect(player.player.mute).toHaveBeenCalled();
+        expect(document.getElementById('music-mute').dataset.level).toBe('muted');
+    });
+
+    it('the wheel over the slider nudges the volume within 0-100', () => {
+        const player = new window.MusicPlayerClass();
+        const slider = document.getElementById('music-volume-slider');
+        slider.dispatchEvent(new WheelEvent('wheel', { deltaY: -1, cancelable: true }));
+        expect(player.volume).toBe(75);
+        player.setVolume(98);
+        slider.dispatchEvent(new WheelEvent('wheel', { deltaY: -1, cancelable: true }));
+        expect(player.volume).toBe(100);
+        slider.dispatchEvent(new WheelEvent('wheel', { deltaY: 1, cancelable: true }));
+        expect(player.volume).toBe(95);
+    });
+
+    it('mute toggles and remembers the level; unmuting from 0 restores the default', () => {
+        const player = new window.MusicPlayerClass();
+        player.setVolume(40);
+        const mute = document.getElementById('music-mute');
+        mute.click();
+        expect(player.muted).toBe(true);
+        expect(player.volume).toBe(40);
+        expect(mute.getAttribute('aria-pressed')).toBe('true');
+        expect(document.getElementById('music-volume-slider').value).toBe('0');
+        mute.click();
+        expect(player.muted).toBe(false);
+        expect(document.getElementById('music-volume-slider').value).toBe('40');
+        player.setVolume(0);
+        mute.click();
+        expect(player.volume).toBe(70);
+        expect(player.muted).toBe(false);
+    });
+
+    it('restores a saved volume and ignores a broken one', () => {
+        localStorage.setItem('music-player-volume', JSON.stringify({ volume: 250, muted: true }));
+        let player = new window.MusicPlayerClass();
+        expect(player.volume).toBe(100);
+        expect(player.muted).toBe(true);
+        expect(player.player.mute).toHaveBeenCalled();
+
+        localStorage.setItem('music-player-volume', '{not json');
+        player = new window.MusicPlayerClass();
+        expect(player.volume).toBe(70);
+        localStorage.setItem('music-player-volume', JSON.stringify({ volume: 'loud' }));
+        player = new window.MusicPlayerClass();
+        expect(player.volume).toBe(70);
+    });
+
+    it('volume changes before the player exists are kept for later', () => {
+        const player = new window.MusicPlayerClass();
+        player.player = null;
+        expect(() => player.setVolume(20)).not.toThrow();
+        player.player = { setVolume: () => { throw new Error('boom'); } };
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+        expect(() => player.setVolume(25)).not.toThrow();
+        expect(error).toHaveBeenCalled();
+        error.mockRestore();
     });
 });

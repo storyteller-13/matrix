@@ -5,7 +5,7 @@
 const ABOUT = {
     name: 'marina von steinkirch',
     role: 'kind · delicate · hardworking · optimistic · autistic · philosopher ',
-    text: `i am marina, and this is my handmade personal space, where, once a month, i share a few of my thoughts and stories.
+    text: `i am marina, and this is my personal space, where, once a month, i share a few of my thoughts and stories.
 
 my real job is being an engineer and a scientist, which i've been doing full-time, without interruption, for almost three decades. this is my true purpose.
 
@@ -17,7 +17,7 @@ that's it. welcome and thank you for being here!`,
 const ABOUT_JA = {
     name: 'マリーナ・フォン・シュタインキルヒ',
     role: 'やさしい · せんさい · がんばりや · らくてんてき · じへいしょうの当事者 · てつがくしゃ',
-    text: `わたしはマリーナです。ここは、月に一度、考えや物語を少しずつ綴るために作った、手づくりの個人的な空間です。
+    text: `わたしはマリーナです。ここは、月に一度、考えや物語を少しずつ綴るために作った、個人的な空間です。
 
 わたしの本業はエンジニア兼科学者です。もう30年近く、途切れることなくフルタイムでこの仕事を続けてきました。そして、これこそがわたしの本当の使命です。
 
@@ -62,30 +62,57 @@ class AboutApp extends BaseApp {
         const disclaimerEl = this.window.querySelector('.about-disclaimer');
         const copy = this.currentCopy();
         if (nameEl) nameEl.textContent = copy.name;
-        if (roleEl) roleEl.textContent = copy.role;
-        if (textEl) {
-            // Build links from the copy markers without interpreting the rest as HTML.
-            const linkPattern = /«a:(https?:\/\/[^»\s"<>]+)»([\s\S]*?)«\/a»/g;
-            let lastIndex = 0;
-            let match;
-            textEl.replaceChildren();
-            while ((match = linkPattern.exec(copy.text))) {
-                textEl.append(document.createTextNode(copy.text.slice(lastIndex, match.index)));
-                const link = document.createElement('a');
-                link.href = match[1];
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                const label = document.createElement('span');
-                label.className = 'brand-caps';
-                label.textContent = match[2];
-                link.append(label);
-                textEl.append(link);
-                lastIndex = linkPattern.lastIndex;
-            }
-            textEl.append(document.createTextNode(copy.text.slice(lastIndex)));
-        }
-        if (disclaimerEl) disclaimerEl.textContent = copy.disclaimer;
+        if (roleEl) this.renderRole(roleEl, copy.role);
+        if (textEl) this.renderText(textEl, copy.text);
+        if (disclaimerEl) disclaimerEl.textContent = copy.disclaimer ?? '';
     }
+
+    /** The role line ('kind · delicate · …') becomes a row of little stickers, one per word. */
+    renderRole(roleEl, role) {
+        const words = String(role ?? '').split('·').map((word) => word.trim()).filter(Boolean);
+        roleEl.replaceChildren();
+        roleEl.setAttribute('role', 'list');
+        words.forEach((word) => {
+            const chip = document.createElement('span');
+            chip.className = 'about-role-chip';
+            chip.setAttribute('role', 'listitem');
+            chip.textContent = word;
+            roleEl.append(chip);
+        });
+    }
+
+    /** One paragraph per blank-line block; the last one is the sign-off. */
+    renderText(textEl, text) {
+        const paragraphs = String(text ?? '').split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+        textEl.replaceChildren();
+        paragraphs.forEach((paragraph, index) => {
+            const p = document.createElement('p');
+            if (paragraphs.length > 1 && index === paragraphs.length - 1) p.className = 'about-signoff';
+            appendWithLinks(p, paragraph);
+            textEl.append(p);
+        });
+    }
+}
+
+/** Appends text, turning «a:URL»label«/a» markers into links without interpreting anything as HTML. */
+function appendWithLinks(parent, text) {
+    const linkPattern = /«a:(https?:\/\/[^»\s"<>]+)»([\s\S]*?)«\/a»/g;
+    let lastIndex = 0;
+    let match;
+    while ((match = linkPattern.exec(text))) {
+        parent.append(document.createTextNode(text.slice(lastIndex, match.index)));
+        const link = document.createElement('a');
+        link.href = match[1];
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        const label = document.createElement('span');
+        label.className = 'brand-caps';
+        label.textContent = match[2];
+        link.append(label);
+        parent.append(link);
+        lastIndex = linkPattern.lastIndex;
+    }
+    parent.append(document.createTextNode(text.slice(lastIndex)));
 }
 
 window.AboutAppClass = AboutApp;

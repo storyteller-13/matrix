@@ -1,5 +1,6 @@
 import { isNarrowViewport } from '../../core/env.js';
 import { easternDateString } from '../../core/date.js';
+import { safeImageUrl, safeLinkUrl } from '../../core/safe-url.js';
 
 /**
  * APOD (Astronomy Picture of the Day) Module
@@ -139,7 +140,9 @@ class APODPanel {
     normalizeApodData(data) {
         if (!data) return null;
         const item = Array.isArray(data) ? data[0] : data;
-        if (!item) return null;
+        // A corrupt cache entry or odd payload (a string, a number) is not a picture; setting
+        // properties on it below would throw in a module and leave the panel stuck.
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
 
         // Preserve original permalink/article URL
         item.permalink = item.permalink || item.url;
@@ -147,8 +150,8 @@ class APODPanel {
         // Ensure url points to valid image asset
         if (item.hdurl && typeof item.hdurl === 'string' && item.hdurl.startsWith('http')) {
             item.url = item.hdurl;
-        } else if (item.url && item.url.includes('image-article')) {
-            if (item.basic_html) {
+        } else if (typeof item.url === 'string' && item.url.includes('image-article')) {
+            if (typeof item.basic_html === 'string') {
                 const match = item.basic_html.match(/src="(https:\/\/assets\.science\.nasa\.gov\/[^"]+)"/);
                 if (match && match[1]) {
                     item.url = match[1];
@@ -198,6 +201,13 @@ class APODPanel {
 
         if (!imageContainer) return;
 
+        // Upstream urls are only used when they are https on NASA's hosts.
+        const imageUrl = safeImageUrl(data.url);
+        if (!imageUrl) {
+            this.showError();
+            return;
+        }
+
         this.lastData = data;
 
         // Clear container state
@@ -205,7 +215,7 @@ class APODPanel {
 
         // Create image element
         const img = document.createElement('img');
-        img.src = data.url;
+        img.src = imageUrl;
         const fallbackTitle = window.I18n ? window.I18n.t('apod.fallbackTitle') : 'astronomical picture of the day';
         const loadingText = window.I18n ? window.I18n.t('panel.loading') : 'loading...';
         img.alt = data.title || fallbackTitle;
@@ -218,7 +228,7 @@ class APODPanel {
 
         // Add "check it out" link for direct original image/permalink access
         const link = document.createElement('a');
-        link.href = data.permalink || data.url;
+        link.href = safeLinkUrl(data.permalink) || safeLinkUrl(data.url) || 'https://apod.nasa.gov/apod/';
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.className = 'apod-check-it-out-link';
@@ -234,7 +244,7 @@ class APODPanel {
         }
 
         // Update popup content
-        if (popupImage) popupImage.src = data.url;
+        if (popupImage) popupImage.src = imageUrl;
         if (popupTitle) popupTitle.textContent = data.title || fallbackTitle;
         if (popupExplanation) popupExplanation.textContent = data.explanation || '';
         if (popupDate) {

@@ -364,9 +364,13 @@
         --desktop-gap: 8px;
     }
 
+    /* Wisdom hangs 280px above the bottom: on screens under ~750px tall a long quote would grow
+       it up into the "building" desktop icon (bottom 255px + 8px air + 61px of header, padding
+       and author), so the quote scrolls instead. Short quotes and taller screens are unchanged. */
     .quotes-quote-container {
         min-height: 96px;
-        max-height: 140px;
+        max-height: min(140px, calc(100dvh - 604px));
+        align-items: safe center;
         font-size: 11px;
         padding: 12px;
     }
@@ -384,15 +388,13 @@
     .chess-board-wrap .cell {
         font-size: 10px;
     }
+}
 
-    .sky-planet {
-        padding: 1px 4px;
-    }
-
-    .sky-planet-name,
-    .sky-planet-sign,
-    .sky-planet-angle {
-        font-size: 9px;
+/* Narrow, short desktops (1024x768): bird and universe keep the narrow-screen width, so the bird
+   clears today's sky beside chess (at 240px it would cover the sky's right edge). */
+@media (min-width: 769px) and (max-width: 1100px) and (min-height: 681px) and (max-height: 800px) {
+    .desktop-panels-right .desktop-panels-row {
+        --panel-width: 210px;
     }
 }
 
@@ -422,12 +424,6 @@
     }
 
     .chess-play-link {
-        font-size: 9px;
-    }
-
-    .sky-planet-glyph {
-        width: 14px;
-        height: 14px;
         font-size: 9px;
     }
 }

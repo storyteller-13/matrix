@@ -1,5 +1,6 @@
 /* Today's Sky – planet / sign / angle companion beside chess */
 .sky-box {
+    --sky-ink: #6B4F5B;
     display: none;
     position: fixed;
     bottom: 20px;
@@ -26,7 +27,7 @@
     left: -50%;
     width: 200%;
     height: 200%;
-    background: radial-gradient(circle, rgba(196, 181, 253, 0.16) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(255, 133, 162, 0.1) 0%, transparent 70%);
     animation: rotate-glow 8s linear infinite;
     pointer-events: none;
 }
@@ -37,7 +38,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: linear-gradient(135deg, rgba(255, 133, 162, 0.1) 0%, rgba(196, 181, 253, 0.14) 100%);
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.1) 0%, rgba(244, 114, 182, 0.1) 100%);
     opacity: 0.5;
     pointer-events: none;
     border-radius: 12px;
@@ -48,26 +49,27 @@
     box-shadow:
         0 12px 40px rgba(0, 0, 0, 0.9),
         inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    border-color: rgba(196, 181, 253, 0.85);
+    border-color: rgba(255, 133, 162, 0.8);
 }
 
 .sky-box-content {
     position: relative;
     z-index: 1;
-    padding: 8px;
+    padding: 8px 8px 7px;
     display: flex;
     flex-direction: column;
     min-height: 0;
 }
 
 .sky-box-header {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
     color: var(--text);
     font-size: 11px;
     text-shadow: none;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
     min-height: 18px;
 }
 
@@ -134,117 +136,322 @@
     transform: scale(1.05) rotate(-5deg);
 }
 
+/*
+ * Rows share one set of columns (glyph | name | sign pill | degrees | rx) through subgrid,
+ * so pills and degrees line up whatever the language. Each row stays a single line.
+ */
 .sky-planet-list {
+    --sky-glyph: 18px;
     list-style: none;
     margin: 0;
-    padding: 2px 0 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    padding: 6px 6px 6px 5px;
+    border: 1px solid rgba(255, 133, 162, 0.25);
+    border-radius: 8px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: var(--sky-glyph) minmax(0, 1fr) auto auto auto;
+    column-gap: 5px;
+    row-gap: 1px;
 }
 
 .sky-planet {
+    position: relative;
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 16px 56px 38px 40px 18px;
+    grid-template-columns: subgrid;
     align-items: center;
-    column-gap: 6px;
-    padding: 2px 4px;
-    border-radius: 8px;
-    background: rgba(255, 245, 249, 0.55);
+    column-gap: inherit;
+    min-height: calc(var(--sky-glyph) + 4px);
+    padding: 1px 3px 1px 2px;
+    border-radius: 999px;
+    transition: background-color 0.2s ease;
+}
+
+/* Without subgrid each row sizes its own columns: still one line, just less tidy */
+@supports not (grid-template-columns: subgrid) {
+    .sky-planet {
+        grid-template-columns: var(--sky-glyph) minmax(0, 1fr) auto auto auto;
+    }
+}
+
+.sky-planet:hover {
+    background-color: rgba(255, 255, 255, 0.6);
 }
 
 .sky-planet-glyph {
-    width: 16px;
-    height: 16px;
+    --bubble: rgba(255, 133, 162, 0.22);
+    width: var(--sky-glyph);
+    height: var(--sky-glyph);
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    font-size: 10px;
+    font-size: calc(var(--sky-glyph) * 0.6);
     line-height: 1;
     color: #7C3A5E;
-    background: rgba(255, 133, 162, 0.18);
+    background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85) 0 12%, transparent 30%),
+        var(--bubble);
+    box-shadow: inset 0 -1px 0 rgba(107, 79, 91, 0.06), 0 1px 3px rgba(167, 139, 250, 0.22);
 }
 
-.sky-planet--sun .sky-planet-glyph { background: rgba(251, 191, 36, 0.28); color: #B45309; }
-.sky-planet--moon .sky-planet-glyph { background: rgba(196, 181, 253, 0.35); color: #6D28D9; }
-.sky-planet--mercury .sky-planet-glyph { background: rgba(167, 243, 208, 0.45); color: #047857; }
-.sky-planet--venus .sky-planet-glyph { background: rgba(251, 207, 232, 0.7); color: #BE185D; }
-.sky-planet--mars .sky-planet-glyph { background: rgba(254, 202, 202, 0.7); color: #B91C1C; }
-.sky-planet--jupiter .sky-planet-glyph { background: rgba(254, 215, 170, 0.7); color: #C2410C; }
-.sky-planet--saturn .sky-planet-glyph { background: rgba(253, 230, 138, 0.7); color: #A16207; }
-.sky-planet--uranus .sky-planet-glyph { background: rgba(165, 243, 252, 0.55); color: #0E7490; }
-.sky-planet--neptune .sky-planet-glyph { background: rgba(191, 219, 254, 0.7); color: #1D4ED8; }
-.sky-planet--pluto .sky-planet-glyph { background: rgba(221, 214, 254, 0.7); color: #6D28D9; }
+.sky-planet--sun .sky-planet-glyph { --bubble: rgba(253, 224, 140, 0.75); color: #B45309; }
+.sky-planet--moon .sky-planet-glyph { --bubble: linear-gradient(160deg, #A99CF0, #C9B8FB); color: #FFF7D6; }
+.sky-planet--mercury .sky-planet-glyph { --bubble: rgba(167, 243, 208, 0.6); color: #047857; }
+.sky-planet--venus .sky-planet-glyph { --bubble: rgba(251, 207, 232, 0.85); color: #BE185D; }
+.sky-planet--mars .sky-planet-glyph { --bubble: rgba(254, 202, 202, 0.85); color: #B91C1C; }
+.sky-planet--jupiter .sky-planet-glyph { --bubble: rgba(254, 215, 170, 0.85); color: #C2410C; }
+.sky-planet--saturn .sky-planet-glyph { --bubble: rgba(253, 230, 138, 0.8); color: #A16207; }
+.sky-planet--uranus .sky-planet-glyph { --bubble: rgba(165, 243, 252, 0.7); color: #0E7490; }
+.sky-planet--neptune .sky-planet-glyph { --bubble: rgba(191, 219, 254, 0.85); color: #1D4ED8; }
+.sky-planet--pluto .sky-planet-glyph { --bubble: rgba(221, 214, 254, 0.85); color: #6D28D9; }
 .sky-planet--north-node .sky-planet-glyph,
 .sky-planet--southnode .sky-planet-glyph,
-.sky-planet--south-node .sky-planet-glyph { background: rgba(233, 213, 255, 0.7); color: #7E22CE; }
-.sky-planet--chiron .sky-planet-glyph { background: rgba(254, 205, 211, 0.7); color: #9D174D; }
+.sky-planet--south-node .sky-planet-glyph { --bubble: rgba(233, 213, 255, 0.85); color: #7E22CE; }
+.sky-planet--chiron .sky-planet-glyph { --bubble: rgba(254, 205, 211, 0.85); color: #9D174D; }
+
+/* Today's moon phase, drawn: see SkyPanel.buildMoon */
+.sky-moon {
+    --moon-size: calc(var(--sky-glyph) * 0.56);
+    --moon-light: #FFF7D6;
+    --moon-dark: rgba(76, 58, 160, 0.5);
+    --moon-glow: rgba(255, 247, 214, 0.7);
+    width: var(--moon-size);
+    height: var(--moon-size);
+    border-radius: 50%;
+    background: var(--moon-dark);
+    box-shadow:
+        inset calc(var(--moon-shift, 0) * var(--moon-size)) 0 0 0 var(--moon-light),
+        0 0 4px var(--moon-glow);
+}
+
+.sky-moon--bright {
+    background: var(--moon-light);
+    box-shadow:
+        inset calc(var(--moon-shift, 0) * var(--moon-size)) 0 0 0 var(--moon-dark),
+        0 0 5px var(--moon-glow);
+}
 
 .sky-planet-name {
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 700;
-    color: var(--text);
+    color: var(--sky-ink);
     letter-spacing: 0.01em;
+    line-height: 1.2;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+/* Sign pills in a pastel per element */
 .sky-planet-place {
-    display: grid;
-    grid-template-columns: 12px 1fr;
+    --pill: rgba(233, 213, 255, 0.7);
+    --pill-ink: #8B5CF6;
+    display: inline-flex;
     align-items: center;
-    column-gap: 2px;
-    color: #9D7AA8;
+    justify-self: start;
+    gap: 2px;
+    max-width: 100%;
     min-width: 0;
+    padding: 0 6px 0 4px;
+    border-radius: 999px;
+    background: var(--pill);
+    color: var(--pill-ink);
+    line-height: 14px;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
 }
 
+.sky-element--fire { --pill: #FFE1D6; --pill-ink: #D45A3A; }
+.sky-element--earth { --pill: #DDF3D8; --pill-ink: #3F7F45; }
+.sky-element--air { --pill: #FFF1BF; --pill-ink: #A26A06; }
+.sky-element--water { --pill: #DCEBFF; --pill-ink: #3A6FBF; }
+
 .sky-planet-sign-glyph {
-    font-size: 11px;
-    color: #C4B5FD;
+    font-size: 10px;
+    line-height: 1;
+}
+
+/* Astro glyphs as plain, tintable text symbols rather than colour emoji */
+.sky-planet-glyph,
+.sky-planet-sign-glyph {
+    font-family: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'DejaVu Sans', sans-serif;
+    font-variant-emoji: text;
 }
 
 .sky-planet-sign {
     font-size: 9px;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: lowercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .sky-planet-angle {
-    font-size: 9px;
+    font-size: 9.5px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     color: #E879A9;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
     text-align: right;
     white-space: nowrap;
 }
 
 .sky-planet-rx {
-    font-size: 8px;
-    font-weight: 800;
-    color: #F472B6;
+    font-size: 7.5px;
+    font-weight: 900;
+    color: #FFFFFF;
     text-transform: lowercase;
-    background: rgba(244, 114, 182, 0.16);
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, #F9A8C9 0%, #C4B5FD 100%);
     border-radius: 999px;
     padding: 0 4px;
     line-height: 12px;
-    min-height: 12px;
+    min-width: 12px;
     text-align: center;
     justify-self: end;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(244, 114, 182, 0.35);
 }
 
 .sky-planet-rx:empty {
     background: transparent;
+    box-shadow: none;
     padding: 0;
+    min-width: 0;
 }
 
 .sky-error {
+    grid-column: 1 / -1;
     font-size: 12px;
     color: #FF85A2;
     padding: 8px 4px;
+}
+
+/*
+ * Desktop: a little wider than the old 208px so names and pills breathe (Japanese labels are longer),
+ * and tucked a little to the left, closer to the chess / wisdom column and away from the centred dock.
+ */
+@media (min-width: 769px) and (min-height: 501px) {
+    .desktop-panels-left .sky-box {
+        width: 224px;
+        flex: 0 0 224px;
+        margin-left: -28px;
+    }
+
+    html[lang="ja"] .desktop-panels-left .sky-box {
+        width: 256px;
+        flex: 0 0 256px;
+    }
+}
+
+/* Phones, tablets and short screens: the panel is wider, so everything grows to a comfortable tap size */
+@media (max-width: 768px), (max-height: 500px) {
+    .sky-box-content {
+        padding: 10px 12px 10px;
+    }
+
+    .sky-planet-list {
+        --sky-glyph: 22px;
+        column-gap: 8px;
+        row-gap: 2px;
+    }
+
+    .sky-planet {
+        min-height: calc(var(--sky-glyph) + 4px);
+        padding: 1px 4px 1px 2px;
+    }
+
+    .sky-planet-name {
+        font-size: 13px;
+    }
+
+    .sky-planet-place {
+        padding: 0 8px 0 6px;
+        gap: 3px;
+        line-height: 18px;
+    }
+
+    .sky-planet-sign-glyph {
+        font-size: 12px;
+    }
+
+    .sky-planet-sign {
+        font-size: 11.5px;
+    }
+
+    .sky-planet-angle {
+        font-size: 12.5px;
+    }
+
+    .sky-planet-rx {
+        font-size: 9.5px;
+        line-height: 15px;
+        padding: 0 5px;
+    }
+}
+
+/* Very narrow phones: a little tighter so the name keeps its room */
+@media (max-width: 340px) {
+    .sky-box-content {
+        padding-inline: 10px;
+    }
+
+    .sky-planet-list {
+        --sky-glyph: 20px;
+        column-gap: 6px;
+    }
+
+    .sky-planet-name {
+        font-size: 12px;
+    }
+
+    .sky-planet-place {
+        padding: 0 6px 0 4px;
+    }
+
+    .sky-planet-sign {
+        font-size: 11px;
+    }
+
+    .sky-planet-angle {
+        font-size: 12px;
+    }
+}
+
+/* Short landscape screens: two columns of planets so the whole sky fits without scrolling */
+@media (max-height: 500px) and (orientation: landscape) {
+    .desktop-panels .sky-box {
+        width: min(620px, calc(100vw - 16px - 2 * var(--compact-safe-x, 0px)));
+    }
+
+    .sky-box-content {
+        padding: 8px 14px 8px;
+    }
+
+    .sky-planet-list {
+        --sky-glyph: 20px;
+        grid-template-columns:
+            var(--sky-glyph) minmax(0, 1fr) auto auto auto
+            8px
+            var(--sky-glyph) minmax(0, 1fr) auto auto auto;
+        column-gap: 7px;
+        row-gap: 2px;
+    }
+
+    .sky-planet {
+        grid-column: 1 / span 5;
+    }
+
+    .sky-planet:nth-child(even) {
+        grid-column: 7 / span 5;
+    }
+
+    .sky-planet-name {
+        font-size: 12px;
+    }
 }
 
 .apod-popup {
@@ -322,7 +529,7 @@
 }
 
 .apod-title {
-    color: var(--text);
+    color: #FFE4EE;
     font-size: 24px;
     font-weight: 700;
     text-shadow: none;
@@ -333,7 +540,7 @@
 .apod-close {
     background: none;
     border: none;
-    color: var(--text);
+    color: #FFE4EE;
     font-size: 28px;
     cursor: pointer;
     padding: 0;
@@ -349,7 +556,7 @@
 
 .apod-close:hover {
     background: rgba(255, 133, 162, 0.2);
-    color: var(--secondary);
+    color: #F9A8C9;
     text-shadow: none;
 }
 
@@ -371,7 +578,7 @@
 
 .apod-popup-explanation {
     padding: 20px;
-    color: var(--text);
+    color: #F5E6EC;
     font-size: 14px;
     line-height: 1.6;
     max-height: 200px;
@@ -430,7 +637,7 @@
 }
 
 .bird-title {
-    color: var(--text);
+    color: #FFE4EE;
     font-size: 24px;
     font-weight: 700;
     text-shadow: none;
@@ -441,7 +648,7 @@
 .bird-close {
     background: none;
     border: none;
-    color: var(--text);
+    color: #FFE4EE;
     font-size: 28px;
     cursor: pointer;
     padding: 0;
@@ -457,7 +664,7 @@
 
 .bird-close:hover {
     background: rgba(255, 133, 162, 0.2);
-    color: var(--secondary);
+    color: #F9A8C9;
     text-shadow: none;
 }
 
@@ -487,7 +694,7 @@
 
 .bird-popup-explanation {
     padding: 16px 20px 20px;
-    color: var(--text);
+    color: #F5E6EC;
     font-size: 14px;
     line-height: 1.6;
     max-height: 200px;

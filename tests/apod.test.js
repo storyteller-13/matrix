@@ -60,7 +60,7 @@ describe('APODPanel', () => {
         const image = {
             date: '2026-09-08',
             media_type: 'image',
-            url: 'https://example.com/saturn.jpg',
+            url: 'https://assets.science.nasa.gov/saturn.jpg',
             title: 'Saturn',
             explanation: 'hexagon'
         };
@@ -89,7 +89,7 @@ describe('APODPanel', () => {
         const image = {
             date: '2026-09-08',
             media_type: 'image',
-            url: 'https://example.com/saturn.jpg',
+            url: 'https://assets.science.nasa.gov/saturn.jpg',
             title: 'Saturn',
             explanation: 'hexagon'
         };
@@ -108,11 +108,11 @@ describe('APODPanel', () => {
         const cached = {
             date: '2026-09-01',
             media_type: 'image',
-            url: 'https://example.com/old.jpg',
+            url: 'https://assets.science.nasa.gov/old.jpg',
             title: 'old',
             explanation: 'old'
         };
-        const fresh = { ...cached, date: '2026-09-08', url: 'https://example.com/new.jpg', title: 'new' };
+        const fresh = { ...cached, date: '2026-09-08', url: 'https://assets.science.nasa.gov/new.jpg', title: 'new' };
         localStorage.setItem('apod_cache', JSON.stringify({ data: cached, timestamp: Date.now() }));
         let resolveFetch;
         global.fetch = vi.fn().mockImplementation(() => new Promise((resolve) => {
@@ -130,7 +130,7 @@ describe('APODPanel', () => {
         const cached = {
             date: '2026-09-01',
             media_type: 'image',
-            url: 'https://example.com/old.jpg',
+            url: 'https://assets.science.nasa.gov/old.jpg',
             title: 'old'
         };
         localStorage.setItem('apod_cache', JSON.stringify({ data: cached, timestamp: Date.now() }));
@@ -144,7 +144,7 @@ describe('APODPanel', () => {
         const cached = {
             date: '2026-09-01',
             media_type: 'image',
-            url: 'https://example.com/old.jpg',
+            url: 'https://assets.science.nasa.gov/old.jpg',
             title: 'old'
         };
         localStorage.setItem('apod_cache', JSON.stringify({ data: cached, timestamp: Date.now() }));
@@ -165,7 +165,7 @@ describe('APODPanel', () => {
         const stale = {
             date: '2026-09-01',
             media_type: 'image',
-            url: 'https://example.com/old.jpg',
+            url: 'https://assets.science.nasa.gov/old.jpg',
             title: 'old'
         };
         localStorage.setItem('apod_cache', JSON.stringify({
@@ -185,7 +185,7 @@ describe('APODPanel', () => {
             .mockResolvedValueOnce({
                 ok: true,
                 status: 200,
-                json: async () => ({ date: '2026-09-08', media_type: 'image', url: 'https://example.com/ok.jpg', title: 'ok' })
+                json: async () => ({ date: '2026-09-08', media_type: 'image', url: 'https://assets.science.nasa.gov/ok.jpg', title: 'ok' })
             });
         const panel = new window.APODPanelClass();
         const data = await panel.fetchAPOD();
@@ -244,6 +244,18 @@ describe('APODPanel', () => {
         expect(() => window.openApodWindow()).not.toThrow();
     });
 
+    it('drops upstream images and links that are not https on NASA hosts', () => {
+        const panel = new window.APODPanelClass();
+        panel.displayAPOD({ url: 'https://evil.example/x.jpg', title: 'x' });
+        expect(document.querySelector('#apod-box-image-container img')).toBeNull();
+        expect(document.querySelector('#apod-box-image-container .apod-error')).toBeTruthy();
+
+        panel.displayAPOD({ url: 'https://assets.science.nasa.gov/x.jpg', permalink: 'javascript:alert(1)' });
+        expect(document.querySelector('.apod-check-it-out-link').href).toBe('https://assets.science.nasa.gov/x.jpg');
+        panel.displayAPOD({ url: 'https://assets.science.nasa.gov/x.jpg', permalink: 'https://phish.example/' });
+        expect(document.querySelector('.apod-check-it-out-link').href).toBe('https://assets.science.nasa.gov/x.jpg');
+    });
+
     it('showError without a message renders an empty error node', () => {
         const panel = new window.APODPanelClass();
         panel.showError();
@@ -253,12 +265,12 @@ describe('APODPanel', () => {
     it('displayAPOD handles missing optional nodes and image errors', () => {
         document.body.innerHTML = `<div id="apod-box-image-container"></div>`;
         const panel = new window.APODPanelClass();
-        panel.displayAPOD({ url: 'https://example.com/x.jpg' });
+        panel.displayAPOD({ url: 'https://assets.science.nasa.gov/x.jpg' });
         const img = document.querySelector('#apod-box-image-container img');
         expect(img.alt).toMatch(/astronomical/i);
         img.onerror();
         expect(document.querySelector('.apod-error')).toBeTruthy();
-        expect(() => panel.displayAPOD({ url: 'https://example.com/x.jpg' })).not.toThrow();
+        expect(() => panel.displayAPOD({ url: 'https://assets.science.nasa.gov/x.jpg' })).not.toThrow();
     });
 
     it('helpers no-op when nodes are missing', () => {
@@ -270,13 +282,25 @@ describe('APODPanel', () => {
         expect(() => panel.toggleVisibility()).not.toThrow();
         expect(() => panel.showBox()).not.toThrow();
         expect(() => panel.hideBox()).not.toThrow();
-        expect(() => panel.displayAPOD({ url: 'https://example.com/x.jpg' })).not.toThrow();
+        expect(() => panel.displayAPOD({ url: 'https://assets.science.nasa.gov/x.jpg' })).not.toThrow();
     });
 
     it('getCachedAPOD returns null for invalid JSON', () => {
         localStorage.setItem('apod_cache', '{bad');
         const panel = new window.APODPanelClass();
         expect(panel.getCachedAPOD()).toBeNull();
+    });
+
+    it('a corrupt cache entry (not an object) is ignored instead of throwing', () => {
+        const panel = new window.APODPanelClass();
+        for (const data of ['"a string"', '42', 'true', '["x"]', '{"url": 5}']) {
+            localStorage.setItem('apod_cache', `{"data": ${data}, "timestamp": ${Date.now()}}`);
+            expect(() => panel.getCachedAPOD()).not.toThrow();
+        }
+        localStorage.setItem('apod_cache', `{"data": "a string", "timestamp": ${Date.now()}}`);
+        expect(panel.getCachedAPOD()).toBeNull();
+        expect(panel.normalizeApodData({ url: 'https://apod.nasa.gov/image-article', basic_html: 7 }).url)
+            .toBe('https://apod.nasa.gov/image-article');
     });
 
     it('cacheAPOD ignores storage errors', () => {
@@ -329,11 +353,11 @@ describe('APODPanel', () => {
             },
         };
         const panel = new window.APODPanelClass();
-        panel.displayAPOD({ url: 'https://example.com/x.jpg', date: '2026-01-15' });
+        panel.displayAPOD({ url: 'https://assets.science.nasa.gov/x.jpg', date: '2026-01-15' });
         expect(document.querySelector('#apod-box-image-container img').alt).toBe('きょうのてんたいしゃしん');
         expect(document.getElementById('apod-title').textContent).toBe('きょうのてんたいしゃしん');
         document.dispatchEvent(new CustomEvent('localechange'));
-        expect(panel.lastData.url).toBe('https://example.com/x.jpg');
+        expect(panel.lastData.url).toBe('https://assets.science.nasa.gov/x.jpg');
         panel.showError();
         expect(document.querySelector('.apod-error').textContent).toBe('よみこみちゅう...');
         window.I18n = undefined;
@@ -348,7 +372,7 @@ describe('APODPanel', () => {
         window.I18n = { locale: 'ja', t: (key) => key };
         const localeSpy = vi.spyOn(Date.prototype, 'toLocaleDateString');
         panel.displayAPOD({
-            url: 'https://example.com/x.jpg',
+            url: 'https://assets.science.nasa.gov/x.jpg',
             date: '2026-01-15',
             title: 'Saturn',
         });

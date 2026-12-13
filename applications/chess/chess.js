@@ -49,7 +49,7 @@ class ChessPanel {
 
   /** Parse FEN piece placement (first field) into 8x8 array; returns board[rank][file] with rank 0 = 8th rank. */
   fenToBoard(fen) {
-    const placement = (fen || '').split(' ')[0];
+    const placement = (typeof fen === 'string' ? fen : '').split(' ')[0];
     if (!placement) return null;
     const rows = placement.split('/');
     if (rows.length !== 8) return null;
@@ -68,9 +68,10 @@ class ChessPanel {
     return board;
   }
 
+  /** Draws the board; returns false (and leaves the container alone) when the FEN is unusable. */
   renderBoard(container, fen) {
     const board = this.fenToBoard(fen);
-    if (!board) return;
+    if (!board) return false;
     container.innerHTML = '';
     for (let r = 0; r < 8; r++) {
       for (let f = 0; f < 8; f++) {
@@ -84,6 +85,7 @@ class ChessPanel {
         container.appendChild(cell);
       }
     }
+    return true;
   }
 
   setLoading(loading) {
@@ -117,12 +119,12 @@ class ChessPanel {
     try {
       const data = await this.fetchPuzzle(this.apiUrl);
       const fen = this.extractFen(data);
-      if (fen) {
-        this.renderBoard(wrap, fen);
+      // A malformed FEN would otherwise hide the loading text and show an empty board.
+      if (fen && this.renderBoard(wrap, fen)) {
         this.setLoading(false);
         return;
       }
-      throw new Error('No FEN in response');
+      throw new Error('No usable FEN in response');
     } catch {
       this.setError();
     }

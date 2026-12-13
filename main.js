@@ -8,6 +8,7 @@
 import './core/actions.js';
 import './core/env.js';
 import './core/date.js';
+import './core/safe-url.js';
 import './core/storage.js';
 import './core/i18n.js';
 import './core/base-app.js';
@@ -53,6 +54,13 @@ import './applications/quotes/quotes.js';
 
 // Bird Panel
 import './applications/bird/bird.js';
+
+// Flower Panel (source first, then panel)
+import './applications/flower/flower-source.js';
+import './applications/flower/flower.js';
+
+// Humor Panel (the latest xkcd comic)
+import './applications/humor/humor.js';
 
 // APOD Panel
 import './applications/apod/apod.js';

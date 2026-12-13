@@ -172,6 +172,7 @@ if (document.readyState === 'loading') {
     initPodcastPlayerApp();
 }
 
+// Episodes of the zeitgeist awards list (friendships folder, top-left menu, command palette).
 window.openPodcastWindow = (episode) => window.PodcastPlayerApp?.open(episode);
 window.openPodcastEpisode = (id) => {
     const episode = PODCAST_EPISODES.find((e) => e.id === id);

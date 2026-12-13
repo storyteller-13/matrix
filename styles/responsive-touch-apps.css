@@ -56,16 +56,21 @@
         height: 16px;
     }
 
+    .top-panel {
+        padding-left: calc(4px + env(safe-area-inset-left, 0px));
+        padding-right: calc(4px + env(safe-area-inset-right, 0px));
+    }
+
+    .system-tray .locale-toggle {
+        margin: 0 1px;
+    }
+
     .clock-zone {
         padding: 1px 2px;
     }
 
-    .clock-time {
-        font-size: 8px;
-    }
-
     .clock-city {
-        font-size: 5px;
+        font-size: 7px;
     }
 }
 
@@ -116,21 +121,24 @@
 }
 
 
-/* Phones: five clocks plus the tray don't fit in one row, and nine 44px dock
-   icons are wider than the screen. Keep three clocks (hawaii ≈ sf, iceland ≈ berlin)
-   and let dock icons shrink evenly instead of running off the edge. */
+/* Phones: nine 44px dock icons are wider than the screen, so let them shrink evenly
+   instead of running off the edge. Tray buttons sit edge to edge at 26px (44px tall to the touch)
+   to leave the clocks room, and narrow a little more rather than run off a 320px screen. */
 @media (max-width: 480px) {
-    .clock-zone {
+    .panel-right,
+    .system-tray {
+        flex-shrink: 1;
+        min-width: 0;
+    }
+
+    .system-tray .locale-toggle {
         flex-shrink: 0;
     }
 
-    .clock-zone[data-timezone="Pacific/Honolulu"],
-    .clock-zone[data-timezone="Atlantic/Reykjavik"] {
-        display: none;
-    }
-
-    .clock-zone[data-timezone="America/Los_Angeles"]::before {
-        display: none;
+    .tray-button {
+        flex: 0 1 26px;
+        width: 26px;
+        min-width: 22px;
     }
 
     .bottom-dock {
@@ -144,10 +152,119 @@
     }
 }
 
-/* Very narrow phones (e.g. 320px): only room for two clocks beside the tray */
-@media (max-width: 340px) {
-    .clock-zone[data-timezone="Asia/Tokyo"] {
+/* 320px phones: no gaps between dock icons, so each one stays at least 32px wide to tap */
+@media (max-width: 360px) {
+    .bottom-dock {
+        gap: 0;
+        padding-left: calc(6px + env(safe-area-inset-left, 0px));
+        padding-right: calc(6px + env(safe-area-inset-right, 0px));
+    }
+}
+
+/* Folded Galaxy Fold (280px): nine 22px tray buttons and the language switch are wider than the
+   bar, so the last icon was cut off. Let them narrow to 20px (icons are 16px; touch stays 44px tall). */
+@media (max-width: 300px) {
+    .tray-button {
+        min-width: 20px;
+    }
+}
+
+/* World clocks on compact screens: the clock area is whatever the menu and tray leave,
+   so it is a size container and shows only the zones that fit whole, never a clipped one.
+   Zones drop in this order: hawaii (≈ sf), reykjavík (≈ berlin), tokyo, berlin, sf.
+   Each tier's widths are the zone widths at that tier plus a little slack. */
+@media (max-width: 768px), (max-height: 500px) {
+    .panel-center {
+        container: top-clocks / inline-size;
+    }
+
+    .clock-zone {
+        flex-shrink: 0;
+    }
+}
+
+/* Portrait phones: stacked zones about 28px wide */
+@media (max-width: 480px) and (min-height: 501px) {
+    .clock-zone[data-timezone="Pacific/Honolulu"],
+    .clock-zone[data-timezone="Atlantic/Reykjavik"],
+    .clock-zone[data-timezone="America/Los_Angeles"]::before {
         display: none;
+    }
+
+    @container top-clocks (width < 85px) {
+        .clock-zone[data-timezone="Asia/Tokyo"] {
+            display: none;
+        }
+    }
+
+    @container top-clocks (width < 57px) {
+        .clock-zone[data-timezone="Europe/Berlin"] {
+            display: none;
+        }
+    }
+
+    @container top-clocks (width < 29px) {
+        .clock-zone[data-timezone="America/Los_Angeles"] {
+            display: none;
+        }
+    }
+}
+
+/* Small tablets in portrait: stacked zones about 36px wide */
+@media (min-width: 481px) and (max-width: 768px) and (min-height: 501px) {
+    @container top-clocks (width < 186px) {
+        .clock-zone[data-timezone="Pacific/Honolulu"],
+        .clock-zone[data-timezone="Atlantic/Reykjavik"],
+        .clock-zone[data-timezone="America/Los_Angeles"]::before {
+            display: none;
+        }
+    }
+
+    @container top-clocks (width < 112px) {
+        .clock-zone[data-timezone="Asia/Tokyo"] {
+            display: none;
+        }
+    }
+
+    @container top-clocks (width < 76px) {
+        .clock-zone[data-timezone="Europe/Berlin"] {
+            display: none;
+        }
+    }
+
+    @container top-clocks (width < 40px) {
+        .clock-zone[data-timezone="America/Los_Angeles"] {
+            display: none;
+        }
+    }
+}
+
+/* Landscape phones: zones in a row, up to about 60px wide */
+@media (max-height: 500px) {
+    @container top-clocks (width < 284px) {
+        .clock-zone[data-timezone="Pacific/Honolulu"],
+        .clock-zone[data-timezone="Atlantic/Reykjavik"],
+        .clock-zone[data-timezone="America/Los_Angeles"]::before {
+            display: none;
+        }
+    }
+
+    @container top-clocks (width < 178px) {
+        .clock-zone[data-timezone="Asia/Tokyo"] {
+            display: none;
+        }
+    }
+
+    @container top-clocks (width < 118px) {
+        .clock-zone[data-timezone="Europe/Berlin"] {
+            display: none;
+        }
+    }
+
+    @container top-clocks (width < 58px) {
+        .clock-zone[data-timezone="America/Los_Angeles"] {
+            display: none;
+        }
     }
 }
 
@@ -170,6 +287,7 @@
     .chess-box,
     .sky-box,
     .bird-box,
+    .flower-box,
     .apod-box,
     .calendar-box,
     .music-player {
@@ -287,6 +405,7 @@
     .quotes-box-close,
     .sky-box-close,
     .bird-box-close,
+    .flower-box-close,
     .apod-box-close,
     .chess-box-close,
     .calendar-box-close,
@@ -311,6 +430,25 @@
         inset: -12px -2px;
     }
 
+    /* Small controls keep their look; their touch area grows to about 44px */
+    .music-mute,
+    .music-previous-soundtrack,
+    .letter-share {
+        position: relative;
+    }
+
+    .music-mute::after,
+    .music-previous-soundtrack::after,
+    .letter-share::after {
+        content: '';
+        position: absolute;
+        inset: -10px -4px;
+    }
+
+    .music-mute::after {
+        inset: -13px;
+    }
+
     .home-container {
         --home-page-scale: 0.75;
     }
@@ -330,14 +468,25 @@
     }
 }
 
+/* The Japanese sky is 32px wider, so it reaches the dock up to ~1600px */
+@media (min-width: 1501px) and (min-height: 501px) and (max-width: 1610px) {
+    html[lang="ja"] .desktop-panels-row .sky-box {
+        margin-bottom: calc(var(--dock-clearance) - var(--desktop-gap));
+    }
+}
+
 @media (min-width: 769px) and (min-height: 501px) and (max-width: 920px) {
     .desktop-panels {
         bottom: var(--dock-clearance);
     }
 
+    /* The dock spans chess, bird and universe here, so the whole bottom row sits above it
+       (the panels are position: fixed, so the column's own bottom doesn't move them). */
+    .desktop-panels-row .chess-box,
     .desktop-panels-row .sky-box,
-    .desktop-panels-row .bird-box {
-        margin-bottom: 0;
+    .desktop-panels-row .bird-box,
+    .desktop-panels-row .apod-box {
+        margin-bottom: calc(var(--dock-clearance) - 20px);
     }
 }
 
@@ -345,6 +494,16 @@
 @media (max-width: 480px) {
     .lists-table col.lists-col-rating {
         width: 64px;
+    }
+
+    /* "my thoughts" wraps between words, never inside one */
+    .lists-table col.lists-col-notes {
+        width: 72px;
+    }
+
+    .lists-table td.lists-col-notes {
+        overflow-wrap: normal;
+        word-break: keep-all;
     }
 
     .guide-section {

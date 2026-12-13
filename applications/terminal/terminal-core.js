@@ -25,8 +25,8 @@ const NULLSTAR_URL = 'https://nullstar.games/';
 
 // Apps `open` can start. The UI maps each name to its window function.
 const APP_TARGETS = [
-    'about', 'apod', 'artwork', 'bird', 'list', 'building', 'calendar', 'chess', 'home',
-    'lists', 'music', 'notes', 'podcast', 'quotes', 'sky', 'status', 'todo',
+    'about', 'apod', 'artwork', 'bird', 'list', 'building', 'calendar', 'chess', 'flower', 'home',
+    'humor', 'lists', 'music', 'notes', 'quotes', 'sky', 'status', 'todo',
 ];
 
 

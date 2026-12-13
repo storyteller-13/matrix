@@ -64,14 +64,18 @@
         align-self: flex-start;
     }
 
+    /* On taller screens wisdom sits a touch lower than the bottom-up stack puts it, for more air
+       under the desktop icons (short screens have no room for it). `translate` composes with the
+       inline transform of the show/hide animation and leaves the neighbours in place. */
+    @media (min-height: 801px) {
+        .desktop-panels-left > .quotes-box {
+            translate: 0 24px;
+        }
+    }
+
     .desktop-panels-left .chess-box {
         width: var(--panel-width);
         flex: 0 0 var(--panel-width);
-    }
-
-    .desktop-panels-left .sky-box {
-        width: 208px;
-        flex: 0 0 208px;
     }
 
     .desktop-panels-right {

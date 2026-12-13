@@ -79,6 +79,16 @@ describe('vercel.json', () => {
         expect(directive('font-src')).toContain('https://fonts.gstatic.com');
     });
 
+    it('lets the daily panels show their remote images (xkcd comics come from imgs.xkcd.com)', () => {
+        const catchAll = config.headers.find((h) => h.source === '/(.*)');
+        const csp = catchAll.headers.find((x) => x.key === 'Content-Security-Policy').value;
+        const sources = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('img-src ')).split(/\s+/).slice(1);
+        // Either every https origin or imgs.xkcd.com by name: tightening img-src must keep the comics.
+        expect(sources.includes('https:') || sources.includes('https://imgs.xkcd.com')).toBe(true);
+        // The comic JSON goes through the same-origin /api/xkcd proxy, so connect-src needs nothing new.
+        expect(csp).toMatch(/connect-src 'self'/);
+    });
+
     it('redirects /index.html to /', () => {
         expect(config.redirects).toBeDefined();
         const redirect = config.redirects.find(

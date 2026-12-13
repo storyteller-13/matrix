@@ -1,6 +1,6 @@
 /**
  * Deep links: ?open=<app> opens that app's window on load, and ?open=<app>&item=<id> opens one item in it.
- * Example: ?open=list&item=books-2026, ?open=quotes, ?open=podcast&item=<episode id>.
+ * Example: ?open=list&item=books-2026, ?open=quotes.
  * (?folder= in the lists app keeps working on its own.)
  */
 import { APPS, openApp } from './app-catalog.js';

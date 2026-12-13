@@ -50,6 +50,24 @@ const SIGN_GLYPHS = {
     pisces: '\u2653',
 };
 
+const SIGN_ORDER = Object.keys(SIGN_GLYPHS);
+
+const SIGN_ELEMENTS = {
+    aries: 'fire', leo: 'fire', sagittarius: 'fire',
+    taurus: 'earth', virgo: 'earth', capricorn: 'earth',
+    gemini: 'air', libra: 'air', aquarius: 'air',
+    cancer: 'water', scorpio: 'water', pisces: 'water',
+};
+
+/** Eight moon phases, one per 45° of sun–moon elongation, starting at new moon. */
+const MOON_PHASES = [
+    'new', 'waxing-crescent', 'first-quarter', 'waxing-gibbous',
+    'full', 'waning-gibbous', 'last-quarter', 'waning-crescent',
+];
+
+/** Variation selector 15: asks for the plain text glyph, not a colour emoji, so CSS can tint it. */
+const TEXT_STYLE = '\uFE0E';
+
 const SKIP_KEYS = new Set(['stelliums', 'top_aspects']);
 
 class SkyPanel {
@@ -142,6 +160,7 @@ class SkyPanel {
                 sign,
                 signGlyph: SIGN_GLYPHS[sign.toLowerCase()] || '',
                 signShort: this.signLabel(sign),
+                element: SIGN_ELEMENTS[sign.toLowerCase()] || '',
                 degree: this.formatDegree(value.degree),
                 retrograde: Boolean(value.retrograde),
             });
@@ -149,6 +168,54 @@ class SkyPanel {
         PLANET_ORDER.forEach(pushKey);
         Object.keys(summary).forEach(pushKey);
         return items;
+    }
+
+    /** Ecliptic longitude (0–360°) from a sign and the degree within it, or null when unknown. */
+    eclipticLongitude(entry) {
+        if (!this.isPlanetEntry(entry)) return null;
+        const index = SIGN_ORDER.indexOf(String(entry.sign || '').toLowerCase());
+        const degree = Number(entry.degree);
+        if (index < 0 || !Number.isFinite(degree)) return null;
+        return index * 30 + degree;
+    }
+
+    /**
+     * Moon phase from the sun and moon positions: elongation picks one of eight phases,
+     * and `lit` is the illuminated fraction of the disc (0 new, 1 full).
+     */
+    moonPhase(summary) {
+        const sun = this.eclipticLongitude(summary && summary.sun);
+        const moon = this.eclipticLongitude(summary && summary.moon);
+        if (sun == null || moon == null) return null;
+        const angle = (((moon - sun) % 360) + 360) % 360;
+        return {
+            name: MOON_PHASES[Math.round(angle / 45) % 8],
+            angle,
+            lit: (1 - Math.cos((angle * Math.PI) / 180)) / 2,
+            waxing: angle < 180,
+        };
+    }
+
+    phaseLabel(name) {
+        const i18nKey = `sky.phase.${name}`;
+        if (window.I18n?.has(i18nKey)) return window.I18n.t(i18nKey);
+        return name.replace(/-/g, ' ');
+    }
+
+    /**
+     * A tiny drawn moon: a disc with an inset shadow slid sideways. Up to half lit, the disc is dark
+     * and the shadow is the lit crescent; past half, the disc is lit and the shadow is the dark part.
+     * `--moon-shift` is the shadow's offset as a fraction of the disc (negative = right side).
+     */
+    buildMoon(phase) {
+        const moon = document.createElement('span');
+        const bright = phase.lit > 0.5;
+        const band = bright ? 1 - phase.lit : phase.lit;
+        const litOnRight = phase.waxing;
+        const shadowOnRight = bright ? !litOnRight : litOnRight;
+        moon.className = `sky-moon${bright ? ' sky-moon--bright' : ''}`;
+        moon.style.setProperty('--moon-shift', String(Number((shadowOnRight ? -band : band).toFixed(3))));
+        return moon;
     }
 
     async loadSky() {
@@ -192,7 +259,9 @@ class SkyPanel {
         this.lastSky = data;
         const list = this.getList();
         if (!list) return;
-        const planets = this.extractPlanets(data && data.sky_summary);
+        const summary = data && data.sky_summary;
+        const planets = this.extractPlanets(summary);
+        const phase = this.moonPhase(summary);
         list.replaceChildren();
         if (!planets.length) {
             this.showError();
@@ -204,18 +273,29 @@ class SkyPanel {
 
             const glyph = document.createElement('span');
             glyph.className = 'sky-planet-glyph';
-            glyph.textContent = planet.glyph;
-            glyph.setAttribute('aria-hidden', 'true');
+            if (planet.key === 'moon' && phase) {
+                const label = this.phaseLabel(phase.name);
+                row.dataset.phase = phase.name;
+                glyph.append(this.buildMoon(phase));
+                glyph.setAttribute('role', 'img');
+                glyph.setAttribute('aria-label', label);
+                glyph.title = label;
+            } else {
+                glyph.textContent = planet.glyph + TEXT_STYLE;
+                glyph.setAttribute('aria-hidden', 'true');
+            }
 
             const name = document.createElement('span');
             name.className = 'sky-planet-name';
             name.textContent = planet.name;
 
             const place = document.createElement('span');
-            place.className = 'sky-planet-place';
+            place.className = planet.element
+                ? `sky-planet-place sky-element--${planet.element}`
+                : 'sky-planet-place';
             const signGlyph = document.createElement('span');
             signGlyph.className = 'sky-planet-sign-glyph';
-            signGlyph.textContent = planet.signGlyph;
+            signGlyph.textContent = planet.signGlyph ? planet.signGlyph + TEXT_STYLE : '';
             signGlyph.setAttribute('aria-hidden', 'true');
             const signName = document.createElement('span');
             signName.className = 'sky-planet-sign';

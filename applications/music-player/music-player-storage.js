@@ -397,6 +397,13 @@ class MusicPlayerStorage {
 
             seenPlaylistIds.add(playlist.id);
             return true;
+        }).map((playlist) => {
+            // Same shape checks as the default playlists, so a corrupt saved entry cannot break rendering.
+            if (typeof playlist.name !== 'string') playlist.name = playlist.id;
+            playlist.songs = Array.isArray(playlist.songs)
+                ? playlist.songs.filter((song) => song && typeof song === 'object' && typeof song.id === 'string')
+                : [];
+            return playlist;
         });
 
         data.playlists = [

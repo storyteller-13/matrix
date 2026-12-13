@@ -23,8 +23,8 @@ const taxaWithPhoto = {
         preferred_common_name: 'Common Sandpiper',
         wikipedia_url: 'http://en.wikipedia.org/wiki/Common_sandpiper',
         default_photo: {
-            medium_url: 'https://example.com/bird.jpg',
-            large_url: 'https://example.com/bird-lg.jpg',
+            medium_url: 'https://static.inaturalist.org/bird.jpg',
+            large_url: 'https://static.inaturalist.org/bird-lg.jpg',
         },
     }],
 };
@@ -84,24 +84,21 @@ describe('api/bird', () => {
         expect(res.headers['Cache-Control']).toMatch(/s-maxage=3600/);
     });
 
-    it('accepts date as an array query value', async () => {
-        vi.stubGlobal('fetch', vi.fn()
-            .mockResolvedValueOnce({ ok: true, status: 200, json: async () => taxaWithPhoto })
-            .mockResolvedValueOnce({ ok: true, status: 200, json: async () => wiki }));
-
+    it('rejects a repeated date parameter before calling upstream', async () => {
+        vi.stubGlobal('fetch', vi.fn());
         const res = mockRes();
-        await handler({ method: 'GET', query: { date: ['2026-01-02'] } }, res);
-        expect(res.statusCode).toBe(200);
-        expect(res.body.date).toBe('2026-01-02');
+        await handler({ method: 'GET', query: { date: ['2026-01-02', '2026-01-03'] } }, res);
+        expect(res.statusCode).toBe(400);
+        expect(fetch).not.toHaveBeenCalled();
     });
 
-    it('uses Eastern today when date is missing or invalid', async () => {
+    it('uses Eastern today when date is missing', async () => {
         vi.stubGlobal('fetch', vi.fn()
             .mockResolvedValueOnce({ ok: true, status: 200, json: async () => taxaWithPhoto })
             .mockResolvedValueOnce({ ok: true, status: 200, json: async () => wiki }));
 
         const res = mockRes();
-        await handler({ method: 'GET', query: { date: 'not-a-date' } }, res);
+        await handler({ method: 'GET', query: {} }, res);
         expect(res.statusCode).toBe(200);
         expect(res.body.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     });
@@ -113,7 +110,7 @@ describe('api/bird', () => {
                 {
                     id: 2,
                     name: 'Turdus migratorius',
-                    default_photo: { url: 'https://example.com/robin.jpg' },
+                    default_photo: { url: 'https://static.inaturalist.org/robin.jpg' },
                 },
             ],
         };
@@ -195,7 +192,7 @@ describe('api/bird', () => {
             results: [{
                 preferred_common_name: 'Nameless',
                 wikipedia_url: 'not a url',
-                default_photo: { medium_url: 'https://example.com/n.jpg' },
+                default_photo: { medium_url: 'https://static.inaturalist.org/n.jpg' },
             }],
         };
         vi.stubGlobal('fetch', vi.fn()
@@ -219,7 +216,7 @@ describe('api/bird', () => {
         const taxa = {
             results: [{
                 wikipedia_url: 'http://en.wikipedia.org/',
-                default_photo: { url: 'https://example.com/untitled.jpg' },
+                default_photo: { url: 'https://static.inaturalist.org/untitled.jpg' },
             }],
         };
         const fetchMock = vi.fn().mockResolvedValue({

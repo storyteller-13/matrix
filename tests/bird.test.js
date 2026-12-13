@@ -37,7 +37,7 @@ const sampleBird = {
     date: '2026-09-12',
     title: 'Common Sandpiper',
     scientific_name: 'Actitis hypoleucos',
-    url: 'https://example.com/sandpiper.jpg',
+    url: 'https://static.inaturalist.org/sandpiper.jpg',
     explanation: 'a small shorebird',
     wikipedia_url: 'https://en.wikipedia.org/wiki/Common_sandpiper',
 };
@@ -127,7 +127,7 @@ describe('BirdPanel', () => {
     });
 
     it('uses rate-limit and network failures to return stale cache', async () => {
-        const stale = { ...sampleBird, date: '2026-09-10', url: 'https://example.com/old.jpg' };
+        const stale = { ...sampleBird, date: '2026-09-10', url: 'https://static.inaturalist.org/old.jpg' };
         localStorage.setItem('bird_cache', JSON.stringify({
             data: stale,
             timestamp: Date.now() - 48 * 60 * 60 * 1000,
@@ -154,7 +154,7 @@ describe('BirdPanel', () => {
                     name: 'Actitis hypoleucos',
                     preferred_common_name: 'Common Sandpiper',
                     wikipedia_url: 'http://en.wikipedia.org/wiki/Common_sandpiper',
-                    default_photo: { medium_url: 'https://example.com/bird.jpg' },
+                    default_photo: { medium_url: 'https://static.inaturalist.org/bird.jpg' },
                 },
             ],
         };
@@ -189,7 +189,7 @@ describe('BirdPanel', () => {
                     name: 'Turdus migratorius',
                     preferred_common_name: 'American Robin',
                     wikipedia_url: 'http://en.wikipedia.org/wiki/American_robin',
-                    default_photo: { url: 'https://example.com/robin.jpg' },
+                    default_photo: { url: 'https://static.inaturalist.org/robin.jpg' },
                 }],
             }),
         });
@@ -204,7 +204,7 @@ describe('BirdPanel', () => {
                         name: 'Turdus migratorius',
                         preferred_common_name: 'American Robin',
                         wikipedia_url: 'http://en.wikipedia.org/wiki/American_robin',
-                        default_photo: { url: 'https://example.com/robin.jpg' },
+                        default_photo: { url: 'https://static.inaturalist.org/robin.jpg' },
                     }],
                 }),
             })
@@ -226,8 +226,8 @@ describe('BirdPanel', () => {
     });
 
     it('uses valid cache immediately and refreshes when url/date changes', async () => {
-        const cached = { ...sampleBird, date: '2026-09-01', url: 'https://example.com/old.jpg', title: 'old' };
-        const fresh = { ...sampleBird, date: '2026-09-12', url: 'https://example.com/new.jpg', title: 'new' };
+        const cached = { ...sampleBird, date: '2026-09-01', url: 'https://static.inaturalist.org/old.jpg', title: 'old' };
+        const fresh = { ...sampleBird, date: '2026-09-12', url: 'https://static.inaturalist.org/new.jpg', title: 'new' };
         localStorage.setItem('bird_cache', JSON.stringify({ data: cached, timestamp: Date.now() }));
 
         let resolveFetch;
@@ -274,7 +274,7 @@ describe('BirdPanel', () => {
     });
 
     it('falls back to stale cache after a failed fetch', async () => {
-        const stale = { ...sampleBird, url: 'https://example.com/old.jpg' };
+        const stale = { ...sampleBird, url: 'https://static.inaturalist.org/old.jpg' };
         localStorage.setItem('bird_cache', JSON.stringify({
             data: stale,
             timestamp: Date.now() - 48 * 60 * 60 * 1000,
@@ -332,6 +332,22 @@ describe('BirdPanel', () => {
         expect(() => window.openBirdWindow()).not.toThrow();
     });
 
+    it('drops upstream images and links that are not https on expected hosts', () => {
+        const panel = new window.BirdPanelClass();
+        panel.displayBird({ url: 'javascript:alert(1)', title: 'x' });
+        expect(document.querySelector('#bird-box-image-container img')).toBeNull();
+        expect(document.querySelector('#bird-box-image-container .bird-error')).toBeTruthy();
+
+        panel.displayBird({
+            url: 'https://static.inaturalist.org/photos/1/medium.jpeg',
+            wikipedia_url: 'https://evil.example/wiki/x',
+            avibase_url: 'javascript:alert(1)',
+            inaturalist_url: 'http://www.inaturalist.org/taxa/7',
+        });
+        expect(document.querySelector('#bird-box-image-container img').src).toBe('https://static.inaturalist.org/photos/1/medium.jpeg');
+        expect(document.getElementById('bird-learn-link').href).toBe('https://www.inaturalist.org/taxa/7');
+    });
+
     it('showError without a message renders an empty error node', () => {
         const panel = new window.BirdPanelClass();
         panel.showError();
@@ -341,7 +357,7 @@ describe('BirdPanel', () => {
     it('displayBird handles missing optional nodes and image errors', () => {
         document.body.innerHTML = `<div id="bird-box-image-container"></div>`;
         const panel = new window.BirdPanelClass();
-        panel.displayBird({ url: 'https://example.com/x.jpg' });
+        panel.displayBird({ url: 'https://static.inaturalist.org/x.jpg' });
         const img = document.querySelector('#bird-box-image-container img');
         expect(img.alt).toMatch(/today's bird/i);
         img.onerror();
@@ -357,7 +373,7 @@ describe('BirdPanel', () => {
         expect(() => panel.toggleVisibility()).not.toThrow();
         expect(() => panel.showBox()).not.toThrow();
         expect(() => panel.hideBox()).not.toThrow();
-        expect(() => panel.displayBird({ url: 'https://example.com/x.jpg' })).not.toThrow();
+        expect(() => panel.displayBird({ url: 'https://static.inaturalist.org/x.jpg' })).not.toThrow();
     });
 
     it('getCachedBird returns null for invalid JSON', () => {
@@ -382,12 +398,20 @@ describe('BirdPanel', () => {
         expect(spy).not.toHaveBeenCalled();
     });
 
-    it('stays closed on init', () => {
+    it('stays closed on init where panels do not auto-open (phones, touch)', () => {
         global.fetch.mockClear();
         const panel = new window.BirdPanelClass();
         expect(panel.shouldAutoOpen()).toBe(false);
         expect(document.getElementById('bird-box').style.display).not.toBe('block');
         expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it('opens with the page and loads the bird on desktop', () => {
+        window.Env.shouldAutoOpenDesktopPanels.mockReturnValue(true);
+        global.fetch.mockClear();
+        new window.BirdPanelClass();
+        expect(document.getElementById('bird-box').style.display).toBe('block');
+        expect(global.fetch).toHaveBeenCalled();
     });
 
     it('uses I18n fallbacks and re-renders on localechange', () => {
@@ -401,12 +425,12 @@ describe('BirdPanel', () => {
             },
         };
         const panel = new window.BirdPanelClass();
-        panel.displayBird({ url: 'https://example.com/x.jpg', date: '2026-01-15' });
+        panel.displayBird({ url: 'https://static.inaturalist.org/x.jpg', date: '2026-01-15' });
         expect(document.querySelector('#bird-box-image-container img').alt).toBe('きょうのとり');
         expect(document.getElementById('bird-box-title').textContent).toBe('きょうのとり');
         expect(document.getElementById('bird-title').textContent).toBe('きょうのとり');
         document.dispatchEvent(new CustomEvent('localechange'));
-        expect(panel.lastData.url).toBe('https://example.com/x.jpg');
+        expect(panel.lastData.url).toBe('https://static.inaturalist.org/x.jpg');
         panel.showError();
         expect(document.querySelector('.bird-error').textContent).toBe('よみこみちゅう...');
         window.I18n = undefined;
@@ -421,7 +445,7 @@ describe('BirdPanel', () => {
         window.I18n = { locale: 'ja', t: (key) => key };
         const localeSpy = vi.spyOn(Date.prototype, 'toLocaleDateString');
         panel.displayBird({
-            url: 'https://example.com/x.jpg',
+            url: 'https://static.inaturalist.org/x.jpg',
             date: '2026-01-15',
             title: 'Sandpiper',
             scientific_name: 'Actitis hypoleucos',
@@ -440,7 +464,7 @@ describe('BirdPanel', () => {
     it('hides scientific name when missing and falls back learn link', () => {
         const panel = new window.BirdPanelClass();
         panel.displayBird({
-            url: 'https://example.com/x.jpg',
+            url: 'https://static.inaturalist.org/x.jpg',
             date: '2026-01-15',
             title: 'Mystery bird',
         });
@@ -448,15 +472,22 @@ describe('BirdPanel', () => {
         expect(document.getElementById('bird-learn-link').href).toContain('allaboutbirds.org');
     });
 
-    it('shouldAutoOpen stays false so the panel starts closed', () => {
+    it('shouldAutoOpen follows the shared desktop rule, or the viewport without Env', () => {
         const panel = new window.BirdPanelClass();
         const originalEnv = window.Env;
-        window.Env = undefined;
-        window.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} });
-        expect(panel.shouldAutoOpen()).toBe(false);
-        window.Env = { shouldAutoOpenDesktopPanels: () => true };
-        expect(panel.shouldAutoOpen()).toBe(false);
-        window.Env = originalEnv;
+        try {
+            window.Env = { shouldAutoOpenDesktopPanels: () => true };
+            expect(panel.shouldAutoOpen()).toBe(true);
+            window.Env = { shouldAutoOpenDesktopPanels: () => false };
+            expect(panel.shouldAutoOpen()).toBe(false);
+            window.Env = undefined;
+            vi.spyOn(panel, 'isMobile').mockReturnValue(false);
+            expect(panel.shouldAutoOpen()).toBe(true);
+            panel.isMobile.mockReturnValue(true);
+            expect(panel.shouldAutoOpen()).toBe(false);
+        } finally {
+            window.Env = originalEnv;
+        }
     });
 
     it('fetchBird ignores proxy payloads without a url and uses direct path', async () => {
@@ -478,7 +509,7 @@ describe('BirdPanel', () => {
                     results: [{
                         name: 'Solo bird',
                         wikipedia_url: 'http://en.wikipedia.org/',
-                        default_photo: { medium_url: 'https://example.com/solo.jpg' },
+                        default_photo: { medium_url: 'https://static.inaturalist.org/solo.jpg' },
                     }],
                 }),
             })
@@ -522,7 +553,7 @@ describe('BirdPanel', () => {
             json: async () => ({
                 results: [{
                     wikipedia_url: 'http://en.wikipedia.org/',
-                    default_photo: { url: 'https://example.com/untitled.jpg' },
+                    default_photo: { url: 'https://static.inaturalist.org/untitled.jpg' },
                 }],
             }),
         });
@@ -543,7 +574,7 @@ describe('BirdPanel', () => {
                         name: 'X',
                         preferred_common_name: 'Named',
                         wikipedia_url: 'http://en.wikipedia.org/wiki/Named',
-                        default_photo: { url: 'https://example.com/named.jpg' },
+                        default_photo: { url: 'https://static.inaturalist.org/named.jpg' },
                     }],
                 }),
             })

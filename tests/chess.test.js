@@ -93,6 +93,22 @@ describe('ChessPanel', () => {
         expect(fetch).toHaveBeenCalledWith(panel.apiUrl, { headers: { Accept: 'application/json' } });
     });
 
+    it('loadPuzzle shows the error, not an empty board, for a malformed FEN', async () => {
+        const autoOpen = vi.spyOn(window.Env, 'shouldAutoOpenDesktopPanels').mockReturnValue(false);
+        const panel = new window.ChessPanelClass();
+        autoOpen.mockRestore();
+        const wrap = document.getElementById('chess-board-wrap');
+
+        expect(panel.fenToBoard(42)).toBeNull();
+        expect(panel.renderBoard(wrap, '8/8/8')).toBe(false);
+        for (const fen of ['8/8/8 w - - 0 1', 42]) {
+            global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ fen }) });
+            await panel.loadPuzzle();
+            expect(document.getElementById('chess-error').style.display).toBe('block');
+            expect(wrap.childElementCount).toBe(0);
+        }
+    });
+
     it('loadPuzzle returns early without wrap or content nodes', async () => {
         document.body.innerHTML = `<div id="chess-box"></div>`;
         const panel = new window.ChessPanelClass();

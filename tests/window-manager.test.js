@@ -280,6 +280,37 @@ describe('WindowManager', () => {
         document.body.removeChild(dock);
     });
 
+    it('open() clamps a centered window whose full height overflows while it is still scaled down', () => {
+        const wm = window.WindowManager;
+        const dock = document.createElement('div');
+        dock.className = 'bottom-dock';
+        document.body.appendChild(dock);
+        vi.spyOn(dock, 'getBoundingClientRect').mockReturnValue({
+            top: 948, bottom: 1014, left: 0, right: 768, width: 768, height: 66,
+            x: 0, y: 948, toJSON: () => {},
+        });
+
+        const list = document.createElement('div');
+        list.className = 'window list-window';
+        list.dataset.centered = '';
+        list.style.display = 'none';
+        document.body.appendChild(list);
+        // Scaled to 0.9 by the opening animation: 792px tall on screen, 880px in layout.
+        vi.spyOn(list, 'getBoundingClientRect').mockReturnValue({
+            top: 116, bottom: 908, left: 19, right: 748, width: 729, height: 792,
+            x: 19, y: 116, toJSON: () => {},
+        });
+        vi.spyOn(list, 'offsetHeight', 'get').mockReturnValue(880);
+        const clamp = vi.spyOn(wm, 'clampWindowToViewport');
+        vi.stubGlobal('requestAnimationFrame', (cb) => { cb(); });
+
+        wm.open(list, null);
+        expect(clamp).toHaveBeenCalledWith(list);
+
+        document.body.removeChild(list);
+        document.body.removeChild(dock);
+    });
+
     it('open() centers the home-window in the middle of the page', () => {
         const wm = window.WindowManager;
         const home = document.createElement('div');

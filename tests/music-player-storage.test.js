@@ -147,6 +147,21 @@ describe('MusicPlayerStorage', () => {
         expect(data.currentPlaylistId).toBe(storage.getDefaultData().currentPlaylistId);
     });
 
+    it('load() repairs corrupt custom playlists so rendering cannot crash', () => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            playlists: [
+                { id: 'mine', name: 7, songs: 'not a list' },
+                { id: 'other', songs: [null, 3, { title: 'no id' }, { id: 'abcdefghijk', title: 'kept' }] },
+            ],
+        }));
+        const data = new window.MusicPlayerStorage().load();
+        const mine = data.playlists.find((p) => p.id === 'mine');
+        const other = data.playlists.find((p) => p.id === 'other');
+        expect(mine).toEqual({ id: 'mine', name: 'mine', songs: [] });
+        expect(other.name).toBe('other');
+        expect(other.songs).toEqual([{ id: 'abcdefghijk', title: 'kept' }]);
+    });
+
     it('load() uses getDefaultData when stored value is invalid JSON', () => {
         localStorage.setItem(STORAGE_KEY, 'not valid json');
         const storage = new window.MusicPlayerStorage();

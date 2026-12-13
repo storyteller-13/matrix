@@ -10,13 +10,14 @@ export const APPS = [
     { id: 'list', label: 'list', labelKey: 'app.list', fn: 'openListWindow' },
     { id: 'building', label: 'building', labelKey: 'app.building', fn: 'openBuildingWindow' },
     { id: 'calendar', label: 'calendar', labelKey: 'app.calendar', fn: 'openCalendarWindow' },
+    { id: 'flower', label: 'flower of the day', labelKey: 'app.flower', fn: 'openFlowerWindow' },
     { id: 'chess', label: 'chess puzzle', labelKey: 'app.chess', fn: 'openChessWindow' },
+    { id: 'humor', label: "today's humor", labelKey: 'app.humor', fn: 'openHumorWindow', shown: 'humor-box' },
     { id: 'home', label: 'home', labelKey: 'app.home', fn: 'openHomeWindow' },
     { id: 'love', label: 'love lapse', labelKey: 'app.love', fn: 'openLoveWindow', shown: 'love-box' },
     { id: 'lists', label: 'my curated lists', labelKey: 'app.lists', fn: 'openListsFolderWindow', shown: 'lists-folder-window' },
     { id: 'music', label: 'music player', labelKey: 'app.music', fn: 'openSoundtrack' },
     { id: 'notes', label: 'reflections', labelKey: 'app.notes', fn: 'openNotesWindow', shown: 'notes-window' },
-    { id: 'podcast', label: 'podcast', labelKey: 'app.podcast', fn: 'openPodcastWindow' },
     { id: 'quotes', label: 'quotes', labelKey: 'app.quotes', fn: 'openQuotesWindow', shown: 'quotes-box' },
     { id: 'sky', label: "today's sky", labelKey: 'app.sky', fn: 'openSkyWindow' },
     { id: 'status', label: 'status', labelKey: 'app.status', fn: 'openStatusWindow' },
@@ -24,11 +25,8 @@ export const APPS = [
     { id: 'todo', label: 'todo', labelKey: 'app.todo', fn: 'openTodoWindow', shown: 'todo-window' },
 ];
 
-/** Apps whose window function takes an item id (a list, a lists folder, a podcast episode). */
-const TAKES_ITEM = new Set(['list', 'lists', 'podcast']);
-
-/** Window function name for an app id, or undefined. */
-export const appFunction = (id) => APPS.find((app) => app.id === id)?.fn;
+/** Apps whose window function takes an item id (a list or a lists folder). */
+const TAKES_ITEM = new Set(['list', 'lists']);
 
 /**
  * Opens an app, or does nothing when its window is already showing. Item-taking apps still

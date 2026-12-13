@@ -48,3 +48,12 @@
     text-shadow: none;
 }
 
+
+/* Japanese labels are wider: "つくっているもの" wraps to two lines, which made the icon column
+   reach today's wisdom at 1280x720. On desktop, close the gap between icons a little in Japanese
+   so the column ends above the panel (labels stay inside their tiles). */
+@media (min-width: 769px) and (min-height: 501px) {
+    html[lang="ja"] .desktop-icons {
+        gap: 6px;
+    }
+}

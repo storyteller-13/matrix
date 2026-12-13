@@ -324,7 +324,7 @@ html.matrix-theme #calendar-dock-item {
 }
 
 /* "Today's" panels: hidden in matrix mode until their icon (top-right bar or menu) opens them */
-html.matrix-theme :is(.quotes-box, .chess-box, .sky-box, .bird-box, .apod-box, .music-player):not(.matrix-open) {
+html.matrix-theme :is(.quotes-box, .chess-box, .sky-box, .bird-box, .flower-box, .humor-box, .apod-box, .music-player):not(.matrix-open) {
     display: none !important;
 }
 
@@ -713,4 +713,110 @@ html.matrix-theme .window .control.close .close-icon::after {
 /* The brand name NULLSTAR in terminal output: the same violet as the "enter" label */
 html.matrix-theme .terminal-output .brand-caps {
     color: var(--mx-violet) !important;
+}
+
+/* Music player playlist and volume in matrix mode: green accents in place of the pink fills. */
+html.matrix-theme .music-volume,
+html.matrix-theme .music-playlist-header,
+html.matrix-theme .music-playlist-count,
+html.matrix-theme .music-song-item-small {
+    border-radius: 0 !important;
+}
+
+html.matrix-theme .music-volume-slider {
+    --music-volume-fill: var(--mx-bright);
+    --music-volume-rest: var(--mx-line);
+    background-color: transparent !important;
+}
+
+html.matrix-theme .music-song-item-small:not(.active):not(:hover) {
+    border-color: transparent !important;
+}
+
+html.matrix-theme .music-playlist-header.active,
+html.matrix-theme .music-song-item-small.active {
+    border-color: var(--mx-bright) !important;
+    background-color: var(--mx-tint) !important;
+}
+
+html.matrix-theme .music-song-item-small.active .music-song-title-small,
+html.matrix-theme .music-mute:hover {
+    color: var(--mx-bright) !important;
+}
+
+html.matrix-theme .music-song-eq i {
+    background-color: var(--mx-bright) !important;
+}
+
+html.matrix-theme .music-volume-slider::-webkit-slider-thumb {
+    background: var(--mx-field);
+    box-shadow: 0 0 6px var(--mx-glow);
+}
+
+html.matrix-theme .music-volume-slider::-moz-range-thumb {
+    background: var(--mx-field);
+    box-shadow: 0 0 6px var(--mx-glow);
+}
+
+/* Who i am in matrix mode: the stickers become green tags; the tape and sparkles stay pink-mode only. */
+html.matrix-theme .about-tape,
+html.matrix-theme .about-sparkle {
+    display: none !important;
+}
+
+html.matrix-theme .about-app .letter-paper,
+html.matrix-theme .about-role-chip {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+html.matrix-theme .about-role-chip {
+    transform: none !important;
+}
+
+html.matrix-theme .about-role-chip,
+html.matrix-theme .about-text .about-signoff {
+    color: var(--mx-bright) !important;
+}
+
+/* Today's sky in matrix mode: no pink glows; pills, rx and the drawn moon in green. */
+html.matrix-theme .sky-planet-glyph,
+html.matrix-theme .sky-planet-rx {
+    box-shadow: none !important;
+}
+
+html.matrix-theme .sky-planet-place,
+html.matrix-theme .sky-planet-rx:not(:empty) {
+    box-shadow: inset 0 0 0 1px var(--mx-line) !important;
+}
+
+html.matrix-theme .sky-planet-angle,
+html.matrix-theme .sky-planet-rx {
+    color: var(--mx-bright) !important;
+}
+
+html.matrix-theme .sky-moon {
+    --moon-light: var(--mx-bright);
+    --moon-dark: rgba(18, 246, 87, 0.12);
+    --moon-glow: transparent;
+    background-color: var(--moon-dark) !important;
+}
+
+html.matrix-theme .sky-moon--bright {
+    background-color: var(--moon-light) !important;
+}
+
+/* Daily popups in matrix mode: like humor's, a dimmed backdrop and a solid surface, so the text
+   reads against the surface rather than the rain and the city behind it. Dates and labels in a
+   lighter purple than --mx-dim, which falls just short of 4.5:1 on that surface (5.8:1 here). */
+html.matrix-theme :is(.flower-popup, .bird-popup, .apod-popup) {
+    background-color: rgba(0, 0, 0, 0.85) !important;
+}
+
+html.matrix-theme :is(.flower-popup-content, .bird-popup-content, .apod-popup-content) {
+    background-color: var(--mx-surface) !important;
+}
+
+html.matrix-theme :is(.flower-popup, .bird-popup, .apod-popup, .humor-popup) :is([class*="-date"], .humor-num, .humor-alt-label) {
+    color: #A57BD6 !important;
 }

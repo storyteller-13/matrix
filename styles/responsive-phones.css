@@ -133,6 +133,7 @@
     .quotes-box-close,
     .apod-box-close,
     .bird-box-close,
+    .flower-box-close,
     .chess-box-close,
     .sky-box-close,
     .music-close {
@@ -142,6 +143,7 @@
     .quotes-box-close::after,
     .apod-box-close::after,
     .bird-box-close::after,
+    .flower-box-close::after,
     .chess-box-close::after,
     .sky-box-close::after,
     .music-close::after {

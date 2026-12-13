@@ -27,6 +27,28 @@ describe('api/_lib/http', () => {
         vi.unstubAllGlobals();
     });
 
+    it('accepts only the declared query parameters, once each, without running load or caching', async () => {
+        const load = vi.fn().mockResolvedValue({ ok: 1 });
+        const none = createHandler({ name: 'thing', load });
+        const dated = createHandler({ name: 'thing', load, params: ['date'] });
+
+        for (const [handler, query] of [[none, { date: '2026-12-13' }], [none, { x: '' }], [dated, { zz: '1' }], [dated, { date: ['a', 'b'] }]]) {
+            const res = mockRes();
+            await handler({ method: 'GET', query }, res);
+            expect(res.statusCode).toBe(400);
+            expect(res.body.message).toMatch(/unsupported query parameter/);
+            expect(res.headers['Cache-Control']).toBeUndefined();
+        }
+        expect(load).not.toHaveBeenCalled();
+
+        const ok = mockRes();
+        await dated({ method: 'GET', query: { date: '2026-12-13' } }, ok);
+        expect(ok.statusCode).toBe(200);
+        const bare = mockRes();
+        await none({ method: 'GET' }, bare);
+        expect(bare.statusCode).toBe(200);
+    });
+
     it('sets CORS on every response and only runs load for GET', async () => {
         const load = vi.fn().mockResolvedValue({ ok: 1 });
         const handler = createHandler({ name: 'thing', load });

@@ -49,7 +49,7 @@ describe('api/apod', () => {
                 title: 'M31 &amp; friends',
                 explanation: '<p>A galaxy.</p><p>Nearby<br>too.</p>',
                 media_type: 'image',
-                url: 'https://example.com/m31.jpg',
+                url: 'https://assets.science.nasa.gov/m31.jpg',
                 credit: '<a href="#">Someone</a>',
                 permalink: 'https://science.nasa.gov/apod/261104',
             }],
@@ -63,8 +63,8 @@ describe('api/apod', () => {
             title: 'M31 & friends',
             explanation: 'A galaxy.\n\nNearby\ntoo.',
             media_type: 'image',
-            url: 'https://example.com/m31.jpg',
-            hdurl: 'https://example.com/m31.jpg',
+            url: 'https://assets.science.nasa.gov/m31.jpg',
+            hdurl: 'https://assets.science.nasa.gov/m31.jpg',
             copyright: 'Someone',
             permalink: 'https://science.nasa.gov/apod/261104',
         });
@@ -82,8 +82,8 @@ describe('api/apod', () => {
                 title: '',
                 explanation: '',
                 media_type: 'image',
-                url: 'https://example.com/apod.jpg',
-                hdurl: 'https://example.com/apod-hd.jpg',
+                url: 'https://assets.science.nasa.gov/apod.jpg',
+                hdurl: 'https://assets.science.nasa.gov/apod-hd.jpg',
                 copyright: 'Artist',
                 credit: 'Fallback artist',
                 permalink: '',
@@ -98,17 +98,17 @@ describe('api/apod', () => {
             title: '',
             explanation: '',
             media_type: 'image',
-            url: 'https://example.com/apod-hd.jpg',
-            hdurl: 'https://example.com/apod-hd.jpg',
+            url: 'https://assets.science.nasa.gov/apod-hd.jpg',
+            hdurl: 'https://assets.science.nasa.gov/apod-hd.jpg',
             copyright: 'Artist',
-            permalink: 'https://example.com/apod.jpg',
+            permalink: 'https://assets.science.nasa.gov/apod.jpg',
         });
     });
 
     it('requests a specific day from ?date= and 404s when NASA has none', async () => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404, statusText: 'Not Found' }));
         const res = mockRes();
-        await handler({ method: 'GET', query: { date: ['2026-11-04', 'ignored'] } }, res);
+        await handler({ method: 'GET', query: { date: '2026-11-04' } }, res);
         expect(fetch.mock.calls[0][0]).toMatch(/apod-basic\/261104$/);
         expect(res.statusCode).toBe(404);
         expect(res.body.error).toMatch(/failed to fetch apod/i);
@@ -119,7 +119,7 @@ describe('api/apod', () => {
     it('404s when NASA returns an empty list', async () => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => [] }));
         const res = mockRes();
-        await handler({ method: 'GET', query: { date: 'not-a-date' } }, res);
+        await handler({ method: 'GET', query: {} }, res);
         expect(fetch.mock.calls[0][0]).toMatch(/per_page=1$/);
         expect(res.statusCode).toBe(404);
         expect(res.body.message).toBe('no apod found');

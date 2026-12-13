@@ -1,0 +1,408 @@
+/* Flower of the Day – same card as the bird of the day.
+   Desktop: top left, just right of the desktop icons and level with love lapse, so it never covers
+   the icons or the panels that grow up from the bottom corners.
+   Phones and tablets: a centred overlay toggled from the tray, like the other daily panels. */
+.flower-box {
+    position: fixed;
+    top: calc(var(--top-panel-height) + 16px);
+    left: calc(var(--desktop-gap) + 88px);
+    width: var(--panel-width);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 133, 162, 0.6);
+    border-radius: 12px;
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    z-index: 1001;
+    padding: 0;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.flower-box::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 133, 162, 0.1) 0%, transparent 70%);
+    animation: rotate-glow 8s linear infinite;
+    pointer-events: none;
+}
+
+.flower-box-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.1) 0%, rgba(244, 114, 182, 0.1) 100%);
+    opacity: 0.5;
+    pointer-events: none;
+    border-radius: 12px;
+}
+
+.flower-box:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 133, 162, 0.8);
+}
+
+.flower-box-content {
+    position: relative;
+    z-index: 1;
+    padding: 8px;
+}
+
+.flower-box-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-size: 11px;
+    text-shadow: none;
+    margin-bottom: 8px;
+    min-height: 18px;
+}
+
+.flower-box-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    line-height: 18px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flower-box-close {
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.4) 0%, rgba(244, 114, 182, 0.4) 100%);
+    border: 1px solid rgba(255, 133, 162, 0.6);
+    color: var(--text);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-shadow: none;
+    padding: 0;
+    line-height: 0;
+    flex-shrink: 0;
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.flower-box-close::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s;
+}
+
+.flower-box-close:hover::before {
+    width: 100%;
+    height: 100%;
+}
+
+.flower-box-close:hover {
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.6) 0%, rgba(244, 114, 182, 0.6) 100%);
+    box-shadow: var(--shadow-soft);
+    transform: scale(1.15) rotate(5deg);
+    border-color: rgba(255, 133, 162, 0.9);
+}
+
+.flower-box-close:active {
+    transform: scale(1.05) rotate(-5deg);
+}
+
+.flower-box-image-container {
+    width: 100%;
+    height: 148px;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    border: 1px solid rgba(255, 133, 162, 0.2);
+}
+
+.flower-box-image-container:hover {
+    border-color: rgba(255, 133, 162, 0.5);
+    box-shadow: var(--shadow-soft);
+}
+
+.flower-box-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.flower-loading,
+.flower-error {
+    font-size: 12px;
+    color: #FF85A2;
+    text-shadow: none;
+}
+
+/* Desktop: lifted out of the left column's bottom-up stack (like love lapse) and pinned top left.
+   On narrow desktops it narrows to stay 12px clear of love lapse, which is centred at the same height. */
+@media (min-width: 769px) and (min-height: 501px) {
+    .desktop-panels-left > .flower-box {
+        position: fixed;
+        top: calc(var(--top-panel-height) + 16px);
+        right: auto;
+        bottom: auto;
+        left: calc(var(--desktop-gap) + 88px);
+        width: min(var(--panel-width), calc(50% - var(--panel-width) / 2 - var(--desktop-gap) - 128px));
+        max-width: none;
+        margin: 0;
+    }
+}
+
+@media (min-width: 769px) and (max-height: 800px) {
+    .flower-box-image-container {
+        height: 118px;
+    }
+}
+
+@media (min-width: 769px) and (max-height: 680px) {
+    .flower-box-image-container {
+        height: 96px;
+    }
+}
+
+/* Popup: the photo, its names, the Wikipedia summary and the photo credit */
+.flower-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.3s ease;
+}
+
+.flower-popup-content {
+    max-width: 900px;
+    max-height: 90vh;
+    background: rgba(20, 10, 30, 0.98);
+    border: 1px solid rgba(255, 133, 162, 0.5);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.3s ease;
+}
+
+.flower-popup-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 133, 162, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 133, 162, 0.1);
+}
+
+.flower-title {
+    color: #FFE4EE;
+    font-size: 24px;
+    font-weight: 700;
+    text-shadow: none;
+    flex: 1;
+    padding-right: 20px;
+}
+
+.flower-close {
+    background: none;
+    border: none;
+    color: #FFE4EE;
+    font-size: 28px;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s;
+    line-height: 1;
+}
+
+.flower-close:hover {
+    background: rgba(255, 133, 162, 0.2);
+    color: #F9A8C9;
+    text-shadow: none;
+}
+
+.flower-popup-image-container {
+    max-height: 60vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFF5F7;
+}
+
+.flower-popup-image {
+    max-width: 100%;
+    max-height: 60vh;
+    object-fit: contain;
+    display: block;
+}
+
+.flower-scientific {
+    padding: 8px 20px 0;
+    color: #F9A8C9;
+    font-size: 13px;
+    font-style: italic;
+    letter-spacing: 0.02em;
+}
+
+.flower-popup-explanation {
+    padding: 16px 20px 12px;
+    color: #F5E6EC;
+    font-size: 14px;
+    line-height: 1.6;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.flower-credit {
+    padding: 0 20px 12px;
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+}
+
+.flower-popup-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border-top: 1px solid rgba(255, 133, 162, 0.2);
+    background: rgba(255, 133, 162, 0.05);
+}
+
+.flower-popup-date {
+    color: #F9A8C9;
+    font-size: 12px;
+    text-transform: lowercase;
+    letter-spacing: 0.5px;
+}
+
+.flower-learn-link {
+    color: #FF85A2;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.flower-learn-link:hover {
+    text-decoration: underline;
+    opacity: 0.9;
+}
+
+/* Phones, tablets and landscape phones: the shared rules in responsive-touch-apps.css centre it
+   between the top bar and the dock; these match the bird's card inside it. */
+@media (max-width: 768px), (max-height: 500px) {
+    .flower-box {
+        z-index: 900;
+    }
+
+    .flower-box:hover {
+        transform: translate(-50%, -50%) translateY(-4px) scale(1.02);
+    }
+
+    .flower-box-image-container {
+        height: 195px;
+    }
+
+    .flower-popup {
+        z-index: 1800;
+    }
+
+    .flower-popup-content {
+        max-width: 95%;
+        max-height: 85vh;
+    }
+
+    .flower-popup-image-container,
+    .flower-popup-image {
+        max-height: 50vh;
+    }
+
+    .flower-title {
+        font-size: 16px;
+    }
+
+    .flower-popup-explanation {
+        font-size: 13px;
+        padding: 12px 16px 12px;
+        max-height: 150px;
+    }
+
+    .flower-scientific,
+    .flower-credit {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .flower-box-content {
+        padding: 10px;
+    }
+
+    .flower-box-image-container {
+        height: 100px;
+    }
+}
+
+@media (max-width: 768px) and (orientation: landscape), (max-height: 500px) and (orientation: landscape) {
+    .flower-box-image-container {
+        height: 120px;
+    }
+}
+
+@media (hover: none) and (max-width: 768px), (hover: none) and (max-height: 500px) {
+    .flower-box:hover {
+        transform: translate(-50%, -50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flower-box::before {
+        animation: none;
+    }
+}

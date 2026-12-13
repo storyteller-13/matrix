@@ -37,3 +37,6 @@ yarn-error.log*
 .vitest/
 test-results/
 
+
+# Python bytecode (scripts/dev-server.py)
+__pycache__/

@@ -152,7 +152,7 @@
     outline-offset: 2px;
 }
 
-/* The inner box: same frame and serif voice as the quote */
+/* The inner box: same frame as the quote */
 .love-quote {
     display: flex;
     flex-direction: column;
@@ -181,16 +181,18 @@
     flex-shrink: 0;
 }
 
+/* The round site font in the watch's pink, a soft lowercase line above the numbers */
 .love-subtitle {
     margin: 0;
-    color: var(--text-muted);
-    font-family: Georgia, "Times New Roman", serif;
-    font-style: italic;
-    font-weight: 700;
+    color: var(--secondary-light);
+    font-family: inherit;
+    font-weight: 800;
     font-size: 12px;
-    line-height: 1.4;
-    letter-spacing: 0.02em;
+    line-height: 1.35;
+    letter-spacing: 0.03em;
+    text-transform: lowercase;
     text-align: center;
+    text-wrap: balance;
 }
 
 /* Days · hours · minutes · seconds, split by thin lines */
@@ -291,8 +293,14 @@
     .love-unit { font-size: 10px; }
 }
 
+/* Small phones (iPhone SE): keep the line on one row beside the watch. */
+@media (max-width: 380px) {
+    .love-subtitle { font-size: 13px; letter-spacing: 0.01em; }
+}
+
 @media (max-width: 360px) {
     .love-quote { padding: 12px 8px; }
+    .love-subtitle { font-size: 12px; }
     .love-num { font-size: 22px; }
     .love-unit { font-size: 8px; letter-spacing: 0.04em; }
 }
@@ -307,7 +315,13 @@
     .love-box-close:hover { transform: none; }
 }
 
-/* Matrix mode: the generic theme turns it green; the days count stays the brightest. */
+/* Matrix mode: the generic theme turns it green and monospace (the subtitle inherits --mx-font);
+   the days count stays the brightest. */
+html.matrix-theme .love-subtitle {
+    letter-spacing: 0;
+}
+
+
 html.matrix-theme .love-tile-days .love-num {
     color: var(--mx-bright) !important;
     text-shadow: 0 0 6px var(--mx-glow) !important;

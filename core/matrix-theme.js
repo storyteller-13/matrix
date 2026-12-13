@@ -481,7 +481,8 @@ function drawTitle(ctx, width, height, skyline) {
     ctx.shadowBlur = size * 0.12;
     // The word follows the site language: LOGIC in English, ロジック in Japanese. Read on every frame, so a switch shows at once.
     const word = globalThis.I18n?.locale === 'ja' ? 'ロジック' : 'LOGIC';
-    ctx.fillText(word, width / 2, baseline);
+    // On narrow phones the wide Japanese word is squeezed to fit, rather than cut at the screen edges.
+    ctx.fillText(word, width / 2, baseline, Math.max(width - 24, 0));
     ctx.restore();
 }
 
@@ -617,6 +618,8 @@ const TODAY_PANEL_BY_ACTION = {
     openChessWindow: 'chess-box',
     openSkyWindow: 'sky-box',
     openBirdWindow: 'bird-box',
+    openFlowerWindow: 'flower-box',
+    openHumorWindow: 'humor-box',
     openApodWindow: 'apod-box',
     openSoundtrack: 'music-player',
 };

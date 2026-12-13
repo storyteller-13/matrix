@@ -48,13 +48,16 @@ export function queryParam(req, name) {
 }
 
 /**
- * A YYYY-MM-DD query value, or null when it is missing or malformed (the caller uses its default).
- * A well-formed date that is not a real day, or falls outside [min, today + maxFutureDays], is a 400.
+ * A YYYY-MM-DD query value, or null when it is missing (the caller uses its default).
+ * Anything else that is not a real day in [min, today + maxFutureDays] is a 400.
  * This bounds the upstream requests (and edge cache entries) that one client can cause.
  */
 export function dateParam(req, name, { min, maxFutureDays = 1 }) {
   const raw = queryParam(req, name);
-  if (typeof raw !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  if (raw === undefined) return null;
+  if (typeof raw !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    throw new HttpError(400, `not a date (expected YYYY-MM-DD): ${name}`);
+  }
   const time = Date.parse(`${raw}T00:00:00Z`);
   if (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== raw) {
     throw new HttpError(400, `not a real date: ${raw}`);
@@ -69,11 +72,16 @@ export function dateParam(req, name, { min, maxFutureDays = 1 }) {
  * Build a read-only, CORS-enabled GET endpoint.
  * `load(req)` returns the JSON body; throw HttpError for a specific status, anything else is a 500.
  *
+ * Only the query parameters in `params` are accepted, once each: anything else is a 400 (never cached).
+ * Otherwise a random extra parameter would make a fresh edge-cache entry, so any caller could
+ * bypass the cache and run the function (and its upstream requests) as often as they liked.
+ *
  * @param {Object} options
  * @param {string} options.name - what is being fetched, used in error messages ("failed to fetch <name>").
  * @param {(req: Object) => Promise<Object>} options.load
+ * @param {string[]} [options.params] - the query parameters this endpoint reads.
  */
-export function createHandler({ name, load }) {
+export function createHandler({ name, load, params = [] }) {
   return async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
 
@@ -85,6 +93,12 @@ export function createHandler({ name, load }) {
 
     if (req.method !== 'GET') {
       return res.status(405).json({ error: 'method not allowed' });
+    }
+
+    for (const [key, value] of Object.entries(req.query || {})) {
+      if (!params.includes(key) || Array.isArray(value)) {
+        return res.status(400).json({ error: `failed to fetch ${name}`, message: `unsupported query parameter: ${key}` });
+      }
     }
 
     try {

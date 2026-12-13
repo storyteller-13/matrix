@@ -87,4 +87,37 @@ describe('AboutApp', () => {
         `;
         expect(() => new window.AboutAppClass()).not.toThrow();
     });
+
+    it('shows each role word as its own sticker', () => {
+        new window.AboutAppClass();
+        const role = document.querySelector('.about-role');
+        const chips = [...role.querySelectorAll('.about-role-chip')].map((chip) => chip.textContent);
+        expect(role.getAttribute('role')).toBe('list');
+        expect(chips).toEqual(window.ABOUT.role.split('·').map((word) => word.trim()).filter(Boolean));
+    });
+
+    it('splits the text into paragraphs, keeps every word, and marks the last as the sign-off', () => {
+        new window.AboutAppClass();
+        const paragraphs = [...document.querySelectorAll('.about-text p')];
+        const expected = window.ABOUT.text.split(/\n\s*\n/).map((part) => part.trim());
+        expect(paragraphs.map((p) => p.textContent)).toEqual(expected);
+        expect(paragraphs.at(-1).classList.contains('about-signoff')).toBe(true);
+        expect(paragraphs[0].classList.contains('about-signoff')).toBe(false);
+    });
+
+    it('turns link markers into safe links', () => {
+        const original = window.ABOUT.text;
+        window.ABOUT.text = 'see «a:https://example.com»<b>here</b>«/a» now';
+        try {
+            new window.AboutAppClass();
+            const link = document.querySelector('.about-text a');
+            expect(link.href).toBe('https://example.com/');
+            expect(link.rel).toBe('noopener noreferrer');
+            expect(link.textContent).toBe('<b>here</b>');
+            expect(document.querySelector('.about-text b')).toBeNull();
+            expect(document.querySelector('.about-text p').classList.contains('about-signoff')).toBe(false);
+        } finally {
+            window.ABOUT.text = original;
+        }
+    });
 });

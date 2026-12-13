@@ -37,19 +37,88 @@
     flex: none;
     overflow: visible;
     justify-content: flex-start;
-    padding: 18px 28px;
+    padding: 26px 28px 20px;
+    border-radius: 18px;
+    border-color: rgba(255, 133, 162, 0.35);
+    box-shadow: 0 6px 18px rgba(255, 133, 162, 0.12);
+}
+
+/* A strip of washi tape holding the letter */
+.about-tape {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    width: 92px;
+    height: 20px;
+    transform: translateX(-50%) rotate(-3deg);
+    background: repeating-linear-gradient(45deg,
+        rgba(249, 168, 201, 0.7) 0 6px,
+        rgba(253, 220, 233, 0.7) 6px 12px);
+    border-left: 2px dotted rgba(255, 255, 255, 0.8);
+    border-right: 2px dotted rgba(255, 255, 255, 0.8);
+    box-shadow: 0 1px 3px rgba(244, 114, 182, 0.2);
+    pointer-events: none;
 }
 
 .about-heart {
+    position: relative;
     display: flex;
     justify-content: center;
-    margin-bottom: 10px;
+    width: 64px;
+    margin: 4px auto 10px;
 }
 
 .about-heart svg {
-    width: 22px;
-    height: 22px;
-    filter: drop-shadow(0 2px 8px rgba(255, 133, 162, 0.35));
+    width: 26px;
+    height: 26px;
+    filter: drop-shadow(0 2px 8px rgba(255, 133, 162, 0.45));
+    animation: about-heartbeat 2.4s ease-in-out infinite;
+    transform-origin: center;
+}
+
+/* Tiny four-point stars twinkling around the heart */
+.about-sparkle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #F9A8C9;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    animation: about-twinkle 2.8s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.about-sparkle-1 {
+    top: -2px;
+    left: 6px;
+}
+
+.about-sparkle-2 {
+    top: 4px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    background: #C084FC;
+    animation-delay: 0.9s;
+}
+
+.about-sparkle-3 {
+    bottom: 0;
+    right: 12px;
+    width: 5px;
+    height: 5px;
+    animation-delay: 1.7s;
+}
+
+@keyframes about-heartbeat {
+    0%, 40%, 100% { transform: scale(1); }
+    10% { transform: scale(1.16); }
+    20% { transform: scale(0.98); }
+    30% { transform: scale(1.1); }
+}
+
+@keyframes about-twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.6) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1) rotate(45deg); }
 }
 
 .about-name {
@@ -58,28 +127,93 @@
     font-weight: 800;
     color: var(--text);
     text-align: center;
-    margin-bottom: 4px;
+    margin-bottom: 10px;
 }
 
+/* The role words as little stickers, in a soft gray */
 .about-role {
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    color: #C084FC;
-    text-align: center;
-    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 7px;
+    margin-bottom: 18px;
+}
+
+.about-role-chip {
+    --chip-tilt: -2deg;
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(120, 113, 120, 0.1);
+    border: 1px solid rgba(120, 113, 120, 0.28);
+    color: #6E676E;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    transform: rotate(var(--chip-tilt));
+    box-shadow: 0 1px 3px rgba(60, 50, 60, 0.08);
+    transition: transform 0.25s ease;
+}
+
+.about-role-chip:nth-child(6n + 2) {
+    --chip-tilt: 1.5deg;
+}
+
+.about-role-chip:nth-child(6n + 3) {
+    --chip-tilt: -1deg;
+}
+
+.about-role-chip:nth-child(6n + 4) {
+    --chip-tilt: 2deg;
+}
+
+.about-role-chip:nth-child(6n + 5) {
+    --chip-tilt: -2.5deg;
+}
+
+.about-role-chip:nth-child(6n) {
+    --chip-tilt: 1deg;
+}
+
+.about-role-chip:hover {
+    animation: about-wiggle 0.5s ease-in-out;
+}
+
+@keyframes about-wiggle {
+    0%, 100% { transform: rotate(var(--chip-tilt)) scale(1.06); }
+    25% { transform: rotate(-5deg) scale(1.06); }
+    75% { transform: rotate(5deg) scale(1.06); }
 }
 
 .about-text {
     font-size: 11.5px;
-    line-height: 1.45;
+    line-height: 1.55;
     color: var(--text);
     font-weight: 700;
-    padding-top: 16px;
-    white-space: pre-wrap;
+    padding-top: 4px;
     overflow-wrap: break-word;
-    word-wrap: break-word;
     word-break: break-word;
+}
+
+/* Centered like the name and stickers above it. A shorter measure and balanced line breaks keep the
+   centered paragraphs easy to read (no long ragged lines, no one-word last line). */
+.about-text p {
+    max-width: 58ch;
+    margin: 0 auto 12px;
+    text-align: center;
+    text-wrap: pretty;
+}
+
+.about-text p:last-child {
+    margin-bottom: 0;
+}
+
+/* The closing line reads like a little hand-written sign-off */
+.about-text .about-signoff {
+    margin-top: 18px;
+    text-align: center;
+    color: #E879A9;
+    font-size: 12.5px;
 }
 
 .about-text a {
@@ -100,8 +234,19 @@
     opacity: 0.78;
     white-space: pre-wrap;
     overflow-wrap: break-word;
-    word-wrap: break-word;
     word-break: break-word;
+}
+
+.about-disclaimer:empty {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .about-heart svg,
+    .about-sparkle,
+    .about-role-chip:hover {
+        animation: none;
+    }
 }
 
 /* Notes Letter Window */

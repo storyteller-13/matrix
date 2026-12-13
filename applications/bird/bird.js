@@ -1,5 +1,6 @@
 import { isNarrowViewport } from '../../core/env.js';
 import { easternDateString } from '../../core/date.js';
+import { safeImageUrl, safeLinkUrl } from '../../core/safe-url.js';
 
 /**
  * Bird of the Day Module
@@ -46,6 +47,8 @@ class BirdPanel {
         document.addEventListener('localechange', () => {
             if (this.lastData) this.displayBird(this.lastData);
         });
+        // Like the other daily panels, today's bird opens with the page on desktop.
+        if (this.shouldAutoOpen()) this.showBox();
     }
 
     isMobile() {
@@ -53,7 +56,10 @@ class BirdPanel {
     }
 
     shouldAutoOpen() {
-        return false;
+        if (window.Env && typeof window.Env.shouldAutoOpenDesktopPanels === 'function') {
+            return window.Env.shouldAutoOpenDesktopPanels();
+        }
+        return !this.isMobile();
     }
 
     setupEventListeners() {
@@ -222,11 +228,18 @@ class BirdPanel {
 
         if (!imageContainer) return;
 
+        // Upstream urls are only used when they are https on the hosts we expect.
+        const imageUrl = safeImageUrl(data.url);
+        if (!imageUrl) {
+            this.showError();
+            return;
+        }
+
         this.lastData = data;
         imageContainer.innerHTML = '';
 
         const img = document.createElement('img');
-        img.src = data.url;
+        img.src = imageUrl;
         const fallbackTitle = window.I18n ? window.I18n.t('bird.fallbackTitle') : "today's bird";
         const loadingText = window.I18n ? window.I18n.t('panel.loading') : 'loading...';
         img.alt = data.title || fallbackTitle;
@@ -241,7 +254,7 @@ class BirdPanel {
             titleElement.title = data.title || fallbackTitle;
         }
 
-        if (popupImage) popupImage.src = data.url;
+        if (popupImage) popupImage.src = imageUrl;
         if (popupTitle) popupTitle.textContent = data.title || fallbackTitle;
         if (popupSci) {
             popupSci.textContent = data.scientific_name || '';
@@ -258,8 +271,8 @@ class BirdPanel {
             });
         }
         if (popupLink) {
-            const href = data.wikipedia_url || data.avibase_url || data.inaturalist_url ||
-                'https://www.allaboutbirds.org/guide/';
+            const href = safeLinkUrl(data.wikipedia_url) || safeLinkUrl(data.avibase_url) ||
+                safeLinkUrl(data.inaturalist_url) || 'https://www.allaboutbirds.org/guide/';
             popupLink.href = href;
         }
     }

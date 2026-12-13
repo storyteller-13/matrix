@@ -1,0 +1,21 @@
+# Repo files that are not part of the site: keep them out of the deployment,
+# so they are never served as public static files. The site itself (index.html,
+# 404.html, applications/, core/, styles/, assets/, pages/, feeds/, llms.txt,
+# main.js, service-worker.js) and the functions (api/, plus package.json) still deploy.
+tests/
+scripts/
+.github/
+.husky/
+.cache/
+coverage/
+test-results/
+node_modules/
+AGENTS.md
+README.md
+Makefile
+eslint.config.js
+playwright.config.js
+vitest.config.js
+.gitattributes
+.gitignore
+.vercelignore

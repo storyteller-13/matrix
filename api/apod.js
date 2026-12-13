@@ -5,6 +5,7 @@
  */
 
 import { createHandler, fetchJson, dateParam, HttpError, UpstreamError } from './_lib/http.js';
+import { safeImageUrl, safeLinkUrl } from '../core/safe-url.js';
 
 const API_URL = 'https://science.nasa.gov/wp-json/wp/v2/apod-basic';
 // NASA's site expects a browser-like User-Agent.
@@ -30,7 +31,8 @@ function stripHtml(html) {
 }
 
 function normalize(item) {
-  const img = item.hdurl || item.url;
+  // Only https images on NASA's hosts; a video APOD (or anything else) has no picture to show.
+  const img = safeImageUrl(item.hdurl) || safeImageUrl(item.url);
   return {
     date: item.date,
     title: stripHtml(item.title),
@@ -39,7 +41,7 @@ function normalize(item) {
     url: img,
     hdurl: img,
     copyright: stripHtml(item.copyright || item.credit) || undefined,
-    permalink: item.permalink || item.url,
+    permalink: safeLinkUrl(item.permalink) || safeLinkUrl(item.url) || null,
   };
 }
 
@@ -63,4 +65,4 @@ async function loadApod(req) {
   return normalize(item);
 }
 
-export default createHandler({ name: 'apod', load: loadApod });
+export default createHandler({ name: 'apod', load: loadApod, params: ['date'] });

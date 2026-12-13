@@ -118,10 +118,14 @@ class WindowManager {
                 return;
             }
 
+            // The window is still scaled down by the opening animation here, so measure its
+            // full layout height around the (unchanged) centre rather than the scaled rect.
             const rect = windowElement.getBoundingClientRect();
+            const height = windowElement.offsetHeight || rect.height;
+            const centerY = rect.top + rect.height / 2;
             const safeTopY = this.getSafeTopY();
             const safeBottomY = this.getSafeBottomY();
-            if (rect.height > 0 && (rect.top < safeTopY || rect.bottom > safeBottomY)) {
+            if (height > 0 && (centerY - height / 2 < safeTopY || centerY + height / 2 > safeBottomY)) {
                 this.clampWindowToViewport(windowElement);
             }
         });

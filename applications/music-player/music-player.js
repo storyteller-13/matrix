@@ -1,4 +1,5 @@
 import { isNarrowViewport } from '../../core/env.js';
+import { readStorage, writeStorage } from '../../core/storage.js';
 
 /**
  * Music Player Application Module
@@ -28,6 +29,30 @@ const SOUNDTRACKS = [
 ];
 const DEFAULT_SOUNDTRACK = '2027';
 
+/** Volume is shared by every soundtrack and kept between visits. */
+const VOLUME_STORAGE_KEY = 'music-player-volume';
+const DEFAULT_VOLUME = 70;
+
+const escapeHtml = (value) => String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+/** 'song (artist)' -> { song, artist }; titles without a trailing (artist) keep it empty. */
+export function splitSongTitle(title) {
+    const text = String(title ?? '').trim();
+    const match = text.match(/^(.*\S)\s*\(([^()]+)\)$/);
+    return match ? { song: match[1], artist: match[2] } : { song: text, artist: '' };
+}
+
+function clampVolume(value) {
+    const number = Math.round(Number(value));
+    if (!Number.isFinite(number)) return DEFAULT_VOLUME;
+    return Math.min(100, Math.max(0, number));
+}
+
 
 class MusicPlayer {
     constructor() {
@@ -42,6 +67,9 @@ class MusicPlayer {
         this.expandedPlaylists = new Set();
         this.youtubeApiRequested = false;
         this.pendingPlay = false;
+        const savedVolume = this.loadVolume();
+        this.volume = savedVolume.volume;
+        this.muted = savedVolume.muted;
         this.selectors = {
             youtube: 'music-youtube',
             toggle: 'music-toggle',
@@ -54,7 +82,10 @@ class MusicPlayer {
             soundtrack2028Link: 'music-soundtrack-2028',
             prev: 'music-prev',
             next: 'music-next',
-            songList: 'music-song-list'
+            songList: 'music-song-list',
+            mute: 'music-mute',
+            volumeSlider: 'music-volume-slider',
+            volumeValue: 'music-volume-value'
         };
 
         this.loadPlaylists({ resetDefaultEntry: true });
@@ -304,6 +335,7 @@ class MusicPlayer {
                 events: {
                     'onReady': () => {
                         this.isReady = true;
+                        this.applyVolume();
                         this.updateSongTitle();
                         this.renderSongList();
                         this.flushPendingPlay();
@@ -316,6 +348,7 @@ class MusicPlayer {
                     }
                 }
             });
+            this.applyVolume();
             this.flushPendingPlay();
         } catch (error) {
             console.error('Failed to initialize YouTube player:', error);
@@ -408,8 +441,20 @@ class MusicPlayer {
             });
         }
 
+        this.setupVolumeControls();
+
         const songListElement = document.getElementById(this.selectors.songList);
         if (songListElement) {
+            // Headers and songs are focusable rows: Enter and Space work like a click.
+            songListElement.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                const row = e.target.closest('.music-playlist-header, .music-song-item-small');
+                if (!row) return;
+                e.preventDefault();
+                const focusKey = this.rowKey(row);
+                row.click();
+                this.focusRow(focusKey);
+            });
             songListElement.addEventListener('click', (e) => {
                 const header = e.target.closest('.music-playlist-header');
                 const songItem = e.target.closest('.music-song-item-small');
@@ -439,6 +484,95 @@ class MusicPlayer {
                     this.playSongAtIndex(songIndex);
                 }
             });
+        }
+    }
+
+    loadVolume() {
+        try {
+            const saved = JSON.parse(readStorage(VOLUME_STORAGE_KEY) || 'null');
+            if (saved && typeof saved === 'object') {
+                return { volume: clampVolume(saved.volume), muted: saved.muted === true };
+            }
+        } catch (_) {
+            // Unreadable saved volume: fall back to the default.
+        }
+        return { volume: DEFAULT_VOLUME, muted: false };
+    }
+
+    saveVolume() {
+        writeStorage(VOLUME_STORAGE_KEY, JSON.stringify({ volume: this.volume, muted: this.muted }));
+    }
+
+    setupVolumeControls() {
+        const slider = document.getElementById(this.selectors.volumeSlider);
+        const muteButton = document.getElementById(this.selectors.mute);
+        if (slider) {
+            slider.addEventListener('input', () => this.setVolume(slider.value));
+            // A scroll over the slider nudges the volume, like most desktop players.
+            slider.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                this.setVolume(this.volume + (e.deltaY < 0 ? 5 : -5));
+            }, { passive: false });
+        }
+        if (muteButton) {
+            muteButton.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                this.toggleMute();
+            });
+        }
+        this.renderVolume();
+    }
+
+    /** Sets the volume (0-100). Moving it above 0 unmutes; 0 counts as muted. */
+    setVolume(value) {
+        this.volume = clampVolume(value);
+        this.muted = this.volume === 0;
+        this.saveVolume();
+        this.applyVolume();
+        this.renderVolume();
+    }
+
+    toggleMute() {
+        if (this.muted || this.volume === 0) {
+            this.muted = false;
+            if (this.volume === 0) this.volume = DEFAULT_VOLUME;
+        } else {
+            this.muted = true;
+        }
+        this.saveVolume();
+        this.applyVolume();
+        this.renderVolume();
+    }
+
+    applyVolume() {
+        if (!this.player || !this.isReady) return;
+        try {
+            if (typeof this.player.setVolume === 'function') this.player.setVolume(this.volume);
+            if (this.muted) {
+                this.player.mute?.();
+            } else {
+                this.player.unMute?.();
+            }
+        } catch (error) {
+            console.error('Failed to set volume:', error);
+        }
+    }
+
+    renderVolume() {
+        const level = this.muted ? 0 : this.volume;
+        const slider = document.getElementById(this.selectors.volumeSlider);
+        if (slider) {
+            slider.value = String(level);
+            slider.style.setProperty('--music-volume', `${level}%`);
+            slider.setAttribute('aria-valuetext', `${level}%`);
+        }
+        const value = document.getElementById(this.selectors.volumeValue);
+        if (value) value.textContent = String(level);
+        const muteButton = document.getElementById(this.selectors.mute);
+        if (muteButton) {
+            muteButton.setAttribute('aria-pressed', String(level === 0));
+            muteButton.dataset.level = level === 0 ? 'muted' : level < 50 ? 'low' : 'high';
         }
     }
 
@@ -601,37 +735,94 @@ class MusicPlayer {
             return;
         }
 
-        // Build HTML for all playlists
-        songListElement.innerHTML = this.playlistsData.playlists.map(playlist => {
+        // Re-rendering replaces the lists, so keep each open list where the reader scrolled it.
+        const scrollPositions = new Map();
+        songListElement.querySelectorAll('.music-playlist-songs.expanded').forEach((list) => {
+            scrollPositions.set(list.getAttribute('data-playlist-id'), list.scrollTop);
+        });
+
+        songListElement.innerHTML = this.playlistsData.playlists.map((playlist, playlistIndex) => {
             const isCurrentPlaylist = playlist.id === currentPlaylistId;
             const isExpanded = this.expandedPlaylists.has(playlist.id);
             const songs = playlist.songs || [];
+            const playlistId = escapeHtml(playlist.id);
+            const songsId = `music-playlist-songs-${playlistIndex}`;
             const songsHtml = songs.length === 0
                 ? `<div class="music-song-soon">${underConstruction}</div>`
                 : songs.map((song, songIndex) => {
                     const isActive = isCurrentPlaylist && songIndex === this.currentSongIndex;
+                    const { song: name, artist } = splitSongTitle(song.title);
                     return `
-                    <div class="music-song-item-small ${isActive ? 'active' : ''}" 
-                         data-playlist-id="${playlist.id}" 
-                         data-song-id="${song.id}"
+                    <div class="music-song-item-small ${isActive ? 'active' : ''}"
+                         role="button" tabindex="${isExpanded ? 0 : -1}"
+                         ${isActive ? 'aria-current="true"' : ''}
+                         title="${escapeHtml(song.title)}"
+                         data-playlist-id="${playlistId}"
+                         data-song-id="${escapeHtml(song.id)}"
                          data-song-index="${songIndex}">
-                        <span class="music-song-title-small">${song.title}</span>
+                        <span class="music-song-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span class="music-song-text">
+                            <span class="music-song-title-small">${escapeHtml(name)}</span>
+                            ${artist ? `<span class="music-song-artist">${escapeHtml(artist)}</span>` : ''}
+                        </span>
                     </div>
                 `;
                 }).join('');
 
             return `
-                <div class="music-playlist-container">
-                    <div class="music-playlist-header ${isCurrentPlaylist ? 'active' : ''} ${isExpanded ? 'expanded' : ''}" 
-                         data-playlist-id="${playlist.id}">
-                        <span class="music-playlist-name">${playlist.name}</span>
+                <div class="music-playlist-container ${isCurrentPlaylist ? 'current' : ''}">
+                    <div class="music-playlist-header ${isCurrentPlaylist ? 'active' : ''} ${isExpanded ? 'expanded' : ''}"
+                         role="button" tabindex="0"
+                         aria-expanded="${isExpanded}" aria-controls="${songsId}"
+                         data-playlist-id="${playlistId}">
+                        <span class="music-playlist-chevron" aria-hidden="true"></span>
+                        <span class="music-playlist-name">${escapeHtml(playlist.name)}</span>
+                        <span class="music-playlist-count" aria-hidden="true">${songs.length}</span>
                     </div>
-                    <div class="music-playlist-songs ${isExpanded ? 'expanded' : 'collapsed'}">
+                    <div class="music-playlist-songs ${isExpanded ? 'expanded' : 'collapsed'}"
+                         id="${songsId}" data-playlist-id="${playlistId}">
                         ${songsHtml}
                     </div>
                 </div>
             `;
         }).join('');
+
+        songListElement.querySelectorAll('.music-playlist-songs.expanded').forEach((list) => {
+            const saved = scrollPositions.get(list.getAttribute('data-playlist-id'));
+            if (saved !== undefined) list.scrollTop = saved;
+            this.revealActiveSong(list);
+        });
+    }
+
+    /** Scrolls an open list just enough to show its playing song (never scrolls the page). */
+    revealActiveSong(list) {
+        const active = list.querySelector('.music-song-item-small.active');
+        if (!active) return;
+        const top = active.offsetTop - list.offsetTop;
+        const bottom = top + active.offsetHeight;
+        if (top < list.scrollTop) {
+            list.scrollTop = top;
+        } else if (bottom > list.scrollTop + list.clientHeight) {
+            list.scrollTop = bottom - list.clientHeight;
+        }
+    }
+
+    /** Identifies a row so focus can return to it after the list re-renders. */
+    rowKey(row) {
+        return {
+            header: row.classList.contains('music-playlist-header'),
+            playlistId: row.getAttribute('data-playlist-id'),
+            songIndex: row.getAttribute('data-song-index'),
+        };
+    }
+
+    focusRow({ header, playlistId, songIndex }) {
+        const list = document.getElementById(this.selectors.songList);
+        if (!list) return;
+        const row = Array.from(list.querySelectorAll(header ? '.music-playlist-header' : '.music-song-item-small'))
+            .find((el) => el.getAttribute('data-playlist-id') === playlistId &&
+                (header || el.getAttribute('data-song-index') === songIndex));
+        row?.focus();
     }
 
     /**

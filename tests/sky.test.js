@@ -330,4 +330,70 @@ describe('SkyPanel', () => {
         expect(document.querySelector('.sky-error').textContent).toBe('よみこみちゅう...');
         window.I18n = undefined;
     });
+
+    it('tags each sign pill with its element', () => {
+        const panel = new window.SkyPanelClass();
+        const planets = panel.extractPlanets({
+            sun: { sign: 'Leo', degree: 1 },
+            moon: { sign: 'Taurus', degree: 1 },
+            mars: { sign: 'Libra', degree: 1 },
+            venus: { sign: 'Pisces', degree: 1 },
+            pluto: { sign: 'Nowhere', degree: 1 },
+        });
+        expect(planets.map((p) => p.element)).toEqual(['fire', 'earth', 'water', 'air', '']);
+        panel.displaySky({ sky_summary: { sun: { sign: 'Leo', degree: 1 }, pluto: { degree: 3 } } });
+        expect(document.querySelector('.sky-planet--sun .sky-planet-place').className)
+            .toBe('sky-planet-place sky-element--fire');
+        expect(document.querySelector('.sky-planet--pluto .sky-planet-place').className).toBe('sky-planet-place');
+        expect(document.querySelector('.sky-planet--pluto .sky-planet-sign-glyph').textContent).toBe('');
+    });
+
+    it('works out the moon phase from the sun and moon positions', () => {
+        const panel = new window.SkyPanelClass();
+        const phase = (sun, moon) => panel.moonPhase({ sun, moon });
+        expect(phase({ sign: 'Aries', degree: 10 }, { sign: 'Aries', degree: 12 })).toMatchObject({ name: 'new', waxing: true });
+        expect(phase({ sign: 'Aries', degree: 0 }, { sign: 'Taurus', degree: 15 }).name).toBe('waxing-crescent');
+        expect(phase({ sign: 'Aries', degree: 0 }, { sign: 'Cancer', degree: 0 }).name).toBe('first-quarter');
+        expect(phase({ sign: 'Aries', degree: 0 }, { sign: 'Libra', degree: 0 })).toMatchObject({ name: 'full', lit: 1 });
+        expect(phase({ sign: 'Aries', degree: 0 }, { sign: 'Capricorn', degree: 0 })).toMatchObject({ name: 'last-quarter', waxing: false });
+        expect(phase({ sign: 'Pisces', degree: 20 }, { sign: 'Pisces', degree: 5 }).name).toBe('new');
+        expect(phase({ sign: 'Aries', degree: 0 }, { sign: 'Aquarius', degree: 15 }).name).toBe('waning-crescent');
+        expect(phase(null, { sign: 'Leo', degree: 1 })).toBeNull();
+        expect(phase({ sign: 'Leo', degree: 'x' }, { sign: 'Leo', degree: 1 })).toBeNull();
+        expect(phase({ sign: 'Nowhere', degree: 1 }, { sign: 'Leo', degree: 1 })).toBeNull();
+        expect(panel.moonPhase(null)).toBeNull();
+    });
+
+    it('draws the moon: lit side and shadow follow the phase', () => {
+        const panel = new window.SkyPanelClass();
+        const shift = (moon) => moon.style.getPropertyValue('--moon-shift');
+        const crescent = panel.buildMoon({ lit: 0.25, waxing: true });
+        expect(crescent.className).toBe('sky-moon');
+        expect(shift(crescent)).toBe('-0.25');
+        const waningCrescent = panel.buildMoon({ lit: 0.25, waxing: false });
+        expect(shift(waningCrescent)).toBe('0.25');
+        const gibbous = panel.buildMoon({ lit: 0.75, waxing: true });
+        expect(gibbous.className).toBe('sky-moon sky-moon--bright');
+        expect(shift(gibbous)).toBe('0.25');
+        expect(shift(panel.buildMoon({ lit: 0.75, waxing: false }))).toBe('-0.25');
+    });
+
+    it('shows the moon phase in the moon row, labelled and translated', () => {
+        const panel = new window.SkyPanelClass();
+        panel.displaySky({ sky_summary: { sun: { sign: 'Aries', degree: 0 }, moon: { sign: 'Libra', degree: 0 } } });
+        const glyph = document.querySelector('.sky-planet--moon .sky-planet-glyph');
+        expect(document.querySelector('.sky-planet--moon').dataset.phase).toBe('full');
+        expect(glyph.querySelector('.sky-moon--bright')).toBeTruthy();
+        expect(glyph.getAttribute('role')).toBe('img');
+        expect(glyph.getAttribute('aria-label')).toBe('full');
+        expect(document.querySelector('.sky-planet--sun .sky-planet-glyph').textContent).toBe('\u2609\uFE0E');
+        window.I18n = { has: (k) => k === 'sky.phase.waxing-crescent', t: () => '三日月' };
+        expect(panel.phaseLabel('waxing-crescent')).toBe('三日月');
+        expect(panel.phaseLabel('last-quarter')).toBe('last quarter');
+        window.I18n = undefined;
+        panel.displaySky({ sky_summary: { moon: { sign: 'Leo', degree: 3 } } });
+        const plain = document.querySelector('.sky-planet--moon .sky-planet-glyph');
+        expect(plain.textContent).toBe('\u263D\uFE0E');
+        expect(plain.getAttribute('aria-hidden')).toBe('true');
+    });
 });
