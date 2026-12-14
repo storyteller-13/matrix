@@ -616,7 +616,7 @@ const OPEN_CLASS = 'matrix-open';
 const TODAY_PANEL_BY_ACTION = {
     openQuotesWindow: 'quotes-box',
     openChessWindow: 'chess-box',
-    openSkyWindow: 'sky-box',
+    openSkyWindow: 'sky-chart-box',
     openBirdWindow: 'bird-box',
     openFlowerWindow: 'flower-box',
     openHumorWindow: 'humor-box',

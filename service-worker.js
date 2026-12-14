@@ -1,5 +1,5 @@
 // Bump the version when the app shell changes shape. Old caches are deleted on activate.
-const CACHE_NAME = 'matrix-shell-v9';
+const CACHE_NAME = 'matrix-shell-v11';
 const APP_SHELL = [
     '/',
     '/index.html',
@@ -47,6 +47,7 @@ const APP_SHELL = [
     '/applications/humor/humor.js',
     '/applications/apod/apod.js',
     '/applications/chess/chess.js',
+    '/applications/sky/sky-chart.js',
     '/applications/sky/sky.js',
     '/applications/calendar/calendar-events.js',
     '/applications/calendar/calendar.js',
@@ -55,6 +56,9 @@ const APP_SHELL = [
     '/applications/building/building.js',
     '/applications/status/status.js',
     '/applications/love/love.js',
+    '/applications/tarot/tarot-data.js',
+    '/applications/tarot/tarot-card.js',
+    '/applications/tarot/tarot.js',
     '/applications/artwork/artwork.js',
     '/applications/terminal/terminal-app.js',
     '/applications/terminal/terminal-core.js',
@@ -67,6 +71,7 @@ const APP_SHELL = [
     '/styles/tray-boxes.css',
     '/styles/tray-boxes-apod-chess.css',
     '/styles/tray-boxes-sky-calendar.css',
+    '/styles/sky-chart.css',
     '/styles/flower.css',
     '/styles/humor.css',
     '/styles/music.css',
@@ -83,6 +88,7 @@ const APP_SHELL = [
     '/styles/responsive-landscape.css',
     '/styles/responsive-touch-apps.css',
     '/styles/love.css',
+    '/styles/tarot.css',
     '/assets/favicon.svg',
     '/assets/favicon-matrix.svg',
     '/pages/artwork/memories.webp',

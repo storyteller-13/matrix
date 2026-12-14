@@ -65,17 +65,17 @@ describe('matrix theme', () => {
 
     it('today\'s panels stay hidden in matrix mode until their icon opens them, and the close button hides them again', () => {
         document.body.innerHTML = `
-            <div class="sky-box" id="sky-box"><div class="sky-box-content"><div class="sky-box-header"><button class="sky-box-close">x</button></div></div></div>
+            <div class="sky-chart-box" id="sky-chart-box"><div class="sky-chart-box-content"><div class="sky-chart-box-header"><button class="sky-chart-box-close">x</button></div></div></div>
             <button type="button" data-action="openSkyWindow" id="sky-tray">sky</button>
         `;
-        const sky = document.getElementById('sky-box');
+        const sky = document.getElementById('sky-chart-box');
         setMatrixTheme(true);
         expect(sky.classList.contains('matrix-open')).toBe(false);
 
         document.getElementById('sky-tray').dispatchEvent(new MouseEvent('click', { bubbles: true }));
         expect(sky.classList.contains('matrix-open')).toBe(true);
 
-        sky.querySelector('.sky-box-close').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        sky.querySelector('.sky-chart-box-close').dispatchEvent(new MouseEvent('click', { bubbles: true }));
         expect(sky.classList.contains('matrix-open')).toBe(false);
 
         document.getElementById('sky-tray').dispatchEvent(new MouseEvent('click', { bubbles: true }));

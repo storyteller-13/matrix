@@ -229,7 +229,6 @@
 
     .quotes-box,
     .chess-box,
-    .sky-box,
     .bird-box,
     .apod-box,
     .calendar-box,
@@ -368,33 +367,6 @@
     }
 
     .chess-box-close {
-        width: 18px;
-        height: 18px;
-        min-width: 18px;
-        flex-shrink: 0;
-    }
-
-    .sky-box {
-        width: calc(100% - 40px);
-        max-width: 280px;
-        left: 50%;
-        top: 50%;
-        bottom: auto;
-        transform: translate(-50%, -50%);
-        display: none;
-        flex-direction: column;
-        overflow: hidden;
-    }
-
-    .sky-box[style*="display: block"] {
-        display: flex !important;
-    }
-
-    .sky-box:hover {
-        transform: translate(-50%, -50%) translateY(-4px) scale(1.02);
-    }
-
-    .sky-box-close {
         width: 18px;
         height: 18px;
         min-width: 18px;

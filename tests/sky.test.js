@@ -29,9 +29,22 @@ const SAMPLE = {
     },
 };
 
+// Reply shape of POST https://api.cosmyday.com/natal (trimmed): camelCase keys, `lon` and `degInSign`.
+const COSMYDAY_NATAL = {
+    houseSystem: 'Placidus',
+    ascendant: 342.3,
+    planets: {
+        Sun: { lon: 260.8068, retrograde: false, sign: 'Sagittarius', degInSign: 20.8068 },
+        NorthNode: { lon: 322.2597, retrograde: true, sign: 'Aquarius', degInSign: 22.2597 },
+        SouthNode: { lon: 142.2597, retrograde: true, sign: 'Leo', degInSign: 22.2597 },
+    },
+};
+
 const skyDom = () => `
-    <div id="sky-box" style="display: none;">
-        <button id="sky-box-close"></button>
+    <div id="sky-chart-box" style="display: none;">
+        <button id="sky-chart-box-close"></button>
+        <div id="sky-chart-wheel"></div><p id="sky-chart-asc"></p>
+        <button id="sky-chart-day-previous"></button><time id="sky-chart-date"></time><button id="sky-chart-day-next"></button>
         <ul id="sky-planet-list"><li class="sky-error">loading...</li></ul>
     </div>
 `;
@@ -111,9 +124,94 @@ describe('SkyPanel', () => {
         expect(document.querySelector('.sky-planet-name').textContent).toBe('sun');
         expect(document.querySelector('.sky-planet-sign').textContent).toBe('vir');
         expect(document.querySelector('.sky-planet-angle').textContent).toBe('18°48′');
+        expect(document.querySelector('.sky-planet-house').textContent).toMatch(/^h\d+$/);
+        expect(document.querySelector('#sky-chart-wheel svg.sky-chart')).toBeTruthy();
+        expect(document.querySelector('#sky-chart-asc').textContent).toContain('san francisco');
         expect(document.querySelectorAll('.sky-planet-rx').length).toBe(5);
         expect(document.querySelector('.sky-planet--saturn .sky-planet-rx').textContent).toBe('rx');
         expect(document.querySelector('.sky-planet--sun .sky-planet-rx').textContent).toBe('');
+    });
+
+    it('renders the chart captions in Japanese', () => {
+        window.I18n = { has: (key) => key.startsWith('sky.') || key === 'panel.loading', t: (key) => ({
+            'sky.chartLabel': 'きょうのそらのチャート（ホールサインハウス）', 'sky.ascendant': 'ASC',
+            'sky.wholeSign': 'ホールサインハウス', 'sky.place': 'サンフランシスコ', 'sky.houseFormat': '{n}ハウス',
+            'sky.planet.sun': 'たいよう', 'sky.sign.virgo': 'おとめ', 'sky.rx': '逆行', 'sky.retrograde': '逆行',
+        })[key] || key };
+        const panel = new window.SkyPanelClass();
+        panel.displaySky(SAMPLE);
+        expect(document.querySelector('#sky-chart-asc').textContent).toContain('サンフランシスコ');
+        expect(document.querySelector('.sky-planet-house').textContent).toMatch(/^\d+ハウス$/);
+    });
+
+    it('moves one day at a time and requests historic positions for San Francisco noon', async () => {
+        const panel = new window.SkyPanelClass();
+        const today = panel.todayDateKey();
+        const previous = panel.shiftDateKey(today, -1);
+        global.fetch = vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({ planets: { sun: { sign: 'Libra', degree: 2.5, retrograde: false } } }),
+        });
+        document.getElementById('sky-chart-day-previous').click();
+        expect(panel.selectedDate).toBe(previous);
+        expect(document.getElementById('sky-chart-date').dateTime).toBe(previous);
+        await vi.waitFor(() => expect(document.querySelector('.sky-planet-name')?.textContent).toBe('sun'));
+        const [url, options] = global.fetch.mock.calls[0];
+        expect(url).toBe('https://api.cosmyday.com/natal');
+        expect(options.method).toBe('POST');
+        expect(JSON.parse(options.body)).toMatchObject({
+            year: Number(previous.slice(0, 4)), month: Number(previous.slice(5, 7)), day: Number(previous.slice(8, 10)),
+            hour: 12, minute: 0, lat: 37.7749, lon: -122.4194,
+        });
+        document.getElementById('sky-chart-day-next').click();
+        expect(panel.selectedDate).toBe(today);
+    });
+
+    it('normalizes array and nested natal positions, and refuses dates outside the supported range', () => {
+        const panel = new window.SkyPanelClass();
+        const normalized = panel.normalizeNatalData({ positions: [
+            { planet: 'moon', longitude: 35.5, speed: -0.1 },
+            { name: 'south node', sign: 'Virgo', degree: 2, isRetrograde: true },
+            { name: 'unknown' },
+        ] });
+        expect(normalized.sky_summary.moon).toMatchObject({ sign: 'taurus', degree: 5.5, retrograde: true });
+        expect(normalized.sky_summary.south_node).toMatchObject({ sign: 'Virgo', degree: 2, retrograde: true });
+        const nested = panel.normalizeNatalData({ chart: { planets: { mars: { position: { sign: 'Aries', degree: 3 }, retrograde: false } } } });
+        expect(nested.sky_summary.mars).toMatchObject({ sign: 'Aries', degree: 3, retrograde: false });
+        const cosmyday = panel.normalizeNatalData(COSMYDAY_NATAL);
+        expect(cosmyday.sky_summary.sun).toMatchObject({ sign: 'Sagittarius', degree: 20.8068, retrograde: false });
+        expect(cosmyday.sky_summary.north_node).toMatchObject({ sign: 'Aquarius', degree: 22.2597, retrograde: true });
+        expect(cosmyday.sky_summary.south_node).toMatchObject({ sign: 'Leo', degree: 22.2597, retrograde: true });
+        expect(panel.normalizeNatalData({ planets: { Sun: { lon: 260.8068 } } }).sky_summary.sun)
+            .toMatchObject({ sign: 'sagittarius' });
+
+        panel.selectedDate = '1900-01-01';
+        panel.shiftSelectedDate(-1);
+        expect(panel.selectedDate).toBe('1900-01-01');
+        panel.selectedDate = '2100-12-31';
+        panel.shiftSelectedDate(1);
+        expect(panel.selectedDate).toBe('2100-12-31');
+        for (let i = 0; i < 16; i += 1) panel.cacheDay(`2026-01-${String(i + 1).padStart(2, '0')}`, SAMPLE);
+        expect(panel.dayCache.size).toBe(14);
+    });
+
+    it('renders the previous day from the real CosmyDay natal reply shape', async () => {
+        const panel = new window.SkyPanelClass();
+        global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => COSMYDAY_NATAL });
+        document.getElementById('sky-chart-day-previous').click();
+        await vi.waitFor(() => expect(document.querySelectorAll('.sky-planet-name').length).toBe(3));
+        expect(document.querySelector('.sky-error')).toBeNull();
+        expect([...document.querySelectorAll('.sky-planet-name')].map((el) => el.textContent))
+            .toEqual(['sun', 'n. node', 's. node']);
+        expect(panel.dayCache.get(panel.selectedDate).sky_summary.north_node.retrograde).toBe(true);
+    });
+
+    it('shows a translated error when an archived-day request fails', async () => {
+        const panel = new window.SkyPanelClass();
+        panel.selectedDate = panel.shiftDateKey(panel.todayDateKey(), -1);
+        global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 503 });
+        await panel.loadSky();
+        expect(document.querySelector('.sky-error').textContent).toBe('unable to load sky for this date');
     });
 
     it('shows a loading error when sky_summary is empty', () => {
@@ -200,25 +298,25 @@ describe('SkyPanel', () => {
     it('starts minimized and close, Escape, and toggle hide and show the box', () => {
         vi.useFakeTimers();
         const panel = new window.SkyPanelClass();
-        expect(document.getElementById('sky-box').style.display).toBe('none');
+        expect(document.getElementById('sky-chart-box').style.display).toBe('none');
         panel.toggleVisibility();
-        expect(document.getElementById('sky-box').style.display).toBe('block');
+        expect(document.getElementById('sky-chart-box').style.display).toBe('block');
         panel.toggleVisibility();
-        vi.advanceTimersByTime(400);
-        expect(document.getElementById('sky-box').style.display).toBe('none');
+        vi.advanceTimersByTime(250);
+        expect(document.getElementById('sky-chart-box').style.display).toBe('none');
         panel.toggleVisibility();
-        expect(document.getElementById('sky-box').style.display).toBe('block');
-        document.getElementById('sky-box-close').click();
-        vi.advanceTimersByTime(400);
-        expect(document.getElementById('sky-box').style.display).toBe('none');
+        expect(document.getElementById('sky-chart-box').style.display).toBe('block');
+        document.getElementById('sky-chart-box-close').click();
+        vi.advanceTimersByTime(250);
+        expect(document.getElementById('sky-chart-box').style.display).toBe('none');
 
         panel.toggleVisibility();
-        expect(document.getElementById('sky-box').style.display).toBe('block');
+        expect(document.getElementById('sky-chart-box').style.display).toBe('block');
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-        vi.advanceTimersByTime(400);
-        expect(document.getElementById('sky-box').style.display).toBe('none');
+        vi.advanceTimersByTime(250);
+        expect(document.getElementById('sky-chart-box').style.display).toBe('none');
         panel.toggleVisibility();
-        expect(document.getElementById('sky-box').style.display).toBe('block');
+        expect(document.getElementById('sky-chart-box').style.display).toBe('block');
     });
 
     it('openSkyWindow toggles the panel and no-ops when missing', () => {
@@ -231,13 +329,37 @@ describe('SkyPanel', () => {
         expect(() => window.openSkyWindow()).not.toThrow();
     });
 
-    it('uses a centered transform on mobile', () => {
+    it('marks the panel matrix-open when shown in matrix mode, so direct opens are visible', () => {
+        vi.useFakeTimers();
+        document.documentElement.classList.add('matrix-theme');
+        try {
+            const panel = new window.SkyPanelClass();
+            const box = document.getElementById('sky-chart-box');
+            panel.showBox({ reload: false });
+            expect(box.classList.contains('matrix-open')).toBe(true);
+            panel.hideBox();
+            vi.advanceTimersByTime(250);
+            expect(box.classList.contains('matrix-open')).toBe(false);
+            expect(box.style.display).toBe('none');
+        } finally {
+            document.documentElement.classList.remove('matrix-theme');
+            vi.useRealTimers();
+        }
+    });
+
+    it('does not mark the panel matrix-open outside matrix mode', () => {
+        const panel = new window.SkyPanelClass();
+        panel.showBox({ reload: false });
+        expect(document.getElementById('sky-chart-box').classList.contains('matrix-open')).toBe(false);
+    });
+
+    it('uses responsive CSS positioning on mobile', () => {
         window.matchMedia = () => ({ matches: true, addListener() {}, removeListener() {} });
         const panel = new window.SkyPanelClass();
         expect(panel.isMobile()).toBe(true);
-        expect(document.getElementById('sky-box').style.display).toBe('none');
+        expect(document.getElementById('sky-chart-box').style.display).toBe('none');
         panel.showBox({ reload: false });
-        expect(document.getElementById('sky-box').style.transform).toContain('translate(-50%, -50%)');
+        expect(document.getElementById('sky-chart-box').classList.contains('is-closing')).toBe(false);
     });
 
     it('isMobile is false when matchMedia is missing', () => {
@@ -259,7 +381,7 @@ describe('SkyPanel', () => {
     });
 
     it('init skips the close button when it is missing', () => {
-        document.body.innerHTML = `<div id="sky-box"><ul id="sky-planet-list"></ul></div>`;
+        document.body.innerHTML = `<div id="sky-chart-box"><div id="sky-chart-wheel"></div><p id="sky-chart-asc"></p><ul id="sky-planet-list"></ul></div>`;
         expect(() => new window.SkyPanelClass()).not.toThrow();
     });
 

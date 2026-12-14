@@ -47,7 +47,7 @@ describe('DOMContentLoaded initialization', () => {
             <div class="window" id="artwork-window"><div class="file-list"></div></div>
             <div id="artwork-dock-item" class="dock-item"></div>
             <div id="chess-box"><div id="chess-board-wrap"></div><div id="chess-puzzle-content"></div></div>
-            <div id="sky-box"><ul id="sky-planet-list"></ul></div>
+            <div id="sky-chart-box"><ul id="sky-planet-list"></ul></div>
             <div class="window" id="todo-window"><div id="todo-list"></div></div>
             <div id="todo-dock-item" class="dock-item"></div>
             <div class="window" id="notes-window"><div id="notes-entries-list"></div></div>

@@ -106,7 +106,6 @@
 /* Touch devices: don't leave hover-scale stuck after a tap */
 @media (hover: none) and (max-width: 768px), (hover: none) and (max-height: 500px) {
     .quotes-box:hover,
-    .sky-box:hover,
     .chess-box:hover,
     .calendar-box:hover,
     .bird-box:hover {
@@ -285,7 +284,6 @@
     /* Widgets sit centred between the top bar and the dock, and scroll if they don't fit */
     .quotes-box,
     .chess-box,
-    .sky-box,
     .bird-box,
     .flower-box,
     .apod-box,
@@ -403,7 +401,6 @@
     .control.close,
     .terminal-window .control.close,
     .quotes-box-close,
-    .sky-box-close,
     .bird-box-close,
     .flower-box-close,
     .apod-box-close,
@@ -462,15 +459,7 @@
 
 /* Desktop layout on narrower screens: keep the bottom widgets clear of the centred dock */
 @media (min-width: 769px) and (min-height: 501px) and (max-width: 1500px) {
-    .desktop-panels-row .sky-box,
     .desktop-panels-row .bird-box {
-        margin-bottom: calc(var(--dock-clearance) - var(--desktop-gap));
-    }
-}
-
-/* The Japanese sky is 32px wider, so it reaches the dock up to ~1600px */
-@media (min-width: 1501px) and (min-height: 501px) and (max-width: 1610px) {
-    html[lang="ja"] .desktop-panels-row .sky-box {
         margin-bottom: calc(var(--dock-clearance) - var(--desktop-gap));
     }
 }
@@ -483,7 +472,6 @@
     /* The dock spans chess, bird and universe here, so the whole bottom row sits above it
        (the panels are position: fixed, so the column's own bottom doesn't move them). */
     .desktop-panels-row .chess-box,
-    .desktop-panels-row .sky-box,
     .desktop-panels-row .bird-box,
     .desktop-panels-row .apod-box {
         margin-bottom: calc(var(--dock-clearance) - 20px);

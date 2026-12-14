@@ -324,7 +324,7 @@ html.matrix-theme #calendar-dock-item {
 }
 
 /* "Today's" panels: hidden in matrix mode until their icon (top-right bar or menu) opens them */
-html.matrix-theme :is(.quotes-box, .chess-box, .sky-box, .bird-box, .flower-box, .humor-box, .apod-box, .music-player):not(.matrix-open) {
+html.matrix-theme :is(.quotes-box, .chess-box, .sky-chart-box, .bird-box, .flower-box, .humor-box, .apod-box, .music-player):not(.matrix-open) {
     display: none !important;
 }
 
@@ -778,6 +778,33 @@ html.matrix-theme .about-role-chip,
 html.matrix-theme .about-text .about-signoff {
     color: var(--mx-bright) !important;
 }
+
+/* Today's sky chart uses the site's matrix green throughout. */
+html.matrix-theme .sky-chart-box { background: rgba(0, 12, 4, .94); border-color: var(--mx-line); color: var(--mx-bright); }
+html.matrix-theme .sky-chart-box-glow { background: linear-gradient(135deg, rgba(18,246,87,.08), transparent); }
+html.matrix-theme .sky-chart-date-nav { border-color: var(--mx-line); background: rgba(0, 20, 6, .75); }
+html.matrix-theme .sky-chart-day-button { border-color: var(--mx-line); background: rgba(0, 18, 5, .92); color: var(--mx-bright); box-shadow: none; }
+html.matrix-theme .sky-chart-date, html.matrix-theme .sky-chart-credit { color: var(--mx-bright); }
+html.matrix-theme .sky-chart-wheel, html.matrix-theme .sky-chart-side { border-color: var(--mx-line); background: rgba(0, 12, 4, .64); box-shadow: inset 0 1px rgba(18,246,87,.08); }
+/* The wheel in levels of green: bright glyphs and asc, dim lines and house numbers, dark pills. */
+html.matrix-theme .sky-chart { filter: none; }
+html.matrix-theme .sky-chart line, html.matrix-theme .sky-chart circle { stroke: var(--mx-line); }
+html.matrix-theme .sky-chart .sky-chart-outer { fill: rgba(18,246,87,.1); stroke: var(--mx-glow); }
+html.matrix-theme .sky-chart .sky-chart-ring--house { fill: rgba(0,24,9,.95); }
+html.matrix-theme .sky-chart .sky-chart-ring--inner { fill: rgb(0,10,3); }
+html.matrix-theme .sky-chart .sky-chart-cusp-tick, html.matrix-theme .sky-chart .sky-chart-planet-leader { stroke: rgba(18,246,87,.25); }
+html.matrix-theme .sky-chart .sky-chart-planet-tick { stroke: var(--mx-glow); }
+html.matrix-theme .sky-chart .sky-chart-asc-line { stroke: var(--mx-bright); }
+html.matrix-theme .sky-chart .sky-chart-asc-pill-bg { fill: rgb(0,10,3); stroke: var(--mx-bright); }
+html.matrix-theme .sky-chart .sky-chart-core { fill: rgba(18,246,87,.12); }
+html.matrix-theme .sky-chart .sky-chart-heart { fill: var(--mx-bright); }
+html.matrix-theme .sky-chart [class*="sky-chart-planet--"] .sky-chart-planet-bubble { fill: rgb(0,18,6); stroke: var(--mx-line); }
+html.matrix-theme .sky-chart text, html.matrix-theme .sky-chart-asc { color: var(--mx-bright); fill: var(--mx-bright); }
+html.matrix-theme .sky-chart .sky-chart-house { fill: rgba(18,246,87,.7); }
+html.matrix-theme .sky-chart .sky-element--fire, html.matrix-theme .sky-chart .sky-element--earth,
+html.matrix-theme .sky-chart .sky-element--air, html.matrix-theme .sky-chart .sky-element--water,
+html.matrix-theme .sky-chart [class*="sky-chart-planet--"] .sky-chart-planet-glyph,
+html.matrix-theme .sky-chart .sky-chart-asc-label { fill: var(--mx-bright); }
 
 /* Today's sky in matrix mode: no pink glows; pills, rx and the drawn moon in green. */
 html.matrix-theme .sky-planet-glyph,

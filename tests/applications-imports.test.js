@@ -358,14 +358,14 @@ describe('Application modules (coverage)', () => {
     it('sky.js loads and exposes SkyPanel and openSkyWindow', async () => {
         vi.stubGlobal('localStorage', makeFakeStorage());
         document.body.innerHTML = `
-            <div id="sky-box"><button id="sky-box-close"></button><ul id="sky-planet-list"></ul></div>
+            <div id="sky-chart-box"><button id="sky-chart-box-close"></button><ul id="sky-planet-list"></ul></div>
         `;
         global.fetch = vi.fn().mockResolvedValue({ ok: false });
         await import('../core/env.js');
         await import('../applications/sky/sky.js');
         expect(window.SkyPanel).toBeDefined();
         expect(typeof window.openSkyWindow).toBe('function');
-        expect(document.getElementById('sky-box').style.display).not.toBe('block');
+        expect(document.getElementById('sky-chart-box').style.display).not.toBe('block');
     });
 
     it('calendar.js loads and exposes CalendarPanel and openCalendarWindow', async () => {

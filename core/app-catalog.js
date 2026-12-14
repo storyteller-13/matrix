@@ -20,6 +20,7 @@ export const APPS = [
     { id: 'notes', label: 'reflections', labelKey: 'app.notes', fn: 'openNotesWindow', shown: 'notes-window' },
     { id: 'quotes', label: 'quotes', labelKey: 'app.quotes', fn: 'openQuotesWindow', shown: 'quotes-box' },
     { id: 'sky', label: "today's sky", labelKey: 'app.sky', fn: 'openSkyWindow' },
+    { id: 'tarot', label: "today's tarot", labelKey: 'app.tarot', fn: 'openTarotWindow', shown: 'tarot-box' },
     { id: 'status', label: 'status', labelKey: 'app.status', fn: 'openStatusWindow' },
     { id: 'terminal', label: 'terminal', labelKey: 'app.terminal', fn: 'openTerminalWindow', shown: 'terminal-window' },
     { id: 'todo', label: 'todo', labelKey: 'app.todo', fn: 'openTodoWindow', shown: 'todo-window' },

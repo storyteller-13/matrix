@@ -1,8 +1,8 @@
 /* Today's Humor – the latest xkcd comic, in the same card as the other daily panels.
    Closed on load (like today's sky and love lapse); opened from the tray, the menu, the palette,
    the terminal or ?open=humor.
-   Desktop: centred under love lapse, in the free middle of the desktop, clear of the desktop icons,
-   the dock and the panels open on load. Phones and tablets: a centred overlay like the others. */
+   Desktop: centred under love lapse. Phones and tablets: centred like the other daily panels.
+   Phones and tablets: a centred overlay like the other daily panels. */
 .humor-box {
     --humor-width: calc(var(--panel-width) + 56px);
     position: fixed;
@@ -203,36 +203,6 @@
     .humor-box {
         --humor-width: var(--panel-width);
         left: calc(50% + (var(--panel-width) + 56px) / 2 - var(--humor-width));
-    }
-}
-
-/* With today's sky open (it reaches up from beside chess, its right edge at panel width + 296px,
-   328px in Japanese), humor steps right of it when the middle is too tight for both. */
-@media (min-width: 1101px) and (max-width: 1400px) {
-    html:has(#sky-box[style*="display: block"]) .humor-box {
-        left: max(calc(50% + (var(--panel-width) + 56px) / 2 - var(--humor-width)), calc(var(--panel-width) + 304px));
-    }
-
-    html[lang="ja"]:has(#sky-box[style*="display: block"]) .humor-box {
-        left: max(calc(50% + (var(--panel-width) + 56px) / 2 - var(--humor-width)), calc(var(--panel-width) + 336px));
-    }
-}
-
-/* Wider desktops: centred humor clears the sky, except the wider Japanese sky just above 1400px */
-@media (min-width: 1401px) {
-    html[lang="ja"]:has(#sky-box[style*="display: block"]) .humor-box {
-        left: max(calc(50% - var(--humor-width) / 2), calc(var(--panel-width) + 336px));
-    }
-}
-
-/* Narrow desktops with today's sky open: no room right of the sky before the music player, so humor
-   moves under the music player, above universe, at the bird and universe's width. */
-@media (min-width: 769px) and (max-width: 1100px) and (min-height: 750px) {
-    html:has(#sky-box[style*="display: block"]) .humor-box {
-        --panel-width: 210px;
-        top: calc(var(--top-panel-height) + 326px);
-        left: auto;
-        right: 20px;
     }
 }
 

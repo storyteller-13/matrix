@@ -974,6 +974,7 @@ window.QUOTES = [
     { text: 'ceo daily #4: move fast and heal things.', author: 'marina von steinkirch' },
     { text: 'ceo daily #5: competition means you have a market.', author: 'marina von steinkirch' },
     { text: 'ceo daily #6: venture capital is not charity nor niceness. venture capital is a glorified bank, and if you choose wisely, it can also bring the know-how, structure, and network that can help you win. but it\'s still your labor and their capital.', author: 'marina von steinkirch' },
+    { text: 'understanding is compression, problem-solving is search, intuition is pattern-matching.', author: 'marina von steinkirch' },
 ];
 
 
