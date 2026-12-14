@@ -1,0 +1,3 @@
+# False positives: list constant names (ZOMBIE_FAVORITES_2025, VAMPIRE_FAVORITES_2025), not keys.
+1e3c7bf825c57fa3eb9aedff0f44afaf632816a4:applications/lists/books.js:generic-api-key:17
+1e3c7bf825c57fa3eb9aedff0f44afaf632816a4:applications/lists/books.js:generic-api-key:18
