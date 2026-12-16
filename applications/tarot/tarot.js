@@ -5,6 +5,7 @@ import { renderCardFace, renderCardBack, toRoman } from './tarot-card.js';
  * Today's tarot – one card a day from the full deck, the same for every visitor on the same date.
  * Opens from the menu ("the daily sublime") and the card in the top-right tray; closed on load.
  * The card flips over when the panel opens; clicking it turns it over again.
+ * Cards are always read upright: the reading is the card's pros and cons, not a reversed meaning.
  */
 
 /** How long the close animation runs before the box is hidden. Matches tarot.css. */
@@ -26,12 +27,21 @@ export function hashString(text) {
     return hash >>> 0;
 }
 
-/** Today's card for a YYYY-MM-DD date: `{ card, reversed }`. */
+/** Today's card for a YYYY-MM-DD date: `{ card }`, always upright. */
 export function drawForDate(dateString, deck = TAROT_DECK) {
     const hash = hashString(`tarot:${dateString}`);
-    const card = deck[hash % deck.length];
-    const reversed = (hashString(`reversed:${dateString}`) & 1) === 1;
-    return { card, reversed };
+    return { card: deck[hash % deck.length] };
+}
+
+/** Fills a list with one item per entry. */
+function fillList(id, items) {
+    const list = document.getElementById(id);
+    if (!list) return;
+    list.replaceChildren(...items.map((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        return li;
+    }));
 }
 
 const currentLocale = () => (window.I18n?.locale === 'ja' ? 'ja' : 'en');
@@ -83,7 +93,7 @@ class TarotPanel {
         const box = this.getBox();
         if (!box) return;
         this.draw = drawForDate(localDateString(this.now()));
-        const { card, reversed } = this.draw;
+        const { card } = this.draw;
         const locale = currentLocale();
         const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
 
@@ -93,24 +103,16 @@ class TarotPanel {
         if (back && !back.firstChild) back.innerHTML = renderCardBack();
 
         const name = card.name[locale] || card.name.en;
-        const orientation = reversed ? t('tarot.reversed', 'reversed') : t('tarot.upright', 'upright');
-        const keywords = (reversed ? card.reversed : card.upright)[locale] || card.upright.en;
         set('tarot-name', name);
         set('tarot-kind', cardKind(card, locale));
-        set('tarot-orientation', orientation);
-        const list = document.getElementById('tarot-keywords');
-        if (list) {
-            list.replaceChildren(...keywords.map((word) => {
-                const li = document.createElement('li');
-                li.textContent = word;
-                return li;
-            }));
-        }
+        fillList('tarot-pros', card.pros[locale] || card.pros.en);
+        fillList('tarot-cons', card.cons[locale] || card.cons.en);
+        document.getElementById('tarot-pros')?.setAttribute('aria-label', t('tarot.pros', 'pros'));
+        document.getElementById('tarot-cons')?.setAttribute('aria-label', t('tarot.cons', 'cons'));
         box.dataset.card = card.id;
-        box.classList.toggle('is-reversed', reversed);
         const cardEl = this.getCard();
         if (cardEl) {
-            cardEl.setAttribute('aria-label', `${name}, ${orientation}. ${t('tarot.flipHint', 'turn the card over')}`);
+            cardEl.setAttribute('aria-label', `${name}. ${t('tarot.flipHint', 'turn the card over')}`);
         }
     }
 

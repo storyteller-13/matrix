@@ -142,7 +142,8 @@ test("today's tarot opens by link, turns its card over and sits clear of the oth
     await expect(box).toBeVisible();
     await expect(page.locator('#tarot-card-face svg')).toBeVisible();
     await expect(page.locator('#tarot-card')).toHaveClass(/is-face-up/);
-    await expect(page.locator('#tarot-keywords li')).toHaveCount(3);
+    await expect(page.locator('#tarot-pros li')).toHaveCount(2);
+    await expect(page.locator('#tarot-cons li')).toHaveCount(2);
     const viewport = page.viewportSize();
     const tarot = await box.boundingBox();
     expect(tarot.x).toBeGreaterThanOrEqual(0);

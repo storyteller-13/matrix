@@ -17,8 +17,8 @@ const tarotDom = () => `
         </button>
         <p id="tarot-name"></p>
         <p id="tarot-kind"></p>
-        <span id="tarot-orientation"></span>
-        <ul id="tarot-keywords"></ul>
+        <ul id="tarot-pros"></ul>
+        <ul id="tarot-cons"></ul>
     </div>
 `;
 
@@ -58,14 +58,18 @@ describe("today's tarot", () => {
             expect(window.TAROT_DECK).toBe(deck);
         });
 
-        it('names every card and gives three keywords each way, in english and japanese', () => {
+        it('names every card and gives two pros and two cons, in english and japanese, with no reversed meanings', () => {
             for (const card of data.TAROT_DECK) {
                 expect(card.name.en).toBe(card.name.en.toLowerCase());
                 expect(card.name.ja).toBeTruthy();
-                for (const side of ['upright', 'reversed']) {
-                    expect(card[side].en).toHaveLength(3);
-                    expect(card[side].ja).toHaveLength(3);
+                for (const side of ['pros', 'cons']) {
+                    expect(card[side].en).toHaveLength(2);
+                    expect(card[side].ja).toHaveLength(2);
+                    for (const item of [...card[side].en, ...card[side].ja]) expect(item.trim()).toBe(item);
+                    for (const item of card[side].en) expect(item).toBe(item.toLowerCase());
                 }
+                expect(card).not.toHaveProperty('reversed');
+                expect(card).not.toHaveProperty('upright');
             }
             expect(data.TAROT_DECK[17].name).toEqual({ en: 'the star', ja: '星' });
             expect(data.TAROT_DECK.find((c) => c.id === 'cups-queen').name).toEqual({ en: 'queen of cups', ja: 'カップのクイーン' });
@@ -86,16 +90,13 @@ describe("today's tarot", () => {
             const a = tarot.drawForDate('2026-12-13');
             expect(tarot.drawForDate('2026-12-13')).toEqual(a);
             const ids = new Set();
-            let reversed = 0;
             for (let d = 1; d <= 365; d += 1) {
                 const date = new Date(Date.UTC(2027, 0, d)).toISOString().slice(0, 10);
                 const draw = tarot.drawForDate(date);
                 ids.add(draw.card.id);
-                if (draw.reversed) reversed += 1;
+                expect(draw).not.toHaveProperty('reversed');
             }
             expect(ids.size).toBeGreaterThan(60);
-            expect(reversed).toBeGreaterThan(120);
-            expect(reversed).toBeLessThan(245);
         });
 
         it('describes the card kind in both languages', () => {
@@ -153,14 +154,16 @@ describe("today's tarot", () => {
             const panel = new window.TarotPanelClass({ now: fixed });
             expect(box().style.display).toBe('none');
             panel.showBox();
-            const { card, reversed } = tarot.drawForDate('2026-12-13');
+            const { card } = tarot.drawForDate('2026-12-13');
+            const items = (id) => [...document.querySelectorAll(`#${id} li`)].map((li) => li.textContent);
             expect(box().style.display).toBe('block');
             expect(box().dataset.card).toBe(card.id);
-            expect(box().classList.contains('is-reversed')).toBe(reversed);
+            expect(box().classList.contains('is-reversed')).toBe(false);
             expect(text('tarot-name')).toBe(card.name.en);
-            expect(text('tarot-orientation')).toBe(reversed ? 'reversed' : 'upright');
-            expect([...document.querySelectorAll('#tarot-keywords li')].map((li) => li.textContent))
-                .toEqual(reversed ? card.reversed.en : card.upright.en);
+            expect(items('tarot-pros')).toEqual(card.pros.en);
+            expect(items('tarot-cons')).toEqual(card.cons.en);
+            expect(document.getElementById('tarot-pros').getAttribute('aria-label')).toBe('pros');
+            expect(document.getElementById('tarot-cons').getAttribute('aria-label')).toBe('cons');
             expect(document.querySelector('#tarot-card-face svg')).not.toBeNull();
             expect(document.querySelector('#tarot-card-back svg')).not.toBeNull();
             const cardEl = document.getElementById('tarot-card');
@@ -168,6 +171,7 @@ describe("today's tarot", () => {
             vi.advanceTimersByTime(400);
             expect(cardEl.classList.contains('is-face-up')).toBe(true);
             expect(cardEl.getAttribute('aria-label')).toContain(card.name.en);
+            expect(cardEl.getAttribute('aria-label')).not.toMatch(/upright|reversed/);
         });
 
         it('flips the card on click', () => {
@@ -205,12 +209,14 @@ describe("today's tarot", () => {
         it('rewrites the reading in japanese when the language changes', () => {
             const panel = new window.TarotPanelClass({ now: fixed });
             panel.render();
-            window.I18n = { locale: 'ja', t: (key) => ({ 'tarot.upright': '正位置', 'tarot.reversed': '逆位置' }[key] ?? key) };
+            window.I18n = { locale: 'ja', t: (key) => ({ 'tarot.pros': '長所', 'tarot.cons': '短所' }[key] ?? key) };
             document.dispatchEvent(new CustomEvent('localechange', { detail: { locale: 'ja' } }));
-            const { card, reversed } = tarot.drawForDate('2026-12-13');
+            const { card } = tarot.drawForDate('2026-12-13');
             expect(text('tarot-name')).toBe(card.name.ja);
-            expect(text('tarot-orientation')).toBe(reversed ? '逆位置' : '正位置');
-            expect(document.querySelector('#tarot-keywords li').textContent).toBe((reversed ? card.reversed : card.upright).ja[0]);
+            expect(document.querySelector('#tarot-pros li').textContent).toBe(card.pros.ja[0]);
+            expect(document.querySelector('#tarot-cons li').textContent).toBe(card.cons.ja[0]);
+            expect(document.getElementById('tarot-pros').getAttribute('aria-label')).toBe('長所');
+            expect(document.getElementById('tarot-cons').getAttribute('aria-label')).toBe('短所');
         });
 
         it('does nothing without its markup', () => {

@@ -200,11 +200,6 @@
     transition: transform 0.5s ease;
 }
 
-/* Reversed: the face is drawn upside down, as it came out of the deck */
-.tarot-box.is-reversed .tarot-card-front .tarot-svg {
-    transform: rotate(180deg);
-}
-
 /* The card's colours: the site's pinks. A pastel gradient per suit (pink for the major arcana, peach for
    wands, baby blue for cups, lilac for swords, mint for pentacles), deep-pink lines and a pink ribbon. */
 .tarot-svg {
@@ -291,19 +286,8 @@
     color: var(--text-muted);
 }
 
-.tarot-orientation {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 133, 162, 0.45);
-    background: rgba(255, 133, 162, 0.12);
-    color: var(--accent-deep);
-    font-size: 10px;
-    font-weight: 800;
-    line-height: 1.4;
-}
-
-.tarot-keywords {
+/* Pros and cons: two short lists, marked + and − (the lists carry "pros"/"cons" as their aria-label) */
+.tarot-traits {
     list-style: none;
     margin: 2px 0 0;
     padding: 0;
@@ -312,7 +296,7 @@
     gap: 3px;
 }
 
-.tarot-keywords li {
+.tarot-traits li {
     position: relative;
     padding-left: 12px;
     color: var(--text);
@@ -322,13 +306,23 @@
     overflow-wrap: anywhere;
 }
 
-.tarot-keywords li::before {
-    content: '✦';
+.tarot-traits li::before {
     position: absolute;
     left: 0;
     top: 0;
+    font-weight: 800;
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+.tarot-pros li::before {
+    content: '+';
     color: var(--secondary-light);
-    font-size: 9px;
+}
+
+.tarot-cons li::before {
+    content: '−';
+    color: var(--accent-deep);
 }
 
 /* Desktop: in the second column, right above love lapse (and above where it sits on narrower
@@ -367,7 +361,7 @@
     .tarot-box { --tarot-card-w: 76px; }
     .tarot-reading { padding: 8px; gap: 8px; }
     .tarot-name { font-size: 13px; }
-    .tarot-keywords li { font-size: 10px; padding-left: 10px; }
+    .tarot-traits li { font-size: 10px; padding-left: 10px; }
 }
 
 /* Short desktop screens: a smaller card. */
@@ -406,14 +400,13 @@
     .tarot-reading { gap: 14px; padding: 12px; }
     .tarot-name { font-size: 17px; }
     .tarot-kind { font-size: 10px; }
-    .tarot-orientation { font-size: 11px; }
-    .tarot-keywords li { font-size: 13px; }
+    .tarot-traits li { font-size: 13px; }
 }
 
 @media (max-width: 380px) {
     .tarot-box { --tarot-card-w: 100px; }
     .tarot-name { font-size: 15px; }
-    .tarot-keywords li { font-size: 12px; }
+    .tarot-traits li { font-size: 12px; }
 }
 
 @media (max-width: 330px) {
@@ -482,7 +475,7 @@ html.matrix-theme .tarot-name {
     }
 }
 
-html.matrix-theme .tarot-keywords li::before {
+html.matrix-theme .tarot-traits li::before {
     color: var(--mx-bright);
 }
 
@@ -490,5 +483,5 @@ html.matrix-theme .tarot-keywords li::before {
 @media (min-width: 769px) and (min-height: 501px) and (max-height: 680px) {
     .tarot-box { --tarot-card-w: 70px; }
     .tarot-name { font-size: 13px; }
-    .tarot-keywords { gap: 1px; }
+    .tarot-traits { gap: 1px; }
 }

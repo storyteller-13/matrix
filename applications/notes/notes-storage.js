@@ -82,7 +82,7 @@ class NotesStorage {
      * a note whose folder is not listed still gets one, below these.
      */
     getFolders() {
-        return ['2027 san francisco', '2026 brazil'];
+        return ['2026 brazil', '2027 san francisco'];
     }
 
     /** Title shown in a folder's header; a folder with no title here shows its own name. */
