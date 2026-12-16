@@ -93,9 +93,9 @@ describe('NotesApp', () => {
         const list = document.getElementById('notes-entries-list');
         const folders = [...list.querySelectorAll('.notes-folder')];
         expect(folders.map(f => f.querySelector('.notes-folder-title').textContent))
-            .toEqual(['2027 back home in san francisco building my best life', '2026 returning to brazil after decades for a sabbatical']);
-        expect(folders.map(f => f.dataset.folder)).toEqual(['2027 san francisco', '2026 brazil']);
-        const [emptyFolder, folder] = folders;
+            .toEqual(['2026 returning to brazil after decades for a sabbatical', '2027 back home in san francisco building my best life']);
+        expect(folders.map(f => f.dataset.folder)).toEqual(['2026 brazil', '2027 san francisco']);
+        const [folder, emptyFolder] = folders;
         expect(emptyFolder.querySelector('.notes-folder-title').dataset.count).toBe('0');
         expect(emptyFolder.querySelectorAll('.notes-date-item')).toHaveLength(0);
         expect(emptyFolder.querySelector('.notes-folder-empty')).not.toBeNull();
@@ -103,7 +103,7 @@ describe('NotesApp', () => {
         expect(folder.querySelectorAll('.notes-date-item')).toHaveLength(existingCount);
         expect(folder.open).toBe(false);
         expect(list.querySelector('.notes-date-item').closest('.notes-folder')).toBeNull();
-        expect(list.lastElementChild).toBe(folder);
+        expect(list.lastElementChild).toBe(emptyFolder);
 
         folder.querySelector('.notes-folder-title').click();
         expect(folder.open).toBe(true);
@@ -115,7 +115,7 @@ describe('NotesApp', () => {
         app.entries.push({ id: 'x', title: 'x', content: '', folder: 'misc', createdAt: '2020-01-01T12:00:00-08:00' });
         app.render();
         const titles = [...document.querySelectorAll('.notes-folder-title')].map(t => t.textContent);
-        expect(titles).toEqual(['2027 back home in san francisco building my best life', '2026 returning to brazil after decades for a sabbatical', 'misc']);
+        expect(titles).toEqual(['2026 returning to brazil after decades for a sabbatical', '2027 back home in san francisco building my best life', 'misc']);
     });
 
     it('shows empty state and hides badges when there are no entries', () => {

@@ -62,6 +62,30 @@ test('a deep link opens its app on load', async ({ page }) => {
     await expect(page.locator('#quotes-box')).toBeVisible();
 });
 
+test('the sky deep link opens its centred list and whole-sign chart', async ({ page }) => {
+    // Locally the panel calls CosmyDay directly (Env.getApiBase is null on localhost); deployed it calls /api/sky.
+    await page.route(/\/api\/sky$|^https:\/\/api\.cosmyday\.com\/content\/transit/, (route) => route.fulfill({ json: { sky_summary: {
+        sun: { sign: 'Sagittarius', degree: 21 }, moon: { sign: 'Cancer', degree: 4 }, mercury: { sign: 'Sagittarius', degree: 8 },
+        venus: { sign: 'Scorpio', degree: 19 }, mars: { sign: 'Leo', degree: 2 }, jupiter: { sign: 'Cancer', degree: 25 },
+        saturn: { sign: 'Aries', degree: 8 }, uranus: { sign: 'Gemini', degree: 3 }, neptune: { sign: 'Aries', degree: 1 }, pluto: { sign: 'Aquarius', degree: 5 },
+    } } }));
+    await page.goto('/?open=sky');
+    const box = page.locator('#sky-chart-box');
+    await expect(box).toBeVisible();
+    await expect(page.locator('#sky-chart-wheel svg.sky-chart')).toBeVisible();
+    await expect(page.locator('#sky-planet-list .sky-planet')).toHaveCount(10);
+    const bounds = await box.boundingBox();
+    const viewport = page.viewportSize();
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.y).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height);
+    expect(Math.abs(bounds.x + bounds.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(2);
+    await page.click('#sky-chart-box-close');
+    await expect(box).toBeHidden();
+    expect(page.errors).toEqual([]);
+});
+
 test('the lists menu lists favorite movies last in movies and art last overall', async ({ page }) => {
     await page.goto('/');
     const root = page.locator('#lists-menu-root');
@@ -110,4 +134,50 @@ test('typing matrix turns the site green with rain behind it, and typing it agai
     await expect(page.locator('html')).not.toHaveClass(/matrix-theme/);
     await expect(page.locator('#matrix-rain')).toHaveCount(0);
     expect(before.length).toBeGreaterThan(0);
+});
+
+test('love lapse sits low in its column on wide desktops, just clear of the dock, lined up with the tarot', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'centred on phones');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => window.openLoveWindow());
+    await page.waitForTimeout(500);
+    await page.evaluate(() => window.openTarotWindow());
+    await page.waitForTimeout(500);
+    const love = await page.locator('#love-box').boundingBox();
+    const tarot = await page.locator('#tarot-box').boundingBox();
+    const dock = await page.locator('.bottom-dock').boundingBox();
+    const gap = dock.y - (love.y + love.height);
+    expect(gap).toBeGreaterThanOrEqual(6);
+    expect(gap).toBeLessThanOrEqual(12);
+    expect(Math.abs(love.x - tarot.x)).toBeLessThan(1);
+});
+
+test("today's tarot opens by link, turns its card over and sits clear of the other panels", async ({ page, isMobile }) => {
+    await page.goto('/?open=tarot');
+    const box = page.locator('#tarot-box');
+    await expect(box).toBeVisible();
+    await expect(page.locator('#tarot-card-face svg')).toBeVisible();
+    await expect(page.locator('#tarot-card')).toHaveClass(/is-face-up/);
+    await expect(page.locator('#tarot-pros li')).toHaveCount(2);
+    await expect(page.locator('#tarot-cons li')).toHaveCount(2);
+    const viewport = page.viewportSize();
+    const tarot = await box.boundingBox();
+    expect(tarot.x).toBeGreaterThanOrEqual(0);
+    expect(tarot.y).toBeGreaterThanOrEqual(0);
+    expect(tarot.x + tarot.width).toBeLessThanOrEqual(viewport.width);
+    expect(tarot.y + tarot.height).toBeLessThanOrEqual(viewport.height);
+    if (!isMobile) {
+        await page.evaluate(() => { window.openLoveWindow(); window.openHumorWindow(); });
+        await page.waitForTimeout(500);
+        const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+        for (const id of ['#love-box', '#humor-box', '#quotes-box', '#flower-box', '#chess-box', '#bird-box', '#apod-box', '#music-player', '.dock']) {
+            const other = page.locator(id).first();
+            if (!(await other.isVisible())) continue;
+            expect(overlaps(tarot, await other.boundingBox()), `tarot overlaps ${id}`).toBe(false);
+        }
+    }
+    await page.click('#tarot-box-close');
+    await expect(box).toBeHidden();
+    expect(page.errors).toEqual([]);
 });

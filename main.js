@@ -69,7 +69,13 @@ import './applications/apod/apod.js';
 import './applications/chess/chess.js';
 
 // Sky Panel
+import './applications/sky/sky-chart.js';
 import './applications/sky/sky.js';
+
+// Tarot Panel (deck and card art first, then the panel)
+import './applications/tarot/tarot-data.js';
+import './applications/tarot/tarot-card.js';
+import './applications/tarot/tarot.js';
 
 // Calendar Panel
 import './applications/calendar/calendar-events.js';

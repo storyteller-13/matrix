@@ -1,4 +1,5 @@
 import { isNarrowViewport } from '../../core/env.js';
+import { ascendant, buildChart, houseOf, longitudeOf, SAN_FRANCISCO } from './sky-chart.js';
 
 /**
  * Today's Sky panel – CosmyDay transit sky_summary (planet, sign, angle).
@@ -67,6 +68,11 @@ const MOON_PHASES = [
 
 /** Variation selector 15: asks for the plain text glyph, not a colour emoji, so CSS can tint it. */
 const TEXT_STYLE = '\uFE0E';
+const SKY_PLACE = SAN_FRANCISCO;
+const SKY_ZONE = 'America/Los_Angeles';
+const NATAL_URL = 'https://api.cosmyday.com/natal';
+const MIN_SKY_DATE = '1900-01-01';
+const MAX_SKY_DATE = '2100-12-31';
 
 const SKIP_KEYS = new Set(['stelliums', 'top_aspects']);
 
@@ -77,6 +83,9 @@ class SkyPanel {
         this.cacheKey = 'sky_cache';
         this.cacheExpiry = 24 * 60 * 60 * 1000;
         this.lastSky = null;
+        this.selectedDate = this.todayDateKey();
+        this.dayCache = new Map();
+        this.requestSequence = 0;
         this.init();
     }
 
@@ -85,26 +94,89 @@ class SkyPanel {
     }
 
     init() {
-        const closeBtn = document.getElementById('sky-box-close');
+        const closeBtn = document.getElementById('sky-chart-box-close');
         if (closeBtn) closeBtn.addEventListener('click', () => this.hideBox());
+        document.getElementById('sky-chart-day-previous')?.addEventListener('click', () => this.shiftSelectedDate(-1));
+        document.getElementById('sky-chart-day-next')?.addEventListener('click', () => this.shiftSelectedDate(1));
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && this.getBox() && window.getComputedStyle(this.getBox()).display !== 'none') {
                 this.hideBox();
             }
         });
-        this.loadSky();
         document.addEventListener('localechange', () => {
-            if (this.lastSky) this.displaySky(this.lastSky);
+            this.updateDateControls();
+            if (this.lastSky) this.displaySky(this.lastSky, this.ascendantDate(this.selectedDate));
             else this.showError();
         });
+        this.updateDateControls();
+        this.loadSky();
     }
 
     getBox() {
-        return document.getElementById('sky-box');
+        return document.getElementById('sky-chart-box');
     }
 
     getList() {
         return document.getElementById('sky-planet-list');
+    }
+
+    getChart() { return document.getElementById('sky-chart-wheel'); }
+    getAscLine() { return document.getElementById('sky-chart-asc'); }
+    getDateLabel() { return document.getElementById('sky-chart-date'); }
+
+    todayDateKey(now = new Date()) {
+        const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: SKY_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+        }).formatToParts(now);
+        const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+        return `${values.year}-${values.month}-${values.day}`;
+    }
+
+    shiftDateKey(dateKey, amount) {
+        const date = new Date(`${dateKey}T12:00:00Z`);
+        date.setUTCDate(date.getUTCDate() + amount);
+        return date.toISOString().slice(0, 10);
+    }
+
+    ascendantDate(dateKey) {
+        if (dateKey === this.todayDateKey()) return new Date();
+        const utcNoon = new Date(`${dateKey}T12:00:00Z`);
+        const zoneName = new Intl.DateTimeFormat('en-US', {
+            timeZone: SKY_ZONE, timeZoneName: 'shortOffset',
+        }).formatToParts(utcNoon).find((part) => part.type === 'timeZoneName')?.value || 'GMT';
+        const offset = /^GMT([+-])(\d{1,2})(?::(\d{2}))?$/.exec(zoneName);
+        if (!offset) return utcNoon;
+        const minutes = (Number(offset[2]) * 60 + Number(offset[3] || 0)) * (offset[1] === '+' ? 1 : -1);
+        return new Date(utcNoon.getTime() - minutes * 60000);
+    }
+
+    updateDateControls() {
+        const label = this.getDateLabel();
+        if (label) {
+            const locale = window.I18n?.locale === 'ja' ? 'ja-JP' : 'en-US';
+            label.textContent = new Intl.DateTimeFormat(locale, {
+                dateStyle: 'full', timeZone: 'UTC',
+            }).format(new Date(`${this.selectedDate}T12:00:00Z`));
+            label.dateTime = this.selectedDate;
+        }
+        const previous = document.getElementById('sky-chart-day-previous');
+        const next = document.getElementById('sky-chart-day-next');
+        if (previous) previous.disabled = this.selectedDate <= MIN_SKY_DATE;
+        if (next) next.disabled = this.selectedDate >= MAX_SKY_DATE;
+    }
+
+    shiftSelectedDate(amount) {
+        const nextDate = this.shiftDateKey(this.selectedDate, amount);
+        if (nextDate < MIN_SKY_DATE || nextDate > MAX_SKY_DATE) return;
+        this.selectedDate = nextDate;
+        this.updateDateControls();
+        this.loadSky();
+    }
+
+    cacheDay(dateKey, data) {
+        this.dayCache.delete(dateKey);
+        this.dayCache.set(dateKey, data);
+        if (this.dayCache.size > 14) this.dayCache.delete(this.dayCache.keys().next().value);
     }
 
     isMobile() {
@@ -153,8 +225,12 @@ class SkyPanel {
             if (!this.isPlanetEntry(value)) return;
             seen.add(key);
             const sign = String(value.sign || '');
+            const lon = longitudeOf(value);
             items.push({
                 key,
+                safeKey: key.replace(/_/g, '-').replace(/[^a-z0-9-]/gi, ''),
+                lon,
+                house: lon == null ? null : houseOf(lon, this.currentAscLon || 0),
                 name: this.planetLabel(key),
                 glyph: PLANET_GLYPHS[key] || '\u2726',
                 sign,
@@ -173,10 +249,7 @@ class SkyPanel {
     /** Ecliptic longitude (0–360°) from a sign and the degree within it, or null when unknown. */
     eclipticLongitude(entry) {
         if (!this.isPlanetEntry(entry)) return null;
-        const index = SIGN_ORDER.indexOf(String(entry.sign || '').toLowerCase());
-        const degree = Number(entry.degree);
-        if (index < 0 || !Number.isFinite(degree)) return null;
-        return index * 30 + degree;
+        return longitudeOf(entry);
     }
 
     /**
@@ -219,13 +292,20 @@ class SkyPanel {
     }
 
     async loadSky() {
+        if (this.selectedDate !== this.todayDateKey()) {
+            await this.loadSelectedDate(this.selectedDate);
+            return;
+        }
+        const requestDate = this.selectedDate;
         const cached = this.getCachedSky();
         if (cached) {
-            this.displaySky(cached);
+            this.cacheDay(requestDate, cached);
+            this.displaySky(cached, this.ascendantDate(requestDate));
             this.fetchSky().then((data) => {
-                if (data) {
+                if (data && this.selectedDate === requestDate) {
                     this.cacheSky(data);
-                    this.displaySky(data);
+                    this.cacheDay(requestDate, data);
+                    this.displaySky(data, this.ascendantDate(requestDate));
                 }
             }).catch(() => {});
             return;
@@ -234,13 +314,78 @@ class SkyPanel {
         const data = await this.fetchSky();
         if (data) {
             this.cacheSky(data);
-            this.displaySky(data);
+            this.cacheDay(requestDate, data);
+            if (this.selectedDate === requestDate) this.displaySky(data, this.ascendantDate(requestDate));
             return;
         }
 
         const stale = this.getCachedSky(true);
-        if (stale) this.displaySky(stale);
-        else this.showError();
+        if (stale && this.selectedDate === requestDate) this.displaySky(stale, this.ascendantDate(requestDate));
+        else if (this.selectedDate === requestDate) this.showError();
+    }
+
+    async loadSelectedDate(dateKey) {
+        const request = ++this.requestSequence;
+        const cached = this.dayCache.get(dateKey);
+        if (cached) this.displaySky(cached, this.ascendantDate(dateKey));
+        else this.showError(window.I18n?.t('panel.loading') || 'loading...');
+        if (cached) return;
+        try {
+            const response = await fetch(NATAL_URL, {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    year: Number(dateKey.slice(0, 4)),
+                    month: Number(dateKey.slice(5, 7)),
+                    day: Number(dateKey.slice(8, 10)),
+                    hour: 12,
+                    minute: 0,
+                    ...SKY_PLACE,
+                }),
+            });
+            if (!response.ok) throw new Error(`sky request failed: ${response.status}`);
+            const data = this.normalizeNatalData(await response.json());
+            if (!data) throw new Error('sky response had no planet positions');
+            if (request !== this.requestSequence || dateKey !== this.selectedDate) return;
+            this.cacheDay(dateKey, data);
+            this.displaySky(data, this.ascendantDate(dateKey));
+        } catch (_) {
+            if (request === this.requestSequence && dateKey === this.selectedDate && !cached) {
+                this.showError(window.I18n?.t('sky.dateError') || 'unable to load sky for this date');
+            }
+        }
+    }
+
+    normalizeNatalData(data) {
+        if (data?.sky_summary) return data;
+        const source = data?.planets || data?.positions || data?.planet_positions || data?.chart?.planets;
+        if (!source || typeof source !== 'object') return null;
+        const entries = Array.isArray(source)
+            ? source.map((entry) => [entry.key || entry.id || entry.planet || entry.name, entry])
+            : Object.entries(source);
+        const summary = {};
+        entries.forEach(([rawKey, entry]) => {
+            if (!rawKey || !entry || typeof entry !== 'object') return;
+            const key = String(rawKey).replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase().replace(/[\s-]+/g, '_');
+            const position = entry.position && typeof entry.position === 'object' ? entry.position : {};
+            let sign = entry.sign?.name || entry.sign || position.sign?.name || position.sign;
+            let degree = entry.degree ?? entry.degree_in_sign ?? entry.degreeInSign ?? entry.degInSign ?? position.degree;
+            if (degree && typeof degree === 'object') {
+                degree = degree.value ?? degree.degree ?? (Number(degree.degrees) + Number(degree.minutes || 0) / 60);
+            }
+            const longitude = Number(entry.longitude ?? entry.lon ?? entry.ecliptic_longitude ?? position.longitude);
+            if (!sign && Number.isFinite(longitude)) {
+                sign = SIGN_ORDER[Math.floor((((longitude % 360) + 360) % 360) / 30)];
+            }
+            if (degree == null && Number.isFinite(longitude)) degree = (((longitude % 30) + 360) % 30);
+            if (!sign || degree == null) return;
+            summary[key] = {
+                sign: String(sign),
+                degree: Number(degree),
+                retrograde: Boolean(entry.retrograde ?? entry.is_retrograde ?? entry.isRetrograde ?? (Number(entry.speed) < 0)),
+            };
+        });
+        return Object.keys(summary).length ? { sky_summary: summary } : null;
     }
 
     async fetchSky() {
@@ -255,21 +400,37 @@ class SkyPanel {
         return this.getCachedSky(true);
     }
 
-    displaySky(data) {
+    displaySky(data, now = new Date()) {
         this.lastSky = data;
         const list = this.getList();
         if (!list) return;
         const summary = data && data.sky_summary;
+        this.currentAscLon = ascendant(now);
         const planets = this.extractPlanets(summary);
         const phase = this.moonPhase(summary);
         list.replaceChildren();
         if (!planets.length) {
             this.showError();
+            this.getChart()?.replaceChildren();
+            if (this.getAscLine()) this.getAscLine().textContent = '';
             return;
+        }
+        const tr = (key, fallback) => window.I18n?.has(key) ? window.I18n.t(key) : fallback;
+        this.getChart()?.replaceChildren(buildChart({ planets, ascLon: this.currentAscLon, label: tr('sky.chartLabel', "today's sky chart, whole sign houses"), ascLabel: tr('sky.ascendant', 'asc') }));
+        const ascSign = SIGN_ORDER[Math.floor(this.currentAscLon / 30)];
+        if (this.getAscLine()) {
+            const signGlyph = document.createElement('span');
+            signGlyph.className = 'sky-chart-asc-sign';
+            signGlyph.textContent = SIGN_GLYPHS[ascSign] + TEXT_STYLE;
+            this.getAscLine().replaceChildren(
+                document.createTextNode(`${tr('sky.ascendant', 'asc')} `),
+                signGlyph,
+                document.createTextNode(` ${this.formatDegree(this.currentAscLon % 30)} · ${tr('sky.wholeSign', 'whole sign houses')} · ${tr('sky.place', 'san francisco')}`),
+            );
         }
         planets.forEach((planet) => {
             const row = document.createElement('li');
-            row.className = `sky-planet sky-planet--${planet.key.replace(/_/g, '-')}`;
+            row.className = `sky-planet sky-planet--${planet.safeKey}`;
 
             const glyph = document.createElement('span');
             glyph.className = 'sky-planet-glyph';
@@ -306,6 +467,10 @@ class SkyPanel {
             angle.className = 'sky-planet-angle';
             angle.textContent = planet.degree;
 
+            const house = document.createElement('span');
+            house.className = 'sky-planet-house';
+            house.textContent = planet.house == null ? '' : tr('sky.houseFormat', 'h{n}').replace('{n}', String(planet.house));
+
             const rx = document.createElement('span');
             rx.className = 'sky-planet-rx';
             if (planet.retrograde) {
@@ -315,7 +480,7 @@ class SkyPanel {
                 rx.setAttribute('aria-hidden', 'true');
             }
 
-            row.append(glyph, name, place, angle, rx);
+            row.append(glyph, name, place, angle, house, rx);
             list.append(row);
         });
     }
@@ -328,39 +493,37 @@ class SkyPanel {
         item.className = 'sky-error';
         item.textContent = message || (window.I18n ? window.I18n.t('panel.loading') : 'loading...');
         list.append(item);
+        this.getChart()?.replaceChildren();
+        if (this.getAscLine()) this.getAscLine().replaceChildren();
     }
 
     toggleVisibility() {
         const box = this.getBox();
         if (!box) return;
-        const isVisible = box.style.display !== 'none' && window.getComputedStyle(box).display !== 'none';
+        const isVisible = this.isOpen();
         if (isVisible) this.hideBox();
         else this.showBox();
     }
 
+    isOpen() { const box = this.getBox(); return Boolean(box && box.style.display !== 'none' && window.getComputedStyle(box).display !== 'none'); }
+
     showBox(options = {}) {
         const box = this.getBox();
         if (!box) return;
-        const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
         box.style.display = 'block';
-        box.style.opacity = '0';
-        box.style.transform = center + 'translateY(-10px) scale(0.95)';
-        void box.offsetHeight;
-        requestAnimationFrame(() => {
-            box.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-            box.style.opacity = '1';
-            box.style.transform = center + 'translateY(0) scale(1)';
-        });
+        box.classList.remove('is-closing');
+        // Matrix mode hides today's panels unless they carry matrix-open; the menu click adds it, but
+        // the terminal, command palette and ?open=sky call openSkyWindow directly, so add it here too.
+        if (document.documentElement.classList.contains('matrix-theme')) box.classList.add('matrix-open');
+        if (this.lastSky) this.displaySky(this.lastSky, this.ascendantDate(this.selectedDate));
         if (options.reload !== false) this.loadSky();
     }
 
     hideBox() {
         const box = this.getBox();
         if (!box) return;
-        const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
-        box.style.opacity = '0';
-        box.style.transform = center + 'translateY(-10px) scale(0.95)';
-        setTimeout(() => { box.style.display = 'none'; }, 400);
+        box.classList.add('is-closing');
+        setTimeout(() => { box.style.display = 'none'; box.classList.remove('is-closing', 'matrix-open'); }, 250);
     }
 
     getCachedSky(allowExpired = false) {

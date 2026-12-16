@@ -1,0 +1,118 @@
+.sky-chart-box {
+    --sky-ink: #6B4F5B;
+    display: none;
+    position: fixed;
+    z-index: 1001;
+    left: 50%;
+    top: calc(var(--top-panel-height) + 16px);
+    translate: -50% 0;
+    width: min(780px, calc(100vw - 2 * var(--desktop-gap)));
+    max-height: calc(100dvh - var(--top-panel-height) - var(--dock-clearance) - 32px);
+    box-sizing: border-box;
+    overflow: hidden;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255,133,162,.6);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.1);
+    animation: sky-chart-pop .4s ease both;
+}
+.sky-chart-box::before { content:''; position:absolute; inset:0; background:radial-gradient(circle,rgba(255,133,162,.1),transparent 70%); animation:rotate-glow 8s linear infinite; pointer-events:none; }
+.sky-chart-box.is-closing { animation: sky-chart-out .25s ease forwards; pointer-events:none; }
+@keyframes sky-chart-pop { from { opacity:0; translate:-50% -10px; scale:.95; } to { opacity:1; translate:-50% 0; scale:1; } }
+@keyframes sky-chart-out { from { opacity:1; translate:-50% 0; scale:1; } to { opacity:0; translate:-50% -10px; scale:.95; } }
+.sky-chart-box-glow { position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,133,162,.1),rgba(244,114,182,.1)); opacity:.5; pointer-events:none; border-radius:12px; }
+.sky-chart-box-content { position:relative; z-index:1; box-sizing:border-box; max-height:calc(100dvh - var(--top-panel-height) - var(--dock-clearance) - 50px); overflow-x:hidden; overflow-y:auto; padding:8px; }
+.sky-chart-box-header { display:flex; align-items:center; gap:8px; margin-bottom:6px; min-height:18px; }
+.sky-chart-box-title { flex:1; font-size:9px; font-weight:700; letter-spacing:.04em; line-height:18px; text-transform:lowercase; }
+.sky-chart-box-close { width:18px; height:18px; padding:0; border-radius:50%; border:1px solid rgba(255,133,162,.6); background:linear-gradient(135deg,rgba(255,133,162,.4),rgba(244,114,182,.4)); color:var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.sky-chart-box-close:focus-visible { outline:2px solid var(--accent-deep); outline-offset:2px; }
+.sky-chart-date-nav { display:grid; grid-template-columns:30px minmax(0,1fr) 30px; align-items:center; gap:8px; margin:0 0 8px; padding:5px 9px; border:0; border-radius:999px; background:transparent; }
+.sky-chart-day-button { display:grid; place-items:center; width:28px; height:28px; padding:0; border:0; border-radius:50%; background:linear-gradient(145deg,#fff 0%,#ffeaf1 100%); color:#8a5368; font-family:inherit; font-size:20px; font-weight:700; line-height:1; cursor:pointer; box-shadow:0 2px 5px rgba(181,91,126,.12); transition:transform .18s ease, box-shadow .18s ease, opacity .18s ease; }
+.sky-chart-day-button:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 4px 8px rgba(181,91,126,.2); }
+.sky-chart-day-button:focus-visible { outline:2px solid var(--accent-deep); outline-offset:2px; }
+.sky-chart-day-button:disabled { opacity:.4; cursor:default; }
+.sky-chart-date { min-width:0; color:var(--sky-ink); font-size:11px; font-weight:700; text-align:center; text-wrap:balance; }
+.sky-chart-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,290px); gap:12px; align-items:stretch; }
+.sky-chart-wheel,.sky-chart-side { box-sizing:border-box; min-width:0; padding:12px; border:1px solid rgba(255,133,162,.25); border-radius:12px; background:linear-gradient(145deg,rgba(255,252,253,.82),rgba(255,237,243,.58)); box-shadow:inset 0 1px rgba(255,255,255,.8),0 3px 10px rgba(181,91,126,.06); }
+/* The wheel takes the height the screen has to spare (the chrome around it is ~124px), so the whole
+   window fits without scrolling: up to 400px on big screens, never under 240px. */
+.sky-chart { width:min(100%, clamp(240px, calc(100dvh - var(--top-panel-height) - var(--dock-clearance) - 164px), 400px)); height:auto; max-width:none; aspect-ratio:1; display:block; margin:auto; font-family:inherit; overflow:visible; filter:drop-shadow(0 2px 8px rgba(255,133,162,.22)); }
+.sky-chart circle,.sky-chart line { fill:none; stroke:rgba(255,133,162,.55); stroke-width:1; stroke-linecap:round; }
+/* Three faces, so the rings read apart: a pink sign band, a paler house band, a clean centre. */
+.sky-chart .sky-chart-outer { fill:#FFE8EF; stroke:rgba(255,133,162,.75); stroke-width:1.6; }
+.sky-chart .sky-chart-ring--house { fill:#FFF6F9; }
+.sky-chart .sky-chart-ring--inner { fill:#FFFFFF; }
+.sky-chart .sky-chart-cusp { stroke:rgba(255,133,162,.5); }
+.sky-chart .sky-chart-cusp-tick { stroke:rgba(255,133,162,.35); stroke-dasharray:1 2.5; }
+.sky-chart text { fill:var(--sky-ink); font-family:'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols','Noto Sans Symbols 2','DejaVu Sans',sans-serif; font-variant-emoji:text; }
+.sky-chart-sign { font-size:16px; font-weight:700; }
+.sky-chart-house { font-size:9px; font-weight:600; }
+.sky-chart .sky-chart-house { fill:#7D5F6B; }
+.sky-chart .sky-element--fire { fill:#D45A3A; } .sky-chart .sky-element--earth { fill:#3F7F45; }
+.sky-chart .sky-element--air { fill:#A26A06; } .sky-chart .sky-element--water { fill:#3A6FBF; }
+.sky-chart .sky-chart-core { fill:rgba(255,133,162,.16); stroke:none; }
+.sky-chart .sky-chart-heart { fill:#E879A9; }
+.sky-chart .sky-chart-asc-line { stroke:#C2346F; stroke-width:2.2; }
+.sky-chart .sky-chart-asc-pill-bg { fill:#C2346F; stroke:#fff; stroke-width:1.2; }
+.sky-chart .sky-chart-asc-label { fill:#fff; font-size:8px; font-weight:700; letter-spacing:.04em; font-family:inherit; }
+.sky-chart .sky-chart-planet-tick { stroke:rgba(107,79,91,.6); stroke-width:1.3; }
+.sky-chart .sky-chart-planet-leader { stroke:rgba(107,79,91,.35); stroke-dasharray:1 2; }
+/* Planet pills: the list's glyph colours, solid so they sit cleanly over the lines. */
+.sky-chart .sky-chart-planet-bubble { fill:var(--bubble,#FCE4EC); stroke:#fff; stroke-width:1.2; }
+.sky-chart .sky-chart-planet-glyph { fill:#7C3A5E; }
+.sky-chart-planet--sun { --bubble:#FDEAA8; --glyph:#B45309; } .sky-chart-planet--moon { --bubble:#DDD6FE; --glyph:#5B21B6; }
+.sky-chart-planet--mercury { --bubble:#C9F7E2; --glyph:#047857; } .sky-chart-planet--venus { --bubble:#FBCFE8; --glyph:#BE185D; }
+.sky-chart-planet--mars { --bubble:#FECACA; --glyph:#B91C1C; } .sky-chart-planet--jupiter { --bubble:#FED7AA; --glyph:#C2410C; }
+.sky-chart-planet--saturn { --bubble:#FDE68A; --glyph:#A16207; } .sky-chart-planet--uranus { --bubble:#C3F6FC; --glyph:#0E7490; }
+.sky-chart-planet--neptune { --bubble:#BFDBFE; --glyph:#1D4ED8; } .sky-chart-planet--pluto { --bubble:#DDD6FE; --glyph:#6D28D9; }
+.sky-chart-planet--northnode,.sky-chart-planet--southnode { --bubble:#E9D5FF; --glyph:#7E22CE; } .sky-chart-planet--chiron { --bubble:#FECDD3; --glyph:#9D174D; }
+.sky-chart [class*="sky-chart-planet--"] .sky-chart-planet-bubble { fill:var(--bubble); }
+.sky-chart [class*="sky-chart-planet--"] .sky-chart-planet-glyph { fill:var(--glyph,#7C3A5E); }
+@media (prefers-reduced-motion:no-preference) {
+    .sky-chart .sky-chart-heart { transform-box:fill-box; transform-origin:center; animation:sky-chart-heartbeat 2.8s ease-in-out infinite; }
+    @keyframes sky-chart-heartbeat { 0%,70%,100% { scale:1; } 80% { scale:1.18; } 90% { scale:1.05; } }
+}
+.sky-planet-house { color:var(--sky-ink); opacity:.8; font-size:9px; white-space:nowrap; }
+.sky-chart-asc { margin:8px 0 0; color:var(--sky-ink); font-size:10px; text-align:center; text-transform:lowercase; }
+.sky-chart-asc-sign { font-family:'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols','Noto Sans Symbols 2','DejaVu Sans',sans-serif; font-variant-emoji:text; }
+.sky-chart-credit { display:block; margin:8px 0 0; color:#815d6c; font-size:9px; text-align:center; text-decoration-color:rgba(129,93,108,.35); }
+@media (max-width:768px),(max-height:500px) {
+    .sky-chart-box { top:calc(var(--compact-top,calc(48px + env(safe-area-inset-top,0px))) + 12px); width:calc(100vw - 16px); max-height:calc(100dvh - var(--compact-top,48px) - var(--compact-bottom,78px) - 20px); }
+    .sky-chart-box-content { max-height:calc(100dvh - var(--compact-top,48px) - var(--compact-bottom,78px) - 38px); }
+    .sky-chart-body { grid-template-columns:1fr; }
+}
+/* Desktop: the planet list stretches to the wheel's height, rows evenly spaced, so the two cards line up. */
+@media (min-width:769px) {
+    .sky-chart-wheel { display:flex; align-items:center; justify-content:center; }
+    .sky-chart-side { display:flex; flex-direction:column; }
+    .sky-chart-box .sky-planet-list { flex:1 1 auto; align-content:space-between; }
+}
+/* Short desktop screens: a tighter planet list, so the side column fits next to the wheel. */
+@media (min-width:769px) and (max-height:720px) {
+    .sky-chart-box .sky-chart-side { padding:8px; }
+    .sky-chart-box .sky-planet { min-height:18px; }
+    .sky-chart-box .sky-chart-asc, .sky-chart-box .sky-chart-credit { margin-top:5px; }
+}
+/* Tall phones: one column that fills the window; the list keeps its size and the wheel takes the
+   rest, so everything shows with no scrolling. Shorter phones keep the wheel on top and scroll to the list. */
+@media (max-width:768px) and (min-height:740px) {
+    .sky-chart-box-content { display:flex; flex-direction:column; height:calc(100dvh - var(--compact-top,48px) - var(--compact-bottom,78px) - 38px); overflow:hidden; }
+    .sky-chart-body { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; }
+    .sky-chart-wheel { flex:1 1 0; min-height:0; display:flex; align-items:center; justify-content:center; padding:6px; }
+    .sky-chart { width:auto; height:100%; max-width:100%; max-height:100%; }
+    .sky-chart-side { flex:none; padding:6px; }
+    .sky-chart-box .sky-planet-list { --sky-glyph:16px; row-gap:1px; padding-block:4px; }
+    .sky-chart-box .sky-chart-asc, .sky-chart-box .sky-chart-credit { margin-top:5px; }
+}
+@media (max-height:500px) and (orientation:landscape) {
+    .sky-chart-body { grid-template-columns:minmax(0,1fr) minmax(300px,1.2fr); }
+    .sky-chart { width:min(320px,calc(100dvh - var(--compact-top,48px) - var(--compact-bottom,78px) - 78px)); max-width:100%; max-height:calc(100dvh - var(--compact-top,48px) - var(--compact-bottom,78px) - 78px); }
+}
+@media (max-width:480px) {
+    .sky-chart-date-nav { grid-template-columns:30px minmax(0,1fr) 30px; gap:4px; padding:4px 6px; }
+    .sky-chart-date { font-size:10px; }
+}
+@media (hover:hover) { .sky-chart-box:hover { transform:none; translate:-50% 0; scale:1; } }
+@media (prefers-reduced-motion:reduce) { .sky-chart-box { animation:none; } .sky-chart-box::before { animation:none; } }

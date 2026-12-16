@@ -1,5 +1,5 @@
-/* Love Lapse – time since the last kiss. Styled like the "today's wisdom" quotes panel, a little larger;
-   top centre on desktop, centred on phones. Opens from the menu and the diamond in the top-right tray. */
+/* Love Lapse – time since the last kiss. Styled like the "today's wisdom" quotes panel; beside chess
+   in the lower left on desktop and centred on compact screens. Opens from the menu or top-right tray. */
 
 .love-box {
     display: none;
@@ -235,18 +235,45 @@
     color: var(--text-muted);
 }
 
-/* Desktop: top centre of the page, just under the top bar; lifts on hover like the quotes. */
-@media (min-width: 769px) and (min-height: 501px) {
+/* Desktop: beside chess in the lower-left corner, above the dock clearance. It clears the wider
+   today's wisdom column (panel width + 32px) by 20px, so the two never touch. Narrower desktops
+   have no room there (it would sit on today's bird), so it goes top-centre, between flower and
+   the soundtrack. */
+@media (min-width: 769px) and (max-width: 1099px) and (min-height: 501px) {
     .desktop-panels-left > .love-box {
         position: fixed;
-        top: calc(var(--top-panel-height) + 16px);
-        bottom: auto;
-        left: calc(50% - (var(--panel-width) + 56px) / 2);
-        width: calc(var(--panel-width) + 56px);
-        max-width: calc(var(--panel-width) + 56px);
+        left: calc(50% - var(--panel-width) / 2);
+        width: var(--panel-width);
         margin: 0;
     }
+}
 
+/* --love-drop lowers it toward the dock and --love-tarot-shift moves it and today's tarot above it
+   right (not `translate`: love-pop's fill would reset it). The dock top is ~64px up, so it still
+   clears the dock and its hovered icons. The shift is up to 20px, only as far as it keeps 10px from
+   the humor panel, which sits right of the column (panel width up to 1400px wide, centred above). */
+@media (min-width: 1100px) and (min-height: 501px) {
+    :root { --love-tarot-shift: clamp(0px, 50vw - 2.5 * var(--panel-width) - var(--desktop-gap) - 34px, 20px); }
+}
+
+@media (min-width: 1401px) and (min-height: 501px) {
+    :root { --love-tarot-shift: clamp(0px, 50vw - 2.5 * var(--panel-width) - var(--desktop-gap) - 90px, 20px); }
+}
+
+@media (min-width: 1100px) and (min-height: 501px) {
+    .desktop-panels-left > .love-box {
+        --love-drop: 10px;
+        position: fixed;
+        top: auto;
+        bottom: calc(var(--dock-clearance) + var(--desktop-gap) - var(--love-drop));
+        left: calc(var(--desktop-gap) + var(--panel-width) + 52px + var(--love-tarot-shift, 0px));
+        width: var(--panel-width);
+        max-width: calc(100vw - var(--desktop-gap) * 2 - var(--panel-width) - 52px - var(--love-tarot-shift, 0px));
+        margin: 0;
+    }
+}
+
+@media (min-width: 769px) and (min-height: 501px) {
     .love-box:hover {
         transform: translateY(-4px) scale(1.02);
         box-shadow:

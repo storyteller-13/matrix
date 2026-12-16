@@ -164,3 +164,16 @@ Shareable links: `?open=<app>[&item=<id>]` (ids in `core/app-catalog.js`), `?lis
 
   The final amend changes only the committer date, so skipping the hook there is fine; the first commit
   still runs it.
+
+## README style for Marina
+
+When editing a README for Marina's public projects or profiles, use these conventions while preserving project meaning, required notices, and generated or upstream content:
+
+- Put one fitting emoji in the top-level title, alongside the project or page name.
+- Add a useful index near the top with links to the main sections, and keep it in sync with headings.
+- Separate major sections with a horizontal rule (`---`).
+- Use `<br>` for intentional spacing throughout, including around callouts, examples, and section transitions. Do not put it inside code blocks or where it breaks lists, tables, or badges.
+- Use GitHub callouts such as `> [!NOTE]`, `> [!IMPORTANT]`, `> [!WARNING]`, and `> [!TIP]` when useful. Keep them concise.
+- Keep headings descriptive, relative links valid, and code fences labeled with their language when known.
+- Apply the style to README edits; do not rewrite large or upstream READMEs wholesale unless Marina asks.
+

@@ -135,7 +135,6 @@
     .bird-box-close,
     .flower-box-close,
     .chess-box-close,
-    .sky-box-close,
     .music-close {
         position: relative;
     }
@@ -145,7 +144,6 @@
     .bird-box-close::after,
     .flower-box-close::after,
     .chess-box-close::after,
-    .sky-box-close::after,
     .music-close::after {
         content: '';
         position: absolute;
@@ -292,28 +290,6 @@
     }
 
     .chess-box-close {
-        width: 18px;
-        height: 18px;
-    }
-
-    .sky-box {
-        width: calc(100% - 24px);
-        max-width: 240px;
-        left: 50%;
-        top: 50%;
-        bottom: auto;
-        transform: translate(-50%, -50%);
-    }
-
-    .sky-box:hover {
-        transform: translate(-50%, -50%) translateY(-4px) scale(1.02);
-    }
-
-    .sky-box-content {
-        padding: 10px;
-    }
-
-    .sky-box-close {
         width: 18px;
         height: 18px;
     }

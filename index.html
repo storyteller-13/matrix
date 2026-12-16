@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="styles/tray-boxes.css">
     <link rel="stylesheet" href="styles/tray-boxes-apod-chess.css">
     <link rel="stylesheet" href="styles/tray-boxes-sky-calendar.css">
+    <link rel="stylesheet" href="styles/sky-chart.css">
     <link rel="stylesheet" href="styles/flower.css">
     <link rel="stylesheet" href="styles/humor.css">
     <link rel="stylesheet" href="styles/music.css">
@@ -50,6 +51,7 @@
     <link rel="stylesheet" href="styles/responsive-landscape.css">
     <link rel="stylesheet" href="styles/responsive-touch-apps.css">
     <link rel="stylesheet" href="styles/love.css">
+    <link rel="stylesheet" href="styles/tarot.css">
 </head>
 <body>
     <div class="desktop">
@@ -302,6 +304,17 @@
                                         </svg>
                                     </span>
                                     <span class="menu-item-text" data-i18n="tray.sky">today's sky</span>
+                                </button>
+                                <div class="menu-separator"></div>
+                                <button type="button" class="menu-item" data-action="openTarotWindow">
+                                    <span class="menu-item-icon">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="5.2" y="2.6" width="13.6" height="18.8" rx="2.2" fill="rgba(216, 70, 166, 0.22)" stroke="#E879A9" stroke-width="1.55"/>
+                                            <path d="M12 7.2 L13.1 10.6 L16.4 11.9 L13.1 13.2 L12 16.6 L10.9 13.2 L7.6 11.9 L10.9 10.6 Z" fill="#E879A9"/>
+                                            <path d="M8.2 5.4 H9.6 M14.4 18.6 H15.8" stroke="#E879A9" stroke-width="1.1" stroke-linecap="round"/>
+                                        </svg>
+                                    </span>
+                                    <span class="menu-item-text" data-i18n="tray.tarot">today's tarot</span>
                                 </button>
                                 <div class="menu-separator"></div>
                                 <button type="button" class="menu-item" data-action="openBirdWindow">
@@ -914,6 +927,16 @@
                             </svg>
                         </span>
                     </button>
+                    <button type="button" class="tray-button" id="tarot-icon-tray" title="today's tarot" aria-label="today's tarot" data-i18n-title="tray.tarot" data-i18n-aria-label="tray.tarot" data-action="openTarotWindow">
+                        <span class="tray-icon tray-icon-tarot" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="5.2" y="2.6" width="13.6" height="18.8" rx="2.2" fill="rgba(216, 70, 166, 0.22)" stroke="#E879A9" stroke-width="1.55"/>
+                                <path d="M12 7.2 L13.1 10.6 L16.4 11.9 L13.1 13.2 L12 16.6 L10.9 13.2 L7.6 11.9 L10.9 10.6 Z" fill="#E879A9"/>
+                                <path d="M8.2 5.4 H9.6 M14.4 18.6 H15.8" stroke="#E879A9" stroke-width="1.1" stroke-linecap="round"/>
+                                <ellipse cx="8.4" cy="8.2" rx="0.7" ry="1.2" fill="rgba(255, 255, 255, 0.6)" transform="rotate(-20 8.4 8.2)"/>
+                            </svg>
+                        </span>
+                    </button>
                     <button type="button" class="tray-button" id="bird-icon-tray" title="today's bird" aria-label="today's bird" data-i18n-title="tray.bird" data-i18n-aria-label="tray.bird" data-action="openBirdWindow">
                         <span class="tray-icon tray-icon-bird" aria-hidden="true">
                             <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -1016,6 +1039,33 @@
             </div>
         </div>
 
+        <!-- Today's Tarot: one card a day from the full deck; closed on load. On desktop it sits above love lapse -->
+        <div class="tarot-box" id="tarot-box" role="region" aria-labelledby="tarot-box-title" style="display: none;">
+            <div class="tarot-box-glow"></div>
+            <div class="tarot-box-content">
+                <div class="tarot-box-header">
+                    <button type="button" class="tarot-box-close" id="tarot-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
+                        <span class="close-icon" aria-hidden="true"></span>
+                    </button>
+                    <span class="tarot-box-title" id="tarot-box-title" data-i18n="panel.tarotTitle">today's tarot</span>
+                </div>
+                <div class="tarot-reading">
+                    <button type="button" class="tarot-card" id="tarot-card" aria-pressed="false">
+                        <span class="tarot-card-inner">
+                            <span class="tarot-card-side tarot-card-front" id="tarot-card-face"></span>
+                            <span class="tarot-card-side tarot-card-reverse" id="tarot-card-back"></span>
+                        </span>
+                    </button>
+                    <div class="tarot-meaning" aria-live="polite">
+                        <p class="tarot-name" id="tarot-name"></p>
+                        <p class="tarot-kind" id="tarot-kind"></p>
+                        <ul class="tarot-traits tarot-pros" id="tarot-pros" aria-label="pros" data-i18n-aria-label="tarot.pros"></ul>
+                        <ul class="tarot-traits tarot-cons" id="tarot-cons" aria-label="cons" data-i18n-aria-label="tarot.cons"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Flower Box (flower of the day): on desktop it sits at the top left, beside the desktop icons -->
         <div class="flower-box" id="flower-box" style="display: none;">
             <div class="flower-box-glow"></div>
@@ -1069,19 +1119,31 @@
             </div>
         </div>
 
-        <!-- Sky Box -->
-        <div class="sky-box" id="sky-box" style="display: none;">
-            <div class="sky-box-glow"></div>
-            <div class="sky-box-content">
-                <div class="sky-box-header">
-                    <button class="sky-box-close" id="sky-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
+        <!-- Sky Chart: today's planets and a whole-sign chart, centred -->
+        <div class="sky-chart-box" id="sky-chart-box" role="dialog" aria-modal="false" aria-labelledby="sky-chart-box-title" style="display: none;">
+            <div class="sky-chart-box-glow"></div>
+            <div class="sky-chart-box-content">
+                <div class="sky-chart-box-header">
+                    <button type="button" class="sky-chart-box-close" id="sky-chart-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
                         <span class="close-icon" aria-hidden="true"></span>
                     </button>
-                    <span class="sky-box-title" data-i18n="panel.skyTitle">TODAY'S SKY</span>
+                    <span class="sky-chart-box-title" id="sky-chart-box-title" data-i18n="panel.skyTitle">today's sky</span>
                 </div>
-                <ul class="sky-planet-list" id="sky-planet-list">
-                    <li class="sky-error" data-i18n="panel.loading">loading...</li>
-                </ul>
+                <div class="sky-chart-date-nav" role="group" aria-label="Sky date navigation" data-i18n-aria-label="sky.dateNavigation">
+                    <button type="button" id="sky-chart-day-previous" class="sky-chart-day-button" aria-label="Previous day" data-i18n-aria-label="sky.previousDay" title="Previous day" data-i18n-title="sky.previousDay">‹</button>
+                    <time class="sky-chart-date" id="sky-chart-date" aria-live="polite"></time>
+                    <button type="button" id="sky-chart-day-next" class="sky-chart-day-button" aria-label="Next day" data-i18n-aria-label="sky.nextDay" title="Next day" data-i18n-title="sky.nextDay">›</button>
+                </div>
+                <div class="sky-chart-body">
+                    <div class="sky-chart-wheel" id="sky-chart-wheel"></div>
+                    <div class="sky-chart-side">
+                        <ul class="sky-planet-list" id="sky-planet-list">
+                            <li class="sky-error" data-i18n="panel.loading">loading...</li>
+                        </ul>
+                        <p class="sky-chart-asc" id="sky-chart-asc"></p>
+                        <a class="sky-chart-credit" href="https://cosmyday.com" target="_blank" rel="noopener noreferrer" data-i18n="sky.sourceCredit">sky data by cosmyday</a>
+                    </div>
+                </div>
             </div>
         </div>
         </div>

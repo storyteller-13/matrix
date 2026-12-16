@@ -1,0 +1,490 @@
+/* Today's tarot – one card a day. The panel frame is the shared daily-panel look (copied from love lapse);
+   the card itself is a night-sky card in gold. Desktop: above love lapse in the second column, between
+   today's wisdom and the humor panel. Compact screens: centred, like the other panels. */
+
+.tarot-box {
+    --tarot-card-w: 96px;
+    display: none;
+    position: fixed;
+    top: calc(var(--top-panel-height) + 16px);
+    left: calc(50% - var(--panel-width) / 2);
+    width: var(--panel-width);
+    max-width: calc(100vw - 2 * var(--desktop-gap));
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 133, 162, 0.6);
+    border-radius: 12px;
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    z-index: 1001;
+    padding: 0;
+    overflow: hidden;
+    animation: tarot-pop 0.4s ease both;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s ease;
+}
+
+.tarot-box::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 133, 162, 0.1) 0%, transparent 70%);
+    animation: rotate-glow 8s linear infinite;
+    pointer-events: none;
+}
+
+.tarot-box.is-closing {
+    animation: tarot-out 0.25s ease forwards;
+    pointer-events: none;
+}
+
+@keyframes tarot-pop {
+    from { opacity: 0; translate: 0 -10px; scale: 0.95; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@keyframes tarot-out {
+    from { opacity: 1; translate: 0 0; scale: 1; }
+    to { opacity: 0; translate: 0 -10px; scale: 0.95; }
+}
+
+.tarot-box-glow {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.1) 0%, rgba(244, 114, 182, 0.1) 100%);
+    opacity: 0.5;
+    pointer-events: none;
+    border-radius: 12px;
+}
+
+.tarot-box-content {
+    position: relative;
+    z-index: 1;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+}
+
+.tarot-box-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-size: 11px;
+    margin-bottom: 8px;
+    min-height: 18px;
+}
+
+.tarot-box-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tarot-box-close {
+    position: relative;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 133, 162, 0.6);
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.4) 0%, rgba(244, 114, 182, 0.4) 100%);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tarot-box-close:hover {
+    background: linear-gradient(135deg, rgba(255, 133, 162, 0.6) 0%, rgba(244, 114, 182, 0.6) 100%);
+    box-shadow: var(--shadow-soft);
+    transform: scale(1.15) rotate(5deg);
+    border-color: rgba(255, 133, 162, 0.9);
+}
+
+.tarot-box-close:active {
+    transform: scale(1.05) rotate(-5deg);
+}
+
+.tarot-box-close:focus-visible {
+    outline: 2px solid var(--accent-deep);
+    outline-offset: 2px;
+}
+
+/* The inner frame: card on the left, its name and keywords on the right */
+.tarot-reading {
+    display: grid;
+    grid-template-columns: var(--tarot-card-w) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 133, 162, 0.25);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tarot-reading:hover {
+    border-color: rgba(255, 133, 162, 0.5);
+    box-shadow: var(--shadow-soft);
+}
+
+/* The card: a button that turns over (face down → face up when the panel opens) */
+.tarot-card {
+    position: relative;
+    display: block;
+    width: var(--tarot-card-w);
+    aspect-ratio: 100 / 166;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+    perspective: 700px;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.tarot-card:focus-visible {
+    outline: 2px solid var(--accent-deep);
+    outline-offset: 3px;
+}
+
+.tarot-card-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateY(180deg);
+    transition: transform 0.8s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+.tarot-card.is-face-up .tarot-card-inner {
+    transform: rotateY(0deg);
+}
+
+.tarot-card-side {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: 10px;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-shadow: 0 6px 16px rgba(216, 70, 143, 0.28);
+}
+
+.tarot-card-reverse {
+    transform: rotateY(180deg);
+}
+
+.tarot-card:hover .tarot-card-side {
+    box-shadow: 0 8px 22px rgba(216, 70, 143, 0.38), 0 0 14px rgba(255, 133, 162, 0.55);
+}
+
+.tarot-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.5s ease;
+}
+
+/* The card's colours: the site's pinks. A pastel gradient per suit (pink for the major arcana, peach for
+   wands, baby blue for cups, lilac for swords, mint for pentacles), deep-pink lines and a pink ribbon. */
+.tarot-svg {
+    --tc-ink: #d8468f;
+    --tc-accent: #ffb3cc;
+    --tc-bg-top: #fff7fa;
+    --tc-bg-bottom: #ffd3e2;
+    --tc-halo: #ffffff;
+    --tc-ribbon: #d8468f;
+    --tc-ribbon-tail: #e879a9;
+    --tc-ribbon-text: #ffffff;
+    --tc-badge: #ff85a2;
+    --tc-blush: #ff85a2;
+    --tc-heart: #ff85a2;
+}
+
+.tarot-theme-wands { --tc-accent: #ffc4a3; --tc-bg-bottom: #ffdccb; }
+.tarot-theme-cups { --tc-accent: #b9e2f7; --tc-bg-bottom: #d6ecfa; }
+.tarot-theme-swords { --tc-accent: #d9ccff; --tc-bg-bottom: #e6ddff; }
+.tarot-theme-pentacles { --tc-accent: #bfeccf; --tc-bg-bottom: #d8f3e2; }
+
+.tarot-svg .tc-bg-top { stop-color: var(--tc-bg-top); }
+.tarot-svg .tc-bg-bottom { stop-color: var(--tc-bg-bottom); }
+.tarot-svg .tc-halo-in { stop-color: var(--tc-halo); stop-opacity: 0.95; }
+.tarot-svg .tc-halo-out { stop-color: var(--tc-halo); stop-opacity: 0.15; }
+.tarot-svg .tc-card { stroke: var(--tc-ribbon-tail); stroke-width: 1.2; }
+.tarot-svg .tc-back { fill: var(--tc-accent); stroke: var(--tc-ribbon-tail); stroke-width: 1.2; }
+.tarot-svg .tc-stitch { fill: none; stroke: var(--tc-ink); stroke-width: 0.8; stroke-dasharray: 2 2.2; stroke-linecap: round; opacity: 0.55; }
+.tarot-svg .tc-arch { stroke: var(--tc-ink); stroke-opacity: 0.35; stroke-width: 0.7; }
+.tarot-svg .tc-line { fill: none; stroke: var(--tc-ink); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.tarot-svg .tc-line.tc-soft { fill: var(--tc-accent); fill-opacity: 0.9; }
+.tarot-svg .tc-faint { opacity: 0.5; }
+.tarot-svg .tc-fill { fill: var(--tc-ink); stroke: none; }
+.tarot-svg .tc-hot { stroke: var(--tc-blush); }
+.tarot-svg .tc-fill.tc-hot { fill: var(--tc-blush); }
+.tarot-svg .tc-heart { fill: var(--tc-heart); }
+.tarot-svg .tc-dust circle { fill: var(--tc-heart); opacity: 0.6; }
+.tarot-svg .tc-badge { fill: var(--tc-badge); stroke: #fff; stroke-width: 1; }
+.tarot-svg .tc-ribbon { fill: var(--tc-ribbon); }
+.tarot-svg .tc-ribbon-tail { fill: var(--tc-ribbon-tail); }
+.tarot-svg .tc-moon { fill: #fff5f7; stroke: var(--tc-ink); stroke-width: 1.3; stroke-linejoin: round; }
+.tarot-svg .tc-eye { fill: var(--tc-ink); }
+.tarot-svg .tc-mouth { fill: none; stroke: var(--tc-ink); stroke-width: 0.8; stroke-linecap: round; }
+.tarot-svg .tc-blush { fill: var(--tc-blush); opacity: 0.55; }
+.tarot-back-svg { --tc-accent: #ffd3e2; }
+
+.tarot-svg .tc-numeral,
+.tarot-svg .tc-name {
+    font-family: 'Nunito', 'Quicksand', 'Zen Maru Gothic', system-ui, sans-serif;
+    font-weight: 800;
+}
+
+.tarot-svg .tc-numeral { fill: #fff; font-size: 7.4px; }
+.tarot-svg .tc-name { fill: var(--tc-ribbon-text); letter-spacing: 0.2px; }
+
+/* The reading beside the card */
+.tarot-meaning {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    min-width: 0;
+}
+
+.tarot-name {
+    margin: 0;
+    color: var(--secondary-light);
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 14px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    text-transform: lowercase;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+.tarot-kind {
+    margin: 0;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* Pros and cons: two short lists, marked + and − (the lists carry "pros"/"cons" as their aria-label) */
+.tarot-traits {
+    list-style: none;
+    margin: 2px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.tarot-traits li {
+    position: relative;
+    padding-left: 12px;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.tarot-traits li::before {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: 800;
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+.tarot-pros li::before {
+    content: '+';
+    color: var(--secondary-light);
+}
+
+.tarot-cons li::before {
+    content: '−';
+    color: var(--accent-deep);
+}
+
+/* Desktop: in the second column, right above love lapse (and above where it sits on narrower
+   desktops, where love moves top-centre). It clears today's wisdom on its left, the humor panel
+   on its right and today's flower above. */
+@media (min-width: 769px) and (min-height: 501px) {
+    .desktop-panels-left > .tarot-box {
+        position: fixed;
+        top: auto;
+        left: calc(var(--desktop-gap) + var(--panel-width) + 52px);
+        bottom: calc(var(--dock-clearance) + var(--desktop-gap));
+        width: var(--panel-width);
+        max-width: calc(100vw - var(--desktop-gap) * 2 - var(--panel-width) - 52px);
+        margin: 0;
+    }
+
+    .tarot-box:hover {
+        transform: translateY(-4px) scale(1.02);
+        box-shadow:
+            0 12px 40px rgba(0, 0, 0, 0.9),
+            inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 133, 162, 0.8);
+    }
+}
+
+/* Wide desktops: love lapse takes the bottom of the column, so the card sits on top of it. */
+@media (min-width: 1100px) and (min-height: 501px) {
+    .desktop-panels-left > .tarot-box {
+        --tarot-love-height: 163px;
+        /* --love-tarot-shift is set in love.css, so the tarot and love lapse stay in one column */
+        bottom: calc(var(--dock-clearance) + var(--desktop-gap) + var(--tarot-love-height) + 12px);
+        left: calc(var(--desktop-gap) + var(--panel-width) + 52px + var(--love-tarot-shift, 0px));
+        max-width: calc(100vw - var(--desktop-gap) * 2 - var(--panel-width) - 52px - var(--love-tarot-shift, 0px));
+    }
+}
+
+/* Narrow desktops and tablets (the panel is 200–240px wide): a smaller card so the words fit beside it. */
+@media (min-width: 769px) and (max-width: 1099px) and (min-height: 501px) {
+    .tarot-box { --tarot-card-w: 76px; }
+    .tarot-reading { padding: 8px; gap: 8px; }
+    .tarot-name { font-size: 13px; }
+    .tarot-traits li { font-size: 10px; padding-left: 10px; }
+}
+
+/* Short desktop screens: a smaller card. */
+@media (min-width: 769px) and (max-height: 800px) {
+    .tarot-box { --tarot-card-w: 84px; }
+    .desktop-panels-left > .tarot-box { --tarot-love-height: 147px; }
+    .tarot-reading { padding: 8px; gap: 10px; }
+}
+
+/* Phones, tablets and landscape phones: centred between the top bar and the dock, like the other panels. */
+@media (max-width: 768px), (max-height: 500px) {
+    .tarot-box {
+        --tarot-card-w: 116px;
+        left: 50%;
+        top: calc(var(--compact-top, 52px) + (100dvh - var(--compact-top, 52px) - var(--compact-bottom, 80px)) / 2);
+        width: min(380px, calc(100vw - 16px - 2 * var(--compact-safe-x, 0px)));
+        max-width: none;
+        max-height: calc(100dvh - var(--compact-top, 52px) - var(--compact-bottom, 80px) - 12px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transform: translate(-50%, -50%);
+        z-index: 960;
+    }
+
+    .tarot-box-content { padding: 10px; }
+    .tarot-box-title { font-size: 11px; }
+
+    /* 32px close button, 44px touch area */
+    .tarot-box-close { width: 32px; height: 32px; overflow: visible; }
+    .tarot-box-close::after { content: ''; position: absolute; inset: -6px; }
+    .tarot-box-close .close-icon,
+    .tarot-box-close .close-icon::before,
+    .tarot-box-close .close-icon::after { width: 11px; }
+
+    .tarot-reading { gap: 14px; padding: 12px; }
+    .tarot-name { font-size: 17px; }
+    .tarot-kind { font-size: 10px; }
+    .tarot-traits li { font-size: 13px; }
+}
+
+@media (max-width: 380px) {
+    .tarot-box { --tarot-card-w: 100px; }
+    .tarot-name { font-size: 15px; }
+    .tarot-traits li { font-size: 12px; }
+}
+
+@media (max-width: 330px) {
+    .tarot-box { --tarot-card-w: 86px; }
+    .tarot-reading { gap: 10px; padding: 10px 8px; }
+}
+
+/* Landscape phones: a smaller card so it fits without scrolling. */
+@media (max-height: 500px) {
+    .tarot-box { --tarot-card-w: 84px; }
+    .tarot-reading { padding: 8px; gap: 12px; }
+}
+
+@media (hover: none) {
+    .tarot-box-close:hover { transform: none; }
+}
+
+/* Matrix mode: the generic theme turns the panel green and monospace; the card follows in green on black. */
+html.matrix-theme .tarot-svg {
+    --tc-ink: var(--mx-bright, #12f657);
+    --tc-accent: rgba(18, 246, 87, 0.22);
+    --tc-bg-top: #002a0c;
+    --tc-bg-bottom: #000a03;
+    --tc-halo: #12f657;
+    --tc-ribbon: var(--mx-bright, #12f657);
+    --tc-ribbon-tail: #0b8f35;
+    --tc-ribbon-text: #000a03;
+    --tc-badge: var(--mx-bright, #12f657);
+    --tc-blush: #12f657;
+    --tc-heart: var(--mx-bright, #12f657);
+}
+
+html.matrix-theme .tarot-svg .tc-halo-in { stop-opacity: 0.22; }
+html.matrix-theme .tarot-svg .tc-halo-out { stop-opacity: 0; }
+html.matrix-theme .tarot-svg .tc-numeral { fill: #000a03; }
+html.matrix-theme .tarot-svg .tc-badge { stroke: #000a03; }
+html.matrix-theme .tarot-svg .tc-moon { fill: #001a07; }
+html.matrix-theme .tarot-svg .tc-blush { opacity: 0.35; }
+html.matrix-theme .tarot-svg .tc-art .tc-line { filter: drop-shadow(0 0 1.5px rgba(18, 246, 87, 0.7)); }
+
+html.matrix-theme .tarot-card-side {
+    box-shadow: 0 0 10px rgba(18, 246, 87, 0.35), 0 0 0 1px var(--mx-line, rgba(18, 246, 87, 0.5));
+}
+
+html.matrix-theme .tarot-svg .tc-numeral,
+html.matrix-theme .tarot-svg .tc-name {
+    font-family: var(--mx-font, monospace);
+}
+
+html.matrix-theme .tarot-name {
+    color: var(--mx-bright) !important;
+    text-shadow: 0 0 6px var(--mx-glow) !important;
+    letter-spacing: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tarot-box,
+    .tarot-box.is-closing,
+    .tarot-box::before {
+        animation: none;
+    }
+
+    .tarot-card-inner,
+    .tarot-svg {
+        transition: none;
+    }
+}
+
+html.matrix-theme .tarot-traits li::before {
+    color: var(--mx-bright);
+}
+
+/* Very short desktop screens (≤ 680px): a smaller card still, so it clears today's flower above. */
+@media (min-width: 769px) and (min-height: 501px) and (max-height: 680px) {
+    .tarot-box { --tarot-card-w: 70px; }
+    .tarot-name { font-size: 13px; }
+    .tarot-traits { gap: 1px; }
+}

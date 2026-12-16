@@ -36,7 +36,8 @@ const SOUNDTRACK_2027 = {
             name: 'life around our beautiful planet ➜ japan',
             songs: [
                 { id: 'D4cAD8sJ6Gc', title: 'dream odyssey (mono)' },
-                { id: 'CbnGz3qyzRA', title: 'ember (ichika nito)' }
+                { id: 'CbnGz3qyzRA', title: 'ember (ichika nito)' },
+                { id: 'TK1Ij_-mank', title: "one summer's day (joe hisaishi)" }
             ]
         },
     ],
