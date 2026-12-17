@@ -170,10 +170,34 @@
     display: block;
 }
 
+/* A very tall comic: its top at full width, fading out at the bottom; a click still opens all of it */
+.humor-box-image-container.is-tall {
+    position: relative;
+    align-items: flex-start;
+}
+
+.humor-box-image-container.is-tall .humor-box-image {
+    width: 100%;
+    max-height: none;
+}
+
+.humor-box-image-container.is-tall::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 42px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #FFFFFF 85%);
+    pointer-events: none;
+}
+
+html.matrix-theme .humor-box-image-container.is-tall::after {
+    background: linear-gradient(to bottom, transparent, var(--mx-surface, #000) 85%);
+}
+
 .humor-box-caption {
     margin-top: 6px;
     padding: 0 2px;
-    color: #E879A9;
+    color: #B8336F; /* deeper than --secondary-light, for 4.5:1 */
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.02em;
@@ -592,5 +616,16 @@ html.matrix-theme .humor-num {
     .tray-button:hover .tray-icon-humor svg,
     .tray-button:focus-visible .tray-icon-humor svg {
         animation: none;
+    }
+}
+
+/* Wide, tall desktops: today's humor moves to the right column, under the mixtape, so it never sits
+   under today's sky (which takes the middle) and stays clear of bird and universe below. */
+@media (min-width: 1440px) and (min-height: 860px) {
+    .humor-box {
+        --humor-width: var(--panel-width);
+        top: 370px;
+        left: auto;
+        right: calc(var(--desktop-gap) * 2);
     }
 }

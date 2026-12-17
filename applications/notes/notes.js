@@ -247,8 +247,9 @@ class NotesApp extends BaseApp {
             const items = count > 0
                 ? this.renderDateItems(this.getSortedDates(entriesByDate), entriesByDate, folder)
                 : `<div class="notes-folder-empty">${window.I18n ? window.I18n.t('notes.empty') : 'no entries yet'}</div>`;
+            const archived = this.isArchivedFolder(folder);
             return `
-            <details class="notes-folder" data-folder="${this.escapeHtml(folder)}">
+            <details class="notes-folder${archived ? ' notes-folder--archived' : ''}" data-folder="${this.escapeHtml(folder)}">
                 <summary class="notes-folder-title" data-count="${count}">${this.renderFolderTitle(this.getFolderTitle(folder))}</summary>
                 ${items}
             </details>
@@ -263,6 +264,10 @@ class NotesApp extends BaseApp {
     getFolderNames() {
         const declared = typeof this.storage.getFolders === 'function' ? this.storage.getFolders() : [];
         return [...new Set([...declared, ...Object.keys(this.entriesByFolder)])];
+    }
+
+    isArchivedFolder(folder) {
+        return typeof this.storage.getArchivedFolders === 'function' && this.storage.getArchivedFolders().includes(folder);
     }
 
     getFolderTitle(folder) {
@@ -302,8 +307,8 @@ class NotesApp extends BaseApp {
     }
 
     getSortedDates(entriesByDate = this.entriesByDate) {
-        // Keys are YYYY-MM-DD, so reverse string order puts the newest date first
-        return Object.keys(entriesByDate).sort((a, b) => b.localeCompare(a));
+        // Keys are YYYY-MM-DD, so string order lists the notes ascending: oldest date first
+        return Object.keys(entriesByDate).sort((a, b) => a.localeCompare(b));
     }
 
     renderDateItems(sortedDates, entriesByDate = this.entriesByDate, folder = null) {
@@ -448,29 +453,43 @@ class NotesApp extends BaseApp {
         // Escape first; the «» markers contain no HTML-special characters, so they survive escaping.
         // «i»...«/i» → inline italic (multiline allowed)
         // «a:https://...»words«/a» → link on the words (http/https only)
+        // «q»...«/q» → a one-line headline card (the dashed frame needs two lines for a card)
         const processed = this.escapeHtml(content)
+            .replace(/\n*«q»([\s\S]*?)«\/q»\n*/g, '<span class="letter-epigraph letter-headline">$1</span>')
             .replace(/«i»([\s\S]*?)«\/i»/g, '<em>$1</em>')
             .replace(/«a:(https?:\/\/[^»\s"<>]+)»([\s\S]*?)«\/a»/g,
                 (_, url, text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`)
-            // The page is lowercased by body text-transform; keep the brand name in capitals.
+            // The page is lowercased by body text-transform; keep the brand names (NULLSTAR, LOGIC-13) in capitals.
             // Tags and bare URLs are skipped so hrefs and addresses stay as written.
-            .replace(/(<[^>]+>)|(https?:\/\/[^\s<]+)|\bnullstar\b/gi,
-                (match, tag, url) => (tag || url ? match : '<span class="brand-caps">NULLSTAR</span>'));
+            .replace(/(<[^>]+>)|(https?:\/\/[^\s<]+)|\b(?:nullstar|logic-13)\b/gi,
+                (match, tag, url) => {
+                    if (tag || url) return match;
+                    const name = match.toUpperCase();
+                    // NULLSTAR also gets the rainbow and the triangle A it wears on nullstar.games (.brand in styles/base.css).
+                    if (name === 'NULLSTAR') return '<span class="brand-caps brand">NULLST<span class="brand-a"><span>A</span></span>R</span>';
+                    return `<span class="brand-caps">${name}</span>`;
+                });
         return this.formatDashedBlocks(processed).replace(/\n/g, '<br>');
     }
 
     /**
      * Text framed by lines of dashes becomes a styled block: one line is a section heading,
+     * a single line starting with "ps:" a postscript (same framing, smaller, not a heading),
      * several lines (a quote and its author) an epigraph card. Surrounding blank lines are
      * dropped since the blocks carry their own spacing. ASCII art notes keep the raw dashes.
+     * The line sits in one inner span: the section is a flex row, so a bare line holding a tag
+     * (the NULLSTAR brand, a link) would split into side-by-side columns.
      */
     formatDashedBlocks(html) {
         if (this.currentAsciiArt) return html;
         const framed = /\n*^[ \t]*-{3,}[ \t]*\n((?:[ \t]*(?!-{3,})\S[^\n]*\n?){1,4}?)[ \t]*-{3,}[ \t]*$\n*/gm;
         return html.replace(framed, (_, inner) => {
             const lines = inner.split('\n').map((line) => line.trim()).filter(Boolean);
+            if (lines.length === 1 && /^p\.?s\.?:/i.test(lines[0])) {
+                return `<span class="letter-section letter-ps"><span class="letter-section-text">${lines[0]}</span></span>`;
+            }
             if (lines.length === 1) {
-                return `<span class="letter-section" role="heading" aria-level="3">${lines[0]}</span>`;
+                return `<span class="letter-section" role="heading" aria-level="3"><span class="letter-section-text">${lines[0]}</span></span>`;
             }
             return `<span class="letter-epigraph">${lines.join('<br>')}</span>`;
         });

@@ -2,12 +2,15 @@
  * Artwork Window Application Module.
  */
 
+// Newest first: add new artwork at the top.
 const IMAGES = [
-    'summer.webp',
+    'nodev0.0001.webp',
+    'sublime.webp',
+    'steinkirch.webp',
+    'memories.webp',
     'love.webp',
     'lion.webp',
-    'memories.webp',
-    'steinkirch.webp',
+    'summer.webp',
 ];
 
 const BASE_PATH = '/pages/artwork/';
@@ -153,9 +156,10 @@ class ArtworkApp extends BaseApp {
         const name = imageName.startsWith(BASE_PATH) ? imageName.slice(BASE_PATH.length) : imageName;
         const modal = this.ensureModal();
         const img = modal.querySelector('img');
-        this.currentImage = name;
         this.setArtworkInUrl(name);
         img.src = BASE_PATH + name;
+        // A close still fading out must not hide the picture again once it has been reopened.
+        clearTimeout(this.closeTimer);
         modal.style.display = 'flex';
         requestAnimationFrame(() => { modal.style.opacity = '1'; });
     }
@@ -163,10 +167,10 @@ class ArtworkApp extends BaseApp {
     closeImage() {
         const modal = document.getElementById('artwork-image-modal');
         if (!modal) return;
-        this.currentImage = null;
         this.setArtworkInUrl(null);
         modal.style.opacity = '0';
-        setTimeout(() => { modal.style.display = 'none'; }, 300);
+        clearTimeout(this.closeTimer);
+        this.closeTimer = setTimeout(() => { modal.style.display = 'none'; }, 300);
     }
 
     /** Opens the window and the picture named in the URL, e.g. ?artwork=love.webp. */

@@ -2,7 +2,7 @@
 /**
  * Writes the static feeds from the site's own data:
  *   feeds/reflections.xml  RSS 2.0 of the reflections (notes)
- *   feeds/quotes.json      the quotes, as JSON
+ *   feeds/quotes.json      the quotes (with their type), as JSON
  * Run with `npm run feeds` after changing the reflections or quotes data.
  * Output is deterministic (no build timestamp), so the committed files only change when the data does.
  */
@@ -27,7 +27,7 @@ export function loadBrowserScripts(files) {
 export function plainText(content = '') {
     return content
         .replace(/«a:[^»]*»([\s\S]*?)«\/a»/g, '$1')
-        .replace(/«\/?i»/g, '')
+        .replace(/«\/?[iq]»/g, '')
         .replace(/^-{3,}$/gm, '')
         .replace(/[ \t]+\n/g, '\n')
         .replace(/\n{3,}/g, '\n\n')
@@ -76,14 +76,23 @@ export function buildReflectionsFeed(entries, siteUrl = SITE_URL) {
     ].join('\n');
 }
 
-/** The quotes as JSON, with a link to the quotes window for each. */
-export function buildQuotesJson(quotes, siteUrl = SITE_URL) {
+/**
+ * The quotes as JSON, with their type and a link to the quotes window for each,
+ * plus the list of types ({ id, label, count }) in the order of window.QUOTE_TYPES.
+ */
+export function buildQuotesJson(quotes, siteUrl = SITE_URL, types = []) {
     const items = quotes.map((quote) => ({
         text: quote.text,
         author: quote.author,
+        type: quote.type,
         link: `${siteUrl}?open=quotes`,
     }));
-    return `${JSON.stringify({ count: items.length, quotes: items }, null, 2)}\n`;
+    const typeList = types.map(({ id, label }) => ({
+        id,
+        label,
+        count: items.filter((item) => item.type === id).length,
+    }));
+    return `${JSON.stringify({ count: items.length, types: typeList, quotes: items }, null, 2)}\n`;
 }
 
 /** Generates both feeds from the site's data. Returns { reflections, quotes } as strings. */
@@ -95,7 +104,7 @@ export function generateFeeds(root) {
     const reflections = new win.NotesStorage().getDefaultEntries();
     return {
         reflections: buildReflectionsFeed(reflections),
-        quotes: buildQuotesJson(win.QUOTES || []),
+        quotes: buildQuotesJson(win.QUOTES || [], SITE_URL, win.QUOTE_TYPES || []),
     };
 }
 

@@ -1,4 +1,4 @@
-import { isNarrowViewport } from '../../core/env.js';
+import { isNarrowViewport, isPanelOpen, markPanelClosing } from '../../core/env.js';
 import { easternDateString } from '../../core/date.js';
 import { safeImageUrl, safeLinkUrl } from '../../core/safe-url.js';
 
@@ -308,10 +308,7 @@ class BirdPanel {
         const box = document.getElementById('bird-box');
         if (!box) return;
 
-        const isVisible = box.style.display !== 'none' &&
-            window.getComputedStyle(box).display !== 'none';
-
-        if (isVisible) this.hideBox();
+        if (isPanelOpen(box)) this.hideBox();
         else this.showBox();
     }
 
@@ -319,6 +316,9 @@ class BirdPanel {
         const box = document.getElementById('bird-box');
         if (!box) return;
 
+        // A close still fading out must not hide the panel again once it has been reopened.
+        clearTimeout(this.hideTimer);
+        markPanelClosing(box, false);
         const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
         box.style.display = 'block';
         box.style.opacity = '0';
@@ -342,8 +342,11 @@ class BirdPanel {
         const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
         box.style.opacity = '0';
         box.style.transform = center + 'translateY(-10px) scale(0.95)';
-        setTimeout(() => {
+        markPanelClosing(box, true);
+        clearTimeout(this.hideTimer);
+        this.hideTimer = setTimeout(() => {
             box.style.display = 'none';
+            markPanelClosing(box, false);
         }, 400);
     }
 

@@ -1,4 +1,4 @@
-import { isNarrowViewport } from '../../core/env.js';
+import { isNarrowViewport, isPanelOpen, markPanelClosing } from '../../core/env.js';
 
 /**
  * Chess.com Daily Panel – fetches daily puzzle via API and renders board (no iframe)
@@ -12,7 +12,8 @@ const PIECE_SYMBOLS = {
 class ChessPanel {
   constructor() {
     this.boxId = 'chess-box';
-    this.apiUrl = window.Env?.isLocalhost() ? 'https://api.chess.com/pub/puzzle' : '/api/chess';
+    // Always the proxy (the dev server runs api/ too): chess.com sends no CORS header to localhost.
+    this.apiUrl = '/api/chess';
     this.els = {};
     this.init();
   }
@@ -111,7 +112,15 @@ class ChessPanel {
     if (err) err.style.display = 'block';
   }
 
-  async loadPuzzle() {
+  /** Loads the puzzle; a call while one is already loading shares it instead of fetching again. */
+  loadPuzzle() {
+    if (!this.loading) {
+      this.loading = this.fetchAndRender().finally(() => { this.loading = null; });
+    }
+    return this.loading;
+  }
+
+  async fetchAndRender() {
     const { wrap, content } = this.els;
     if (!wrap || !content) return;
 
@@ -139,14 +148,16 @@ class ChessPanel {
   toggleVisibility() {
     const box = this.els.box;
     if (!box) return;
-    const visible = box.style.display !== 'none' && window.getComputedStyle(box).display !== 'none';
-    visible ? this.hideBox() : this.showBox();
+    isPanelOpen(box) ? this.hideBox() : this.showBox();
   }
 
   showBox() {
     const box = this.els.box;
     if (!box) return;
     if (!this.els.wrap || !this.els.wrap.childElementCount) this.loadPuzzle();
+    // A close still fading out must not hide the panel again once it has been reopened.
+    clearTimeout(this.hideTimer);
+    markPanelClosing(box, false);
     const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
     box.style.display = 'block';
     box.style.opacity = '0';
@@ -165,7 +176,9 @@ class ChessPanel {
     const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
     box.style.opacity = '0';
     box.style.transform = center + 'translateY(-10px) scale(0.95)';
-    setTimeout(() => { box.style.display = 'none'; }, 400);
+    markPanelClosing(box, true);
+    clearTimeout(this.hideTimer);
+    this.hideTimer = setTimeout(() => { box.style.display = 'none'; markPanelClosing(box, false); }, 400);
   }
 }
 

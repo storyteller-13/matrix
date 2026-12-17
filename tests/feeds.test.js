@@ -15,6 +15,10 @@ describe('feeds', () => {
         expect(text).toBe('hello there, friend');
     });
 
+    it('drops the headline card marker from feed text', () => {
+        expect(plainText('«q»news: you too can have a matrix!«/q»')).toBe('news: you too can have a matrix!');
+    });
+
     it('builds RSS items newest first, escaped, with deep links and no invalid dates', () => {
         const xml = buildReflectionsFeed([
             { id: 'old', title: 'Tom & Jerry', date: '2026-01-01T12:00:00Z', content: 'a <b>' },
@@ -31,6 +35,21 @@ describe('feeds', () => {
         const parsed = JSON.parse(buildQuotesJson([{ text: 'hi', author: 'x' }], 'https://example.test/'));
         expect(parsed.count).toBe(1);
         expect(parsed.quotes[0].link).toBe('https://example.test/?open=quotes');
+        expect(parsed.types).toEqual([]);
+    });
+
+    it('keeps each quote\'s type and counts the quotes of every type', () => {
+        const parsed = JSON.parse(buildQuotesJson(
+            [{ text: 'a', author: 'x', type: 'science' }, { text: 'b', author: 'y', type: 'science' }, { text: 'c', author: 'z', type: 'friends' }],
+            'https://example.test/',
+            [{ id: 'science', label: 'science' }, { id: 'politics', label: 'politics' }, { id: 'friends', label: 'friends' }],
+        ));
+        expect(parsed.quotes[0].type).toBe('science');
+        expect(parsed.types).toEqual([
+            { id: 'science', label: 'science', count: 2 },
+            { id: 'politics', label: 'politics', count: 0 },
+            { id: 'friends', label: 'friends', count: 1 },
+        ]);
     });
 
     it('committed feeds match the site data (run `npm run feeds` after changing it)', () => {

@@ -187,8 +187,8 @@ const GUIDE_BERLIN = {
             places: [
                 { title: 'dark matter' },
                 { title: 'jewish museum' },
-                { title: 'alte museum' },
-                { title: 'alte gallery' },
+                { title: 'altes museum' },
+                { title: 'alte nationalgalerie' },
                 { title: 'bode museum' },
                 { title: 'gemäldegalerie' },
                 { title: 'hamburger bahnhof' },

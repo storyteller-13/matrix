@@ -32,6 +32,22 @@ function shouldAutoOpenDesktopPanels() {
     return !isConstrainedDevice();
 }
 
+/**
+ * Daily panels fade out for a moment before they are hidden. While a panel is fading out it is marked
+ * `data-closing`, and it counts as closed: clicking its opener again then reopens it instead of closing it twice.
+ */
+export function markPanelClosing(box, closing) {
+    if (!box) return;
+    if (closing) box.dataset.closing = 'true';
+    else delete box.dataset.closing;
+}
+
+/** True when the panel is on screen and not fading out (`data-closing` or the `is-closing` class). */
+export function isPanelOpen(box) {
+    return Boolean(box) && box.style.display !== 'none' && window.getComputedStyle(box).display !== 'none' &&
+        box.dataset.closing !== 'true' && !box.classList.contains('is-closing');
+}
+
 window.Env = {
     isLocalhost,
     getApiBase,
@@ -40,4 +56,6 @@ window.Env = {
     isCoarsePointer,
     isConstrainedDevice,
     shouldAutoOpenDesktopPanels,
+    isPanelOpen,
+    markPanelClosing,
 };

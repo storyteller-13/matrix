@@ -621,6 +621,8 @@ const TODAY_PANEL_BY_ACTION = {
     openFlowerWindow: 'flower-box',
     openHumorWindow: 'humor-box',
     openApodWindow: 'apod-box',
+    openTarotWindow: 'tarot-box',
+    openLoveWindow: 'love-box',
     openSoundtrack: 'music-player',
 };
 const TODAY_PANEL_SELECTOR = Object.values(TODAY_PANEL_BY_ACTION).map((name) => `.${name}`).join(', ');

@@ -36,7 +36,7 @@ const SMILE_TOP_10_2026 = {
 window.SMILE_TOP_10_2026 = SMILE_TOP_10_2026;
 
 /**
- * 13 things i love about san francisco (holidays 2026) – ranked, first item first. Items still to be added.
+ * 13 things i love about san francisco (holidays 2026) – ranked, first item first.
  */
 const SF_13_THINGS = {
     title: '13 things i love about san francisco (holidays 2026)',
@@ -51,7 +51,7 @@ const SF_13_THINGS = {
                     { title: 'the local music scene; the skateboarding culture; the colorful murals and street art; all that energy' },
                     { title: 'the fact that the weather is so similar to my hometown; perfect for focus mode (plus the microclimates)' },
                     { title: 'karl the fog and the golden gate from every side' },
-                    { title: 'sunset + picnic at the dolores park, golden gate park, all the parks and secret spots' },
+                    { title: 'sunset + picnic at dolores park, golden gate park, all the parks and secret spots' },
                     { title: 'a hike to twin peaks and the view of the city from there' },
                     { title: 'haight-ashbury’s stores and counterculture history (and the anarchist bookstore)' },
                     { title: 'discovering a perfect new café and getting that delicious, fresh latte' },

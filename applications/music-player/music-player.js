@@ -1,4 +1,4 @@
-import { isNarrowViewport } from '../../core/env.js';
+import { isNarrowViewport, isPanelOpen, markPanelClosing } from '../../core/env.js';
 import { readStorage, writeStorage } from '../../core/storage.js';
 
 /**
@@ -166,7 +166,7 @@ class MusicPlayer {
         this.updateSoundtrackTitle();
 
         const musicPlayer = document.getElementById(this.selectors.player);
-        if (musicPlayer && (musicPlayer.style.display === 'none' || window.getComputedStyle(musicPlayer).display === 'none')) {
+        if (musicPlayer && !isPanelOpen(musicPlayer)) {
             this.showPlayer(musicPlayer);
         }
     }
@@ -315,7 +315,9 @@ class MusicPlayer {
             const parent = youtubeElement.parentNode;
             const newDiv = document.createElement('div');
             newDiv.id = this.selectors.youtube;
-            newDiv.style.display = youtubeElement.style.display;
+            // A class, not an inline style: the IFrame API copies every attribute onto its iframe
+            // with setAttribute, and the CSP blocks a copied style attribute.
+            newDiv.className = 'music-youtube';
             parent.replaceChild(newDiv, youtubeElement);
         }
 
@@ -370,7 +372,16 @@ class MusicPlayer {
 
         // 2: invalid id, 100: not found, 101/150: embedding disabled
         if (errorCode === 2 || errorCode === 100 || errorCode === 101 || errorCode === 150) {
-            setTimeout(() => {
+            // Skip to the next song, but only once through the mixtape: when none of its songs can
+            // play, stop instead of skipping forever. A song that plays resets the count.
+            this.failedSongs = (this.failedSongs || 0) + 1;
+            clearTimeout(this.skipTimer);
+            if (this.failedSongs >= this.songs.length) {
+                this.failedSongs = 0;
+                this.stopPlayback();
+                return;
+            }
+            this.skipTimer = setTimeout(() => {
                 this.playNextSong(true);
             }, 1000);
         }
@@ -383,6 +394,7 @@ class MusicPlayer {
         const musicPlayer = document.getElementById(this.selectors.player);
 
         if (event.data === YT.PlayerState.PLAYING) {
+            this.failedSongs = 0;
             if (musicToggle) musicToggle.classList.add('playing');
             if (musicPlayer) musicPlayer.classList.add('playing');
         } else if (event.data === YT.PlayerState.PAUSED) {
@@ -603,10 +615,7 @@ class MusicPlayer {
         const musicPlayer = document.getElementById(this.selectors.player);
         if (!musicPlayer) return;
 
-        const isVisible = musicPlayer.style.display !== 'none' &&
-                         window.getComputedStyle(musicPlayer).display !== 'none';
-
-        if (isVisible) {
+        if (isPanelOpen(musicPlayer)) {
             this.hidePlayer(musicPlayer);
         } else {
             this.showPlayer(musicPlayer);
@@ -617,12 +626,18 @@ class MusicPlayer {
         const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
         element.style.opacity = '0';
         element.style.transform = center + 'translateY(-10px) scale(0.95)';
-        setTimeout(() => {
+        markPanelClosing(element, true);
+        clearTimeout(this.hideTimer);
+        this.hideTimer = setTimeout(() => {
             element.style.display = 'none';
+            markPanelClosing(element, false);
         }, 400);
     }
 
     showPlayer(element) {
+        // A close still fading out must not hide the player again once it has been reopened.
+        clearTimeout(this.hideTimer);
+        markPanelClosing(element, false);
         this.ensureYouTubeAPI();
         const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
         element.style.display = 'flex';
@@ -851,7 +866,6 @@ class MusicPlayer {
 // Expose class constructor for testing
 window.MusicPlayerClass = MusicPlayer;
 
-window.openMusicWindow = () => window.MusicPlayer?.toggleVisibility();
 window.openSoundtrack = (id) => window.MusicPlayer?.openSoundtrack(id);
 
 // Initialize when DOM is ready

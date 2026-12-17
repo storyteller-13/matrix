@@ -75,10 +75,14 @@ describe('NotesStorage', () => {
         expect(entry.folder).toBeNull();
     });
 
-    it('assigns all existing notes to the 2026 brazil folder', () => {
+    it('files the matrix note under 2027 san francisco and the rest under 2026 brazil', () => {
         const entries = new window.NotesStorage().load();
-        expect(entries.length).toBe(5);
-        expect(entries.every(entry => entry.folder === '2026 brazil')).toBe(true);
+        expect(entries.length).toBe(6);
+        const matrix = entries.find(entry => entry.id === 'story-december-2026-matrix');
+        expect(matrix.title).toBe('are you ready to enter it?');
+        expect(matrix.folder).toBe('2027 san francisco');
+        expect(matrix.createdAt).toBe('2026-12-25T12:00:00-07:00');
+        expect(entries.filter(entry => entry !== matrix).every(entry => entry.folder === '2026 brazil')).toBe(true);
     });
 
     it('formatDate uses translated weekday names when I18n is present', () => {

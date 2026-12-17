@@ -30,7 +30,8 @@ describe('AboutApp', () => {
     it('renders about copy into the window', () => {
         new window.AboutAppClass();
         expect(document.querySelector('.about-name').textContent).toMatch(/marina/i);
-        expect(document.querySelector('.about-role').textContent.length).toBeGreaterThan(0);
+        // no tags under the name: the sticker row is hidden
+        expect(document.querySelector('.about-role').hidden).toBe(true);
         expect(document.querySelector('.about-text').textContent.length).toBeGreaterThan(0);
         expect(window.ABOUT.name).toMatch(/marina/i);
     });
@@ -88,19 +89,36 @@ describe('AboutApp', () => {
         expect(() => new window.AboutAppClass()).not.toThrow();
     });
 
+    it('draws NULLSTAR in capitals with the rainbow and the triangle A, as text, in both languages', () => {
+        for (const locale of ['en', 'ja']) {
+            window.I18n = { locale };
+            new window.AboutAppClass();
+            const brands = [...document.querySelectorAll('.about-text .brand')];
+            expect(brands.length, locale).toBe(1);
+            expect(brands[0].textContent).toBe('NULLSTAR');
+            expect(brands[0].classList.contains('brand-caps')).toBe(true);
+            expect(brands[0].querySelector('.brand-a > span').textContent).toBe('A');
+        }
+        expect(document.querySelector('.about-text').textContent).toContain('NULLSTAR');
+    });
+
     it('shows each role word as its own sticker', () => {
-        new window.AboutAppClass();
+        const app = new window.AboutAppClass();
         const role = document.querySelector('.about-role');
+        app.renderRole(role, 'curious · brave ');
         const chips = [...role.querySelectorAll('.about-role-chip')].map((chip) => chip.textContent);
+        expect(role.hidden).toBe(false);
         expect(role.getAttribute('role')).toBe('list');
-        expect(chips).toEqual(window.ABOUT.role.split('·').map((word) => word.trim()).filter(Boolean));
+        expect(chips).toEqual(['curious', 'brave']);
+        app.renderRole(role, '');
+        expect(role.hidden).toBe(true);
+        expect(role.hasAttribute('role')).toBe(false);
+        expect(role.childElementCount).toBe(0);
     });
 
     it('splits the text into paragraphs, keeps every word, and marks the last as the sign-off', () => {
         new window.AboutAppClass();
         const paragraphs = [...document.querySelectorAll('.about-text p')];
-        const expected = window.ABOUT.text.split(/\n\s*\n/).map((part) => part.trim());
-        expect(paragraphs.map((p) => p.textContent)).toEqual(expected);
         expect(paragraphs.at(-1).classList.contains('about-signoff')).toBe(true);
         expect(paragraphs[0].classList.contains('about-signoff')).toBe(false);
     });

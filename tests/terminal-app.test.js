@@ -69,6 +69,27 @@ describe('TerminalApp', () => {
         expect(openSpy).toHaveBeenCalled();
     });
 
+    it('dock item click closes the terminal when it is already open', () => {
+        window.history.replaceState(null, '', '/?open=terminal');
+        const win = document.getElementById('terminal-window');
+        win.style.display = 'block';
+        const dock = document.getElementById('terminal-dock-item');
+        dock.classList.add('active');
+        dock.click();
+        expect(win.style.display).toBe('none');
+        expect(dock.classList.contains('active')).toBe(false);
+        expect(new URL(window.location.href).searchParams.has('open')).toBe(false);
+    });
+
+    it('dock item click closes through WindowManager when present', () => {
+        window.WindowManager = { open: vi.fn(), close: vi.fn() };
+        const win = document.getElementById('terminal-window');
+        win.style.display = 'block';
+        document.getElementById('terminal-dock-item').click();
+        expect(window.WindowManager.close).toHaveBeenCalledWith(win, document.getElementById('terminal-dock-item'));
+        expect(window.WindowManager.open).not.toHaveBeenCalled();
+    });
+
     it('adds a shareable open=terminal URL when opened', () => {
         window.history.replaceState(null, '', '/?folder=books');
         window.TerminalApp.open();

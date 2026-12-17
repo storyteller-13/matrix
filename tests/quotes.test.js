@@ -66,6 +66,28 @@ describe('QuotesPanel', () => {
         expect(document.getElementById('quotes-box').style.display).toBe('block');
     });
 
+    it('stays open when reopened while its close is still fading out', () => {
+        vi.useFakeTimers();
+        vi.stubGlobal('requestAnimationFrame', (cb) => cb());
+        const panel = new window.QuotesPanelClass();
+        panel.showBox();
+        panel.hideBox();
+        panel.showBox();
+        vi.advanceTimersByTime(400);
+        expect(document.getElementById('quotes-box').style.display).not.toBe('none');
+    });
+
+    it('reopens when its opener is clicked again while its close is still fading out', () => {
+        vi.useFakeTimers();
+        vi.stubGlobal('requestAnimationFrame', (cb) => cb());
+        const panel = new window.QuotesPanelClass();
+        panel.showBox();
+        panel.hideBox();
+        panel.toggleVisibility();
+        vi.advanceTimersByTime(400);
+        expect(document.getElementById('quotes-box').style.display).not.toBe('none');
+    });
+
     it('openQuotesWindow toggles the panel', () => {
         const panel = new window.QuotesPanelClass();
         window.QuotesPanel = panel;
@@ -82,7 +104,7 @@ describe('QuotesPanel', () => {
     it('returns a fallback quote when the list is empty', () => {
         const panel = new window.QuotesPanelClass();
         panel.quotes = [];
-        expect(panel.getRandomQuote()).toEqual({ text: 'No quotes loaded.', author: '' });
+        expect(panel.getRandomQuote()).toEqual({ text: 'no quotes loaded', author: '' });
         panel.displayQuote();
         expect(document.getElementById('quotes-quote-author').textContent).toBe('');
         window.I18n = { t: () => 'ことばがまだないよ。' };

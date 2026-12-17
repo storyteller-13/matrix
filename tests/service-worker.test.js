@@ -26,13 +26,17 @@ function createWorker(cachesApi = {}) {
     return { listeners, worker, sandbox };
 }
 
+// Fetched by link-preview crawlers, never by the page: no need to precache it.
+const NOT_RUNTIME = new Set(['/assets/og-image.png']);
+
 describe('service worker', () => {
     it('precaches every local runtime asset and no APIs', () => {
         const required = ['core', 'applications', 'styles', 'assets', 'pages'].flatMap((directory) => {
             const absolute = join(root, directory);
             return readdirSync(absolute, { recursive: true })
                 .filter((file) => /\.(js|css|svg|jpe?g|png|webp)$/i.test(file))
-                .map((file) => `/${directory}/${file}`);
+                .map((file) => `/${directory}/${file}`)
+                .filter((path) => !NOT_RUNTIME.has(path));
         });
 
         for (const path of required) expect(appShell, `Precache missing ${path}`).toContain(path);
@@ -134,6 +138,6 @@ describe('service worker', () => {
     });
 
     it('uses a new cache name so the previous cache is removed on activate', () => {
-        expect(source).toMatch(/CACHE_NAME = 'matrix-shell-v11'/);
+        expect(source).toMatch(/CACHE_NAME = 'matrix-shell-v15'/);
     });
 });

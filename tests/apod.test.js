@@ -158,7 +158,7 @@ describe('APODPanel', () => {
         global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({}) });
         const panel = new window.APODPanelClass();
         await panel.loadAPOD();
-        expect(document.querySelector('#apod-box-image-container .apod-error').innerHTML).toMatch(/loading/i);
+        expect(document.querySelector('#apod-box-image-container .apod-error').innerHTML).toMatch(/unable to load/i);
     });
 
     it('falls back to stale cache after a failed fetch', async () => {
@@ -192,12 +192,32 @@ describe('APODPanel', () => {
         expect(data.url).toContain('ok.jpg');
     });
 
-    it('buildApiUrl uses the proxy base when present', () => {
+    it('buildApiUrl always goes through the /api/apod proxy, on localhost too', () => {
         const panel = new window.APODPanelClass();
-        panel.apiBase = '/api/apod';
+        expect(panel.apiBase).toBe('/api/apod');
         expect(panel.buildApiUrl('2026-01-01')).toBe('/api/apod?date=2026-01-01');
-        panel.apiBase = null;
-        expect(panel.buildApiUrl('2026-01-01')).toContain('api.nasa.gov');
+        expect(panel.buildApiUrl('2026-01-01')).not.toContain('DEMO_KEY');
+    });
+
+    it('a failed fetch with nothing cached replaces "loading..." with an error, not a spinner', async () => {
+        document.body.innerHTML = '<div id="apod-box-image-container"><div class="apod-loading">loading...</div></div>';
+        localStorage.removeItem('apod_cache');
+        vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))));
+        const panel = new window.APODPanelClass();
+        await panel.loadAPOD();
+        const error = document.querySelector('#apod-box-image-container .apod-error');
+        expect(error.textContent).toBe("(unable to load today's universe)");
+        expect(document.querySelector('.apod-loading')).toBeNull();
+        vi.unstubAllGlobals();
+    });
+
+    it('the error text comes from apod.error when the translation table has it', () => {
+        document.body.innerHTML = '<div id="apod-box-image-container"></div>';
+        window.I18n = { has: (key) => key === 'apod.error', t: () => '（きょうのうちゅうをよみこめませんでした）' };
+        const panel = new window.APODPanelClass();
+        panel.showError();
+        expect(document.querySelector('.apod-error').textContent).toBe('（きょうのうちゅうをよみこめませんでした）');
+        window.I18n = undefined;
     });
 
     it('image click, close buttons, backdrop, and Escape wire up', () => {
@@ -234,6 +254,28 @@ describe('APODPanel', () => {
         expect(document.getElementById('apod-box').style.display).toBe('block');
     });
 
+    it('stays open when reopened while its close is still fading out', () => {
+        vi.useFakeTimers();
+        vi.stubGlobal('requestAnimationFrame', (cb) => cb());
+        const panel = new window.APODPanelClass();
+        panel.showBox({ reload: false });
+        panel.hideBox();
+        panel.showBox({ reload: false });
+        vi.advanceTimersByTime(400);
+        expect(document.getElementById('apod-box').style.display).not.toBe('none');
+    });
+
+    it('reopens when its opener is clicked again while its close is still fading out', () => {
+        vi.useFakeTimers();
+        vi.stubGlobal('requestAnimationFrame', (cb) => cb());
+        const panel = new window.APODPanelClass();
+        panel.showBox({ reload: false });
+        panel.hideBox();
+        panel.toggleVisibility();
+        vi.advanceTimersByTime(400);
+        expect(document.getElementById('apod-box').style.display).not.toBe('none');
+    });
+
     it('openApodWindow toggles the panel', () => {
         const panel = new window.APODPanelClass();
         window.APODPanel = panel;
@@ -267,7 +309,7 @@ describe('APODPanel', () => {
         const panel = new window.APODPanelClass();
         panel.displayAPOD({ url: 'https://assets.science.nasa.gov/x.jpg' });
         const img = document.querySelector('#apod-box-image-container img');
-        expect(img.alt).toMatch(/astronomical/i);
+        expect(img.alt).toMatch(/astronomy/i);
         img.onerror();
         expect(document.querySelector('.apod-error')).toBeTruthy();
         expect(() => panel.displayAPOD({ url: 'https://assets.science.nasa.gov/x.jpg' })).not.toThrow();
@@ -358,7 +400,7 @@ describe('APODPanel', () => {
         expect(document.getElementById('apod-title').textContent).toBe('きょうのてんたいしゃしん');
         document.dispatchEvent(new CustomEvent('localechange'));
         expect(panel.lastData.url).toBe('https://assets.science.nasa.gov/x.jpg');
-        panel.showError();
+        panel.showError('よみこみちゅう...');
         expect(document.querySelector('.apod-error').textContent).toBe('よみこみちゅう...');
         window.I18n = undefined;
     });

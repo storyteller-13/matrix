@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { ascendant, buildChart, houseOf, localSiderealDegrees, longitudeOf, SIGN_ORDER, spreadPlanets, toPoint, wholeSignHouses } from '../applications/sky/sky-chart.js';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ascendant, buildChart, localSiderealDegrees, longitudeOf, SIGN_ORDER, spreadPlanets, toPoint, wholeSignHouses } from '../applications/sky/sky-chart.js';
 
 describe('sky chart maths and SVG', () => {
     it('computes the horizon at the equator and San Francisco', () => {
@@ -13,7 +16,6 @@ describe('sky chart maths and SVG', () => {
     it('maps signs, houses and chart coordinates', () => {
         expect(wholeSignHouses(95)[0]).toEqual({ house: 1, sign: 'cancer', startLon: 90 });
         expect(wholeSignHouses(95)[11].sign).toBe('gemini');
-        expect(houseOf(5, 95)).toBe(10);
         expect(longitudeOf({ sign: 'TaUrUs', degree: 3 })).toBe(33);
         for (const entry of [{ sign: '<img src=x onerror=alert(1)>', degree: 3 }, { sign: 'aries', degree: 30 }, { sign: 'aries', degree: -1 }, { sign: 'aries', degree: NaN }, { sign: 'aries', degree: '7' }]) expect(longitudeOf(entry)).toBeNull();
         expect(toPoint(120, 120, 100, 150)).toEqual({ x: 50, y: 150 });
@@ -35,7 +37,14 @@ describe('sky chart maths and SVG', () => {
         expect(SIGN_ORDER).toHaveLength(12);
         expect(chart.querySelectorAll('.sky-chart-planet-bubble')).toHaveLength(1);
         expect(chart.querySelector('.sky-chart-asc-pill rect')).not.toBeNull();
-        expect(chart.querySelector('.sky-chart-heart')).not.toBeNull();
+        expect(chart.querySelectorAll('.sky-chart-center')).toHaveLength(1);
+        expect(chart.querySelector('.sky-chart-center').tagName).toBe('circle');
+        expect(chart.querySelector('.sky-chart-heart')).toBeNull();
+        expect(chart.querySelectorAll('.sky-chart-sign-chip')).toHaveLength(12);
+        expect(chart.querySelector('.sky-chart-sign-chip.sky-element--water')).not.toBeNull();
+        expect(chart.querySelector('.sky-chart-sparkle')).toBeNull();
+        expect(chart.querySelector('.sky-chart-planet-shine')).toBeNull();
+        expect(chart.querySelector('.sky-chart-planet').querySelectorAll('circle')).toHaveLength(1);
     });
     it('keeps the centre clear: cusps only cross the sign and house rings', () => {
         const chart = buildChart({ ascLon: 95, label: 'chart', planets: [] });
@@ -53,5 +62,17 @@ describe('sky chart maths and SVG', () => {
         expect(pills).toHaveLength(6);
         for (const [i, a] of pills.entries()) for (const b of pills.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r - 0.01);
         expect(chart.querySelectorAll('.sky-chart-planet-leader')).toHaveLength(6);
+    });
+    it('styles the wheel plainly: gray signs, a centre dot, no heartbeat or sparkles, a bold asc line', () => {
+        const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'styles/sky-chart.css'), 'utf8');
+        expect(css).not.toMatch(/sparkle|heart|shine/);
+        const list = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'styles/tray-boxes-sky-calendar.css'), 'utf8');
+        expect(list).toMatch(/\.sky-planet-glyph \{[^}]*background: var\(--bubble\);/);
+        expect(list).not.toMatch(/\.sky-planet-glyph \{[^}]*radial-gradient/);
+        expect(css).toMatch(/\.sky-chart \.sky-chart-sign\.sky-chart-sign \{ fill:#978089; \}/);
+        expect(css).toMatch(/\.sky-chart \.sky-chart-center \{ fill:/);
+        expect(css).toMatch(/\.sky-chart-asc \{[^}]*font-weight:800/);
+        expect(css).not.toMatch(/\.sky-chart \.sky-element--/);
+        expect(css).toMatch(/\.sky-chart-date \{[^}]*font-size:14px; font-weight:800;/);
     });
 });

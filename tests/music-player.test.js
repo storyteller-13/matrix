@@ -85,16 +85,16 @@ describe('MusicPlayer', () => {
     it('exposes MusicPlayerClass and MusicPlayer on window', () => {
         expect(window.MusicPlayerClass).toBeDefined();
         expect(window.MusicPlayer).toBeDefined();
-        expect(typeof window.openMusicWindow).toBe('function');
+        expect(typeof window.openSoundtrack).toBe('function');
     });
 
-    it('openMusicWindow toggles the player', () => {
+    it('toggleVisibility toggles the player', () => {
         const player = window.MusicPlayer;
         const el = document.getElementById('music-player');
         el.style.display = 'none';
-        window.openMusicWindow();
+        player.toggleVisibility();
         expect(el.style.display).toBe('flex');
-        window.openMusicWindow();
+        player.toggleVisibility();
         // hidePlayer uses a timeout; just ensure toggleVisibility was invoked
         expect(player).toBeDefined();
     });
@@ -324,6 +324,36 @@ describe('MusicPlayer', () => {
         expect(nextSpy).not.toHaveBeenCalled();
     });
 
+    it('stops after one pass when no song in the mixtape can play, and counts again after a song plays', () => {
+        vi.useFakeTimers();
+        const player = new window.MusicPlayerClass();
+        player.player = new FakePlayer('music-youtube', {});
+        player.isReady = true;
+        player.songs = [{ id: 'a', title: 'a' }, { id: 'b', title: 'b' }, { id: 'c', title: 'c' }];
+        player.currentSongIndex = 0;
+        const nextSpy = vi.spyOn(player, 'playNextSong');
+        // Every song fails to embed: each error skips to the next song until all three have been tried.
+        for (let i = 0; i < 3; i += 1) {
+            player.handlePlayerError({ data: 150 });
+            vi.advanceTimersByTime(1000);
+        }
+        expect(nextSpy).toHaveBeenCalledTimes(2);
+        expect(player.player.stopVideo).toHaveBeenCalled();
+        expect(document.getElementById('music-toggle').classList.contains('playing')).toBe(false);
+        vi.advanceTimersByTime(60000);
+        expect(nextSpy).toHaveBeenCalledTimes(2);
+
+        // A song that plays resets the count, so a later broken song is still skipped.
+        nextSpy.mockClear();
+        player.handlePlayerError({ data: 150 });
+        player.onStateChange({ data: YT_STATES.PLAYING });
+        vi.advanceTimersByTime(1000);
+        player.handlePlayerError({ data: 150 });
+        player.handlePlayerError({ data: 150 });
+        vi.advanceTimersByTime(1000);
+        expect(nextSpy).toHaveBeenCalledTimes(2);
+    });
+
     it('toggleVisibility hides then shows the player', () => {
         vi.useFakeTimers();
         const player = new window.MusicPlayerClass();
@@ -333,6 +363,28 @@ describe('MusicPlayer', () => {
         vi.advanceTimersByTime(400);
         expect(el.style.display).toBe('none');
         player.toggleVisibility();
+        expect(el.style.display).toBe('flex');
+    });
+
+    it('stays open when reopened while its close is still fading out', () => {
+        vi.useFakeTimers();
+        const player = new window.MusicPlayerClass();
+        const el = document.getElementById('music-player');
+        player.showPlayer(el);
+        player.hidePlayer(el);
+        player.showPlayer(el);
+        vi.advanceTimersByTime(400);
+        expect(el.style.display).toBe('flex');
+    });
+
+    it('reopens when its opener is clicked again while its close is still fading out', () => {
+        vi.useFakeTimers();
+        const player = new window.MusicPlayerClass();
+        const el = document.getElementById('music-player');
+        player.showPlayer(el);
+        player.hidePlayer(el);
+        player.toggleVisibility();
+        vi.advanceTimersByTime(400);
         expect(el.style.display).toBe('flex');
     });
 
@@ -352,7 +404,11 @@ describe('MusicPlayer', () => {
             </div>
         `;
         const player = new window.MusicPlayerClass();
-        expect(document.getElementById('music-youtube').tagName).toBe('DIV');
+        const replaced = document.getElementById('music-youtube');
+        expect(replaced.tagName).toBe('DIV');
+        // Hidden by class, not inline style: the IFrame API copies attributes and the CSP blocks style="".
+        expect(replaced.className).toBe('music-youtube');
+        expect(replaced.hasAttribute('style')).toBe(false);
         expect(player.player).toBeTruthy();
     });
 

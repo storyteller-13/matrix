@@ -40,3 +40,8 @@ test-results/
 
 # Python bytecode (scripts/dev-server.py)
 __pycache__/
+Claude*
+CLAUDE*
+
+# Private notes: ideas for future posts
+FUTURE_POSTS/

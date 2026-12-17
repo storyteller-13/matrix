@@ -288,7 +288,7 @@
     max-width: 660px;
     margin: 0 auto;
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 650;
     line-height: 1.8;
     letter-spacing: 0.005em;
     color: #8E5B7E;
@@ -344,12 +344,30 @@
     background: linear-gradient(90deg, rgba(232, 121, 169, 0.5), transparent);
 }
 
+/* A postscript framed by dashes ("ps: …"): the section look, slightly smaller. */
+#notes-letter-window .letter-section.letter-ps {
+    font-size: 1em;
+}
+
 /* The brand name stays in capitals even though the page body is lowercased. */
 #notes-letter-window .brand-caps {
     text-transform: none;
 }
 
+/* The letter is pale pink paper: the NULLSTAR rainbow a little deeper than the pastels, so it still reads. */
+#notes-letter-window .brand {
+    --brand-l: 68%;
+}
+
 /* Epigraphs (several lines framed by dashes, e.g. a quote and its author): a soft quote card. */
+#notes-letter-window .letter-epigraph.letter-headline {
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-align: center;
+}
+
 #notes-letter-window .letter-epigraph {
     display: block;
     position: relative;
@@ -369,6 +387,11 @@
 
 #notes-letter-window .letter-text > .letter-section:first-child {
     margin-top: 0.4em;
+}
+
+/* A closing ps or section needs no gap under it: the letter ends there. */
+#notes-letter-window .letter-text > .letter-section:last-child {
+    margin-bottom: 0.4em;
 }
 
 /* ASCII art keeps its smaller monospace grid so it still lines up. */

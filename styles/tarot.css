@@ -266,7 +266,7 @@
 
 .tarot-name {
     margin: 0;
-    color: var(--secondary-light);
+    color: #B8336F; /* deeper than --secondary-light, for 4.5:1 on the panel */
     font-family: inherit;
     font-weight: 800;
     font-size: 14px;
@@ -279,11 +279,31 @@
 
 .tarot-kind {
     margin: 0;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--text-muted);
+    color: #7A6270; /* --text-muted, deepened for 4.5:1 at this size */
+}
+
+/* The zodiac glyph of a major: a symbol font, so it is drawn as text in the line's colour, not as an emoji */
+.tarot-sign {
+    font-family: 'Noto Sans Symbols', 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', sans-serif;
+    font-size: 1.25em;
+    font-weight: 400;
+    line-height: 1;
+}
+
+/* The element's alchemical triangle, in the kind line's colour */
+.tarot-element {
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.2em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
 }
 
 /* Pros and cons: two short lists, marked + and − (the lists carry "pros"/"cons" as their aria-label) */

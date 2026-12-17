@@ -23,7 +23,7 @@ function makeFakeStorage(initial = {}) {
 const toggleDom = () => `
     <button type="button" id="locale-toggle" class="locale-toggle"></button>
     <span data-i18n="menu.whoIAm">who i am</span>
-    <span data-i18n="todo.itemsLeft" data-i18n-count="3">3 items left</span>
+    <span data-i18n="todo.itemsLeft" data-i18n-count="3">3 items</span>
     <a data-i18n-title="tray.wisdom" title="today's wisdom">wisdom</a>
     <button data-i18n-aria-label="panel.close" aria-label="Close">x</button>
 `;
@@ -57,13 +57,13 @@ describe('I18n', () => {
     it('translates keys, interpolates vars, and falls back to english then the key', () => {
         const i18n = new window.I18nClass();
         expect(i18n.t('menu.whoIAm')).toBe('who i am');
-        expect(i18n.t('todo.itemsLeft', { count: 2 })).toBe('2 items left');
-        expect(i18n.t('todo.itemsLeft', { count: 0 })).toBe('0 items left');
-        expect(i18n.t('todo.itemsLeft')).toBe('{count} items left');
+        expect(i18n.t('todo.itemsLeft', { count: 2 })).toBe('2 items');
+        expect(i18n.t('todo.itemsLeft', { count: 0 })).toBe('0 items');
+        expect(i18n.t('todo.itemsLeft')).toBe('{count} items');
         expect(i18n.t('missing.key')).toBe('missing.key');
         i18n.locale = 'ja';
         expect(i18n.t('menu.whoIAm')).toBe('わたし');
-        expect(i18n.t('todo.itemLeft', { count: 1 })).toBe('のこり1こ');
+        expect(i18n.t('todo.itemLeft', { count: 1 })).toBe('1こ');
         i18n.locale = 'xx';
         expect(i18n.t('menu.whoIAm')).toBe('who i am');
         expect(i18n.has('menu.whoIAm')).toBe(true);
@@ -93,7 +93,7 @@ describe('I18n', () => {
         expect(document.documentElement.classList.contains('locale-ja')).toBe(true);
         expect(document.title).toBe('マリーナ・フォン・シュタインキルヒのマトリックス');
         expect(document.querySelector('[data-i18n="menu.whoIAm"]').textContent).toBe('わたし');
-        expect(document.querySelector('[data-i18n="todo.itemsLeft"]').textContent).toBe('のこり3こ');
+        expect(document.querySelector('[data-i18n="todo.itemsLeft"]').textContent).toBe('3こ');
         expect(document.querySelector('[data-i18n-title]').getAttribute('title')).toBe('きょうのちえ');
         expect(document.querySelector('[data-i18n-aria-label]').getAttribute('aria-label')).toBe('とじる');
         expect(events).toEqual(['ja']);

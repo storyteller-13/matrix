@@ -63,6 +63,37 @@ describe('TodoApp', () => {
         expect(app.window.style.display).toBe('none');
     });
 
+    it('links only the «…» part of an item to its list, and opens it in place', () => {
+        const app = new window.TodoAppClass();
+        app.todos = [
+            { id: '1', text: 'catch up on «my book backlog»', completed: false, listId: 'books-backlog' },
+            { id: '2', text: 'plain «marks» dropped', completed: false },
+        ];
+        app.render();
+        const link = document.querySelector('.todo-link');
+        expect(link.textContent).toBe('my book backlog');
+        expect(link.getAttribute('href')).toBe('?list=books-backlog');
+        expect(link.parentElement.textContent).toBe('catch up on my book backlog');
+        expect(document.querySelectorAll('.todo-text')[1].textContent).toBe('plain marks dropped');
+        window.openListWindow = vi.fn();
+        link.click();
+        expect(window.openListWindow).toHaveBeenCalledWith('books-backlog');
+        delete window.openListWindow;
+    });
+
+    it('a checkbox click stays inside the list; clicks on other parts pass through', () => {
+        const app = new window.TodoAppClass();
+        app.todos = [{ id: '1', text: 'a', completed: false }];
+        app.render();
+        const outside = vi.fn();
+        document.body.addEventListener('click', outside);
+        document.querySelector('.todo-checkbox').click();
+        expect(outside).not.toHaveBeenCalled();
+        document.querySelector('.todo-item').click();
+        expect(outside).toHaveBeenCalledTimes(1);
+        document.body.removeEventListener('click', outside);
+    });
+
     it('getActiveCount returns count of non-completed todos', () => {
         const app = new window.TodoAppClass();
         app.todos = [
@@ -191,10 +222,10 @@ describe('TodoApp', () => {
         const app = new window.TodoAppClass();
         app.todos = [{ id: '1', text: 'only', completed: true, createdAt: new Date().toISOString() }];
         app.render();
-        expect(app.elements.todoCount.textContent).toBe('0 items left');
+        expect(app.elements.todoCount.textContent).toBe('0 items');
         app.todos = [{ id: '1', text: 'only', completed: false, createdAt: new Date().toISOString() }];
         app.render();
-        expect(app.elements.todoCount.textContent).toBe('1 item left');
+        expect(app.elements.todoCount.textContent).toBe('1 item');
         expect(app.elements.todoList.innerHTML).toContain('todo-item');
     });
 
@@ -210,7 +241,7 @@ describe('TodoApp', () => {
         window.I18n = {
             t(key, vars = {}) {
                 if (key === 'todo.empty') return 'まだタスクがないよ';
-                if (key === 'todo.itemLeft' || key === 'todo.itemsLeft') return `のこり${vars.count}こ`;
+                if (key === 'todo.itemLeft' || key === 'todo.itemsLeft') return `${vars.count}こ`;
                 if (key === 'todo.item.dreams') return 'ゆめを、ぜったにあきらめない';
                 return key;
             },
@@ -221,7 +252,7 @@ describe('TodoApp', () => {
         expect(app.elements.todoList.innerHTML).toContain('まだタスクがないよ');
         app.todos = [{ id: '1', text: 'x', completed: false, createdAt: new Date().toISOString() }];
         document.dispatchEvent(new CustomEvent('localechange'));
-        expect(app.elements.todoCount.textContent).toBe('のこり1こ');
+        expect(app.elements.todoCount.textContent).toBe('1こ');
     });
 
     it('todoLabel falls back to stored text when translation is missing', () => {
@@ -240,10 +271,10 @@ describe('TodoApp', () => {
             { id: '2', text: 'b', completed: false, createdAt: new Date().toISOString() },
         ];
         window.I18n.t = (key, vars = {}) => {
-            if (key === 'todo.itemsLeft') return `のこり${vars.count}こ`;
+            if (key === 'todo.itemsLeft') return `${vars.count}こ`;
             return key;
         };
         app.render();
-        expect(app.elements.todoCount.textContent).toBe('のこり2こ');
+        expect(app.elements.todoCount.textContent).toBe('2こ');
     });
 });

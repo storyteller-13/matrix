@@ -104,6 +104,7 @@ import './applications/terminal/terminal-app.js';
 import './applications/terminal/terminal-text.js';
 import './applications/terminal/terminal-core.js';
 import './applications/terminal/terminal-picture.js';
+import './applications/terminal/terminal-countdown.js';
 import './applications/terminal/terminal.js';
 
 // Cache the app shell so it can reopen without a network connection.

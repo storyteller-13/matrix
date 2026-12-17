@@ -7,7 +7,7 @@ the page is a single-page app, so most content is loaded by javascript. prefer t
 ## Feeds
 
 - [reflections (rss)](https://matrix.nullstar.fun/feeds/reflections.xml): her monthly stories, newest first, with summaries and ids
-- [quotes (json)](https://matrix.nullstar.fun/feeds/quotes.json): every quote on the quotes panel, as `{ count, quotes: [{ text, author, link }] }`
+- [quotes (json)](https://matrix.nullstar.fun/feeds/quotes.json): every quote on the quotes panel, as `{ count, types: [{ id, label, count }], quotes: [{ text, author, type, link }] }`
 
 ## Windows
 

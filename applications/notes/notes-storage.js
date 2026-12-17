@@ -85,6 +85,11 @@ class NotesStorage {
         return ['2026 brazil', '2027 san francisco'];
     }
 
+    /** Folders shown as archived: greyed out, with a dashed frame. */
+    getArchivedFolders() {
+        return ['2026 brazil'];
+    }
+
     /** Title shown in a folder's header; a folder with no title here shows its own name. */
     getFolderTitle(folder) {
         const titles = {
@@ -96,6 +101,28 @@ class NotesStorage {
 
     getDefaultEntries() {
         return [
+
+            {
+                id: 'story-december-2026-matrix',
+                folder: '2027 san francisco',
+                date: '2026-12-25T12:00:00-07:00',
+                title: 'are you ready to enter it?',
+                content: this.cleanContent(`
+«q»news news news: now you too can have a matrix!«/q»
+
+happy new year, my friend. you might be new here, but if you've been a «i»tree«/i» walking «i»the long road«/i» alongside me for years, you've witnessed the evolution of my projects over time. this one, in particular, has quite a story.
+
+it all started as my own little handmade corner of the internet. perhaps it helped make your days a little better, too, and perhaps we have connected in a deep and unique way, simply because i was sharing my inner thoughts and vulnerabilities.
+
+i, too, am curious about what makes you you, my anon friend. and for this reason, i am building something with all my heart and mind. now you can have «a:https://nullstar.games/news/mymatrix/»your own matrix«/a», shaped around your taste and what you love: your favorite books, movies and places, your own thoughts and little rituals, whatever makes you you.
+
+«a:https://mymatrix.fun/»your matrix«/a» is one of the doors into «a:https://nullstar.games/»NULLSTAR«/a»'s «a:https://nullstar.games/worlds»LOGIC-13«/a» world (and a node in the new multidimensional graph we're creating). as the world is being built, your matrix evolves with it: every monday, a new payload drops, so you can make it your own and get ready to meet friends in a magical network built for the future.
+
+-------------------------------------------------------------
+ps: this is matrix zero, and now i am also building my ever-evolving matrix «a:https://matrix.nullstar.fun/?artwork=nodev0.0001.webp»node«/a» in NULLSTAR's network. its address is secret for now, and you'll have to solve a puzzle to find me. if you solve it, we are officially internet friends.
+-------------------------------------------------------------
+`)
+            },
 
             {
                 id: 'story-december-2026',
@@ -124,15 +151,15 @@ blood family
 
 those last days i spent in curitiba with them were the best days of the last two years. i slept like a baby, i played with the cutest doggos, ate non-stop delicious homemade meals and the best kind of barbecues there are, and was spoiled, taken care of, and loved, without a single reproach for having been, for so long, the prodigal daughter.
 
-you might ask me: why didn't i talk about them before? why didn't i meet them earlier? the truth is, i was healing, and healing is an inward process. but also, after being away for so long and not having social media, i thought i had lost them. the last time we spoke was during the pandemic. then, as things started becoming chaotic in my life, i got trapped in my little world. i was also very busy, i've been working non-stop for a long time.
+you might ask me: why didn't i talk about them before? why didn't i meet them earlier? the truth is, i was healing, and healing is an inward process. but also, after being away for so long and not having social media, i thought i had lost them. the last time we spoke was during the pandemic. then, as things started becoming chaotic in my life, i got trapped in my little world. i was also very busy; i had been working non-stop for a long time.
 
 now, i was finally at a point where i could respectfully reach out and reconnect, giving them the love they deserve. i cannot describe the emotion i felt when i found their contact and received a very warm response right after writing to them, on that rainy wednesday of thanksgiving 2026. miracles are real.
 
 the patriarch in the house, uncle walter, my dad's older brother, has always been a source of wisdom and warmth in my life. his two daughters, the only cousins i have left, are a bit older than me and have always, always treated me like their beloved little sister. in their house, and together with their four dogs of all sizes and shapes (have you ever heard about «a:https://en.wikipedia.org/wiki/Fila_Brasileiro»filas«/a»?), i had the little vacation i definitely deserved.
 
-i grew up in my german grandma's georgian house, a three-story building with almost ten bedrooms at one of the most famous streets in curitiba. when i was in my pre-teens, uncle walter lived there for a little while, and he had a huge influence on my formation. first, he graduated in mechanical engineering but built a career as a programmer, most specifically a «a:https://en.wikipedia.org/wiki/COBOL»COBOL«/a» programmer, and he really loved the craft. he was the one who would bring home «a:https://www.pcmag.com/»PC magazines«/a» (and «a:https://www.dc.com/mad»MAD magazines«/a» too =p), where i first learned about (and dreamed about) silicon valley.
+i grew up in my german grandma's georgian house, a three-story building with almost ten bedrooms on one of the most famous streets in curitiba. when i was in my pre-teens, uncle walter lived there for a little while, and he had a huge influence on my formation. first, he graduated in mechanical engineering but built a career as a programmer, more specifically a «a:https://en.wikipedia.org/wiki/COBOL»COBOL«/a» programmer, and he really loved the craft. he was the one who would bring home «a:https://www.pcmag.com/»PC magazines«/a» (and «a:https://www.dc.com/mad»MAD magazines«/a» too =p), where i first learned about (and dreamed about) silicon valley.
 
-he was also a weirdo (he is an aquarius rising). uncle walter was a freemason, and my first passionate discussions about astrology were with him. he used to read tarot, and sometimes he would read the cards for me, probably as a way to subtly give me life lessons and advice. it was pretty special to do this again now, with his «a:https://choices.vonsteinkirch.com/choices/choose-your-adventure/tarot/usd/thoth-tarot/the-thoth-tarot»kabbalah-based 40-year-old deck«/a». only this time, i was the one reading for him (despite being in his 70s, his memory is still sharp enough to remember the meaning of some of the arcanas, but i was proud of knowing them all by heart).
+he was also a weirdo (he is an aquarius rising). uncle walter was a freemason, and my first passionate discussions about astrology were with him. he used to read tarot, and sometimes he would read the cards for me, probably as a way to subtly give me life lessons and advice. it was pretty special to do this again now, with his «a:https://choices.vonsteinkirch.com/choices/choose-your-adventure/tarot/usd/thoth-tarot/the-thoth-tarot»kabbalah-based 40-year-old deck«/a». only this time, i was the one reading for him (even though he is in his 70s, his memory is still sharp enough to remember the meaning of some of the arcana, but i was proud of knowing them all by heart).
 
 and even at his age, he is still coding! he showed me a handful of projects in both «a:https://en.wikipedia.org/wiki/COBOL»COBOL«/a» and Python, including one he had written recently: a rather niche, scrum/trello-based piece of software. i was impressed (no, i didn't tell him that the robots are stealing our jobs). today, i realize that uncle walter is like a second father to me, and he reminds me so much of dad. again, this reunion was a miracle, and dad is smiling down on us from above.
 
@@ -140,7 +167,7 @@ finally, man, my cousins are so cool. i could make a huge list of everything i l
 
 (perhaps here's a little hint of what the future might hold: deia is a software engineer, more OG than me and super competent. i think we should work together in the future, if i can convince her and her son to come to murica.)
 
-uncle walter kept saying how happy they were to give me the little boost i need to get back on my feet, reminding me that i have family and that i should call him whenever i needed anything, even if it's just to ask something silly. my cousins said the same, and it was amazing to remember who i am. love is one of those things that can, at the same time, show you who you are and make sure you are never quite the same again.
+uncle walter kept saying how happy they were to give me the little boost i needed to get back on my feet, reminding me that i have family and that i should call him whenever i needed anything, even if it's just to ask something silly. my cousins said the same, and it was amazing to remember who i am. love is one of those things that can, at the same time, show you who you are and make sure you are never quite the same again.
 
 ---------------
 the coming sky
@@ -154,7 +181,7 @@ next, we have jupiter turning retrograde in leo on december 12th. this is happen
 
 then, to complete the month, we have a full moon in my 6th on the evening of christmas. this feels particularly fitting as i celebrate my new day-to-day life and work ("the house of craftsmanship, practical skills, personal improvement, and the relationship between work and well-being"), which have finally come together and consolidated into a brand new chapter in my life.
 
-where are these events happening for you? do they make sense? for me, these observations are part of my never-ending empirical (and subjective) measurements, a perpetual quest to figure out what the freaking meaning of existence is. which, i don't know about you, my dear friend, is something i can never stop thinking about. and i can never stop adding different approaches, angles, and flavors to such puzzle.
+where are these events happening for you? do they make sense? for me, these observations are part of my never-ending empirical (and subjective) measurements, a perpetual quest to figure out what the freaking meaning of existence is. which, i don't know about you, my dear friend, is something i can never stop thinking about. and i can never stop adding different approaches, angles, and flavors to such a puzzle.
 
 so, here's to another year full of outliers in this endless search.
 
@@ -183,7 +210,7 @@ and i can say, without hesitation or doubt, that the person i am today is the be
 
 
 hello there, my dear anon friend, and happy friday the 13th!
-it's weird to realize that it's already november. one less year, and one more year. 
+it's weird to realize that it's already november. one less year, and one more year.
 november's post will be about taking stock of this year, reflecting on the cycles that have ended, and welcoming the new life beginning as we declare victory and look toward the days ahead.
 
 
@@ -256,8 +283,8 @@ i will cheer every day that i can still follow my dreams, that i believe we can 
 and if i can, my dear anon friend, so can you.
 
 
--------------
-pepper coffee 
+--------------
+pepper coffee
 --------------
 
 as i start this much-anticipated new chapter, take on new types of responsibilities, step into a more mature and long-awaited moment in my life, and return to being the stoic agent that is also part of my personality, the kind of outpouring above should not happen quite so frequently.
@@ -268,7 +295,7 @@ i want my future notes to be about the good things in life, the beautiful storie
 
 i want my future notes to be very positive and inspiring, reflecting who i truly am. i also want them to sometimes be just pure storytelling. in the coming months, expect these types of stories: philosophy, learnings, wisdom, life, and the future. and since friendships and «a:https://matrix.nullstar.fun/?note=friendships»human connection«/a» are main themes of «a:https://www.nullstar.games/»NULLSTAR«/a»'s mission, let me tell you a quick one.
 
-my most recent pocket friends, bruno and rodrigo, own a super cute coffee shop two blocks from my grandma's old house, and it's where i've been working for the last month. by the way, «a:https://matrix.nullstar.fun/?artwork=memories.webp»the new artwork«/a» is from my workspace, and through the window, you can see the patio of one of the campuses of the university of parana, where my dad taught me how to ride a bike and roller skate when i was a child.
+my most recent pocket friends, bruno and rodrigo, own a super cute coffee shop two blocks from my grandma's old house, and it's where i've been working for the last month. by the way, «a:https://matrix.nullstar.fun/?artwork=memories.webp»the new artwork«/a» is from my workspace, and through the window, you can see the patio of one of the campuses of the university of paraná, where my dad taught me how to ride a bike and roller skate when i was a child.
 
 rodrigo was the first one i met. on the first day, i asked if i could spend the day working there. i was focusing on my project, and i had fond memories of the place. he was absolutely kind from the very beginning. between delicious coffee, free «a:https://en.wikipedia.org/wiki/Brigadeiro»brigadeiros«/a» (a brazilian delicacy), and chats on the balcony, i learned that this guy is about to win the lottery big time. he told me about this girl he is about to marry, who lives in a very small town in the middle of the state. they own a huge piece of land by the river, and he is going to move there, build a business with her, and spend his days in the water. this is someone very young who already understands what true happiness is.
 
@@ -277,24 +304,24 @@ i met bruno a few days later. he used to work in software, and now he spends his
 between the vinyl records playing MPB (brazilian jazzy music), RHCP, the cure, classic rock, and blues; delicious snacks and caffeinated beverages; all the cute, cool, clueless left-leaning kids from the university across the street; delicious street food; and the perfect sunny-but-chilly weather (it's always «a:https://web.archive.org/web/20110410001836/http://en.wikipedia.org/wiki/User:Steinkirch»my favorite season«/a» in curitiba), i must say, i had a great and productive time. and as my days there came to an end, i'm glad i got to celebrate the good life with pockets full of spice.
 
 
------------------
-friday the 13th 
+----------------
+friday the 13th
 ----------------
 
 
 let's end today's ramblings with an uncanny new tradition, plus some of my usual metaphysical divagations.
 
-every november post will come with a special treat for you, my dear anon friend. it's called  «a:https://matrix.nullstar.fun/?folder=movies&list=zeitgeist-2026»the zeitgeist awards«/a», and it's my way of sharing my lifelong cultivated taste with you all. the tradition will involve the movies that told the story of the year and other shenanigans.
+every november post will come with a special treat for you, my dear anon friend. it's called «a:https://matrix.nullstar.fun/?folder=movies&list=zeitgeist-2026»the zeitgeist awards«/a», and it's my way of sharing my lifelong cultivated taste with you all. the tradition will involve the movies that told the story of the year and other shenanigans.
 
 this year, since youtube had a huge influence on my life and on helping me figure out what was going on, we also have «a:https://matrix.nullstar.fun/?folder=friendships/zeitgeist-awards-2026»the podcast version«/a». enjoy! and to the winners, thank you, from the bottom of my heart, for being who you are and for everything you have done for me.
 
 what's even more interesting than a spooky friday, though, is the fact that today happens to be a rather extraordinary day astrologically, and it coincides quite nicely with the theme of this note.
 
-first, we have both venus and mercury going direct, meaning yay! after some much-needed "cleaning" in those areas of life, things should start moving more smoothly and quickly again. 
+first, we have both venus and mercury going direct, meaning yay! after some much-needed "cleaning" in those areas of life, things should start moving more smoothly and quickly again.
 
 but that's not all. on top of it, we have a rather rare triple conjunction of mars, jupiter, and the south node at 25 degrees of leo. and, coincidentally, that's exactly where my sun is. the sun can sometimes represent the paternal figure in your life, while the south node is associated with past karma and letting go of unfinished business. i won't tell you what mars and jupiter represent, but let's just say the symbolism matches the current moment almost a little too perfectly.
 
-so, whether you believe in astrology or not, here's to a great release, a little cosmic housekeeping, and stepping into a wonderful new chapter. see you next month!                
+so, whether you believe in astrology or not, here's to a great release, a little cosmic housekeeping, and stepping into a wonderful new chapter. see you next month!
                 `)
             },
 
@@ -315,7 +342,7 @@ hello there, my dear old anon friend
 
 today i want to talk a bit about something i have been thinking about quite a lot lately, perhaps as a result of all my experience traveling the world and meeting people of all sorts, cultures, backgrounds, and of my meditations on the meaning of existence and the human condition.
 
-today i want to talk about why i believe friendships is one of the most important features of the abundant future we should be building. 
+today i want to talk about why i believe friendship is one of the most important features of the abundant future we should be building.
 
 but, what exactly is a friend?
 
@@ -327,16 +354,16 @@ friends come in all shapes, forms, and durations. one special case is what i cal
 
 when you travel a lot, even if you are an introvert like i am, you will notice that inevitably you end up meeting a friend who exists in your life for only a certain amount of time. almost like they come with an expiration date. and this is completely how it's supposed to be: two souls meet for a small amount of spacetime, just for the purpose of a brief connection that will change their lives forever. if destiny is real (i.e., if free will is unreal), then this type of encounter is like two roads meeting at a crossing, only to unmeet and separate, each into their own infinite.
 
-in case that has never happened to you, i assure you that, for a finite amount of time, the love you can feel for a pocket friend is worth as much as that for any lifelong friend. 
-(in case it has happened to you, do you remember how you felt during such experience?)
+in case that has never happened to you, i assure you that, for a finite amount of time, the love you can feel for a pocket friend is worth as much as that for any lifelong friend.
+(in case it has happened to you, do you remember how you felt during such an experience?)
 
 these are the friends who will only know a specific, situational side of who you are: the character you are in that very moment and place where you meet them. they won't know your father's name, or which classes you took in college, or when your heart was badly broken. and they don't need to know, because knowing your secrets is not their role. their role is to show you that connection does not need to be transactional. their role is to be there for the tale of the moment.
 
 i am lucky to have met many pocket angels in my life, and each of them is a fond memory that i will carry with me until the last day. by definition, pocket friends disappear, and you will never know if you will meet them again in life. this is something magical in itself, because it leaves room for the unexpected, like a story that will never be completed.
 
-a good example for this idea (perhaps one of the most beautiful stories told on this subject) is linklater's before trilogy. yes, in their case it's a love story, but it is a beautiful case of the purest ephemeral love between two pocket friends. it's the extreme end of this concept.
+a good example of this idea (perhaps one of the most beautiful stories told on this subject) is linklater's before trilogy. yes, in their case it's a love story, but it is a beautiful case of the purest ephemeral love between two pocket friends. it's the extreme end of this concept.
 
-a more practical example is something very cool we used to have back in the early 2000s. we nerds loved an mmorpg called world of warcraft. it was one of the most successful examples of raw collective intelligence of our lifetime, and there are many subtle reasons for that, some of which were never reproduced in any new game again. 
+a more practical example is something very cool we used to have back in the early 2000s. we nerds loved an mmorpg called world of warcraft. it was one of the most successful examples of raw collective intelligence of our lifetime, and there are many subtle reasons for that, some of which were never reproduced in any new game again.
 
 at a time when being a computer nerd was not normalized but rather a subculture, wow was a complete world where you had many choices of what to be and what to do, and above all it was a world where you could meet pocket friends for adventures. this mimics exactly the concept i am trying to convey: the existence and the encounter of pocket angels to share a small adventure are the very definition of what a hero should meet on their journey.
 
@@ -346,7 +373,7 @@ lifelong friends
 
 the other type of friend is also magical, but it's a different type of interaction. lifelong friends are the pocket friends who never leave your life. you can meet them at any point, and they tag along until the end, either because destiny or life allows it, or because there is no other way.
 
-these are the friends who are always there even when they are not there. you can not talk to them for years, but when you talk again it's as if nothing had changed, as if they had always been there. sometimes they were always there and you didn't notice, and, as good friends do, they show up at the moment you need a hand. these are friends from whom you don't expect anything in return. you just are. friends with whom you keep accumulating stories forever.
+these are the friends who are always there even when they are not there. you can go years without talking to them, but when you talk again it's as if nothing had changed, as if they had always been there. sometimes they were always there and you didn't notice, and, as good friends do, they show up at the moment you need a hand. these are friends from whom you don't expect anything in return. you just are. friends with whom you keep accumulating stories forever.
 
 ah, and by the way, another cool thing about lifelong friends is that no matter how old you are, you can always find a new one. it's another serendipitous concept of life: love can always be around the corner for you, because it's one of those things that are infinite in the universe.
 
@@ -358,7 +385,7 @@ one last thing. obviously, some people will accumulate unhappy stories with you 
 but what is a real friend?
 --------------------------
 
-it's not trivial to define what love or agape is, but every single human has felt this state of mind at some point. some feel it all the time, for everything and everyone; others felt it once or twice. if we are all being honest, we will admit that nothing in the world compares to the feeling of reciprocal care, of mutual understanding, of feeling understood by someone, of feeling "in love".
+it's not trivial to define what love or agape is, but every single human has felt this state of mind at some point. some feel it all the time, for everything and everyone; others have felt it once or twice. if we are all being honest, we will admit that nothing in the world compares to the feeling of reciprocal care, of mutual understanding, of feeling understood by someone, of feeling "in love".
 
 it's such a good feeling that perhaps one of the biggest human fears in the world is to lose it, or to never find it again. it might be a platonic stretch, but i do believe that every single problem in the world could be fixed if we fixed human connection and friendships. and i do believe it's a serious and hard problem. and i do believe it's fixable.
 
@@ -395,7 +422,7 @@ i know, i know... the whole astrology thing is uber controversial, and i knew i 
 
 reality is weird and no one knows anything really. so let's move on. now, if you allow yourself to play this metaphysical exercise with me, i would like to introduce the argument that the imminent, forthcoming era of aquarius (which is supposed to last around two thousand years) is all about friendships and networks.
 
-here is theory: each of the 12 labels given to the constellations of the milky way (onto which the planets of the solar system are projected) is associated to points within the continuous but finite spectrum of archetypes for human personalities or characters (and since humans are complex, multidimensional beings, obviously each of us is a mixture, or linear combination, of these archetypes). note the word finite there. it's quite interesting that the characteristics given to each of these 12 labels actually cover every possible type of human personality. 
+here is the theory: each of the 12 labels given to the constellations of the milky way (onto which the planets of the solar system are projected) is associated with points within the continuous but finite spectrum of archetypes for human personalities or characters (and since humans are complex, multidimensional beings, obviously each of us is a mixture, or linear combination, of these archetypes). note the word finite there. it's quite interesting that the characteristics given to each of these 12 labels actually cover every possible type of human personality.
 
 let's look at the aquarius archetype. according to robot claude:
 "aquarius is stereotyped as an independent, intellectual, and progressive sign, valued for originality and a humanitarian outlook. in friendships and networks, aquarians are thought to build wide, diverse circles based on shared ideas and ideals rather than tradition, acting as loyal connectors who bring people together around common causes."
@@ -403,7 +430,7 @@ let's look at the aquarius archetype. according to robot claude:
 robot gemini:
 "aquarius is the free-spirited visionary of the zodiac, known for being independent, intellectual, and unconventional. when it comes to friendships and networks, they thrive as natural community builders who connect diverse groups and care deeply about collective progress."
 
-in other words, aquarius is related to new technologies, to saturn as the wall breaker and the bringer of the new world. in a future of abundance and superintelligence and everything we want from science fiction, the aquarian ethos is also the ethos of networks and friendships. 
+in other words, aquarius is related to new technologies, to saturn as the wall breaker and the bringer of the new world. in a future of abundance and superintelligence and everything we want from science fiction, the aquarian ethos is also the ethos of networks and friendships.
 
 if there is any truth in this whole idea that we are entering the age of aquarius, the good news is that, together with the robots and the flying cars, we will also need to revolutionize the whole concept of human connection. it's time.
 
@@ -416,7 +443,7 @@ outro
 i hope i have given you a few breadcrumbs as to why the subject of friendships is perhaps one of the most important of our age, and one of the ingredients in creating a world we are proud of.
 
 and because of that realization, my dear anon friend, it is what i will be working toward in the many years to come. perhaps you will be there with me, so that many of my stories become some of your many histories, and our memories interconnect into good records, and we, together, help to build a beautiful future of collective human superintelligence.
-  
+
 lots of love, your wannabe lifelong friend
 `)
             },
@@ -434,7 +461,7 @@ artists, philosophers, youtubers, scientists, engineers
 all of you who have entered my life when i needed angels
 all of you who stay my friends now that i've got my wings
 
-(and to all those who decided to part ways, 
+(and to all those who decided to part ways,
 my respectful goodbye; thanks for everything)
 
 there is so much i want to tell you
@@ -446,13 +473,13 @@ when you become your final and best self
 
 when i look back at these last few years
 and abstract my human ego as much as i can
-i see how this crime that happened to me 
-could be translated as a huge quest to 
+i see how this crime that happened to me
+could be translated as a huge quest to
 level up into what i always could have been
 but nobody told me
 
 only after everything is stripped from you
-do you realize that you can finally be who 
+do you realize that you can finally be who
 you really are, without excuses or fear
 and now that i know, i can be it all
 
@@ -488,13 +515,13 @@ i have built so many cool things
 i can build anything
 i can solve any problem
 
-i have never found a problem in my 
+i have never found a problem in my
 life that i couldn't solve by myself
-usually in the most creative clever way
+usually in the most creative, clever way
 and i have so many achievements
 
 so, i think i will pass on the whole
-“not being completely happy and 
+“not being completely happy and
 awesome every single second” thing
 
 and whoever matches this energy:

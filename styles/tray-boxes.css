@@ -260,7 +260,7 @@
     border-radius: 8px;
     overflow: auto;
     padding: 14px;
-    color: var(--text-muted);
+    color: #7A6270; /* --text-muted, deepened for 4.5:1 on the panel */
     font-size: 12px;
     font-style: italic;
     font-weight: 700;
@@ -283,7 +283,7 @@
 .quotes-quote-author {
     margin-top: 6px;
     font-size: 10px;
-    color: rgba(125, 238, 164, 0.95);
+    color: #1E7F47; /* the mint, deepened to 4.5:1 on the pink panel */
     font-style: italic;
     text-align: right;
     text-shadow: none;
@@ -444,6 +444,8 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Bird photos frame the head in the upper part: crop from there, not the middle (the belly). */
+    object-position: 50% 30%;
     display: block;
 }
 
@@ -454,3 +456,22 @@
     text-shadow: none;
 }
 
+
+/* Big screens (1440p and up): the desktop's furniture is drawn at 1x for 1080p, which leaves tiny type and a
+   huge empty middle. Zoom the top bar, panels, icons and dock together; windows keep their size, since
+   the window manager drags them in unzoomed pixels. */
+@media (min-width: 2200px) and (min-height: 1200px) {
+    .top-panel,
+    .desktop-panels,
+    .desktop-icons,
+    .bottom-dock,
+    .humor-box {
+        zoom: 1.35;
+    }
+
+    /* Today's sky sits inside the right panel column, so it already gets that zoom: bring it back to about
+       1.2x, which keeps it clear of tarot and love on the left. */
+    .desktop-panels .sky-chart-box {
+        zoom: 0.89;
+    }
+}

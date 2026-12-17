@@ -266,13 +266,68 @@ class Panel {
     }
 }
 
+/**
+ * Daily panels and their close buttons. On phones and small tablets every panel is a centred sheet,
+ * so only one may be open at a time: opening one closes the others (through their own close
+ * buttons, so each panel's state and animation stay in step).
+ */
+export const DAILY_PANELS = [
+    ['quotes-box', 'quotes-box-close'],
+    ['sky-chart-box', 'sky-chart-box-close'],
+    ['chess-box', 'chess-box-close'],
+    ['bird-box', 'bird-box-close'],
+    ['flower-box', 'flower-box-close'],
+    ['apod-box', 'apod-box-close'],
+    ['humor-box', 'humor-box-close'],
+    ['love-box', 'love-box-close'],
+    ['tarot-box', 'tarot-box-close'],
+    ['calendar-box', 'calendar-box-close'],
+    ['music-player', 'music-close'],
+];
+
+const isShown = (el) => el.style.display !== '' && el.style.display !== 'none';
+const isClosing = (el) => el.style.opacity === '0' || el.classList.contains('is-closing');
+
+/** Closes every open daily panel except `keep`. */
+export function closeOtherPanels(keep, doc = document) {
+    for (const [id, closeId] of DAILY_PANELS) {
+        const el = doc.getElementById(id);
+        if (!el || el === keep || !isShown(el) || isClosing(el)) continue;
+        doc.getElementById(closeId)?.click();
+    }
+}
+
+/**
+ * Watches the daily panels; when one opens on a narrow viewport, the others close.
+ * Returns the observer (or null without MutationObserver).
+ */
+export function setupSinglePanelOnNarrow(doc = document, isNarrow = isNarrowViewport) {
+    if (typeof MutationObserver !== 'function') return null;
+    const shown = new Map();
+    const boxes = DAILY_PANELS.map(([id]) => doc.getElementById(id)).filter(Boolean);
+    boxes.forEach((el) => shown.set(el, isShown(el)));
+    const observer = new MutationObserver((records) => {
+        for (const { target } of records) {
+            const now = isShown(target);
+            const was = shown.get(target);
+            shown.set(target, now);
+            if (now && !was && isNarrow()) closeOtherPanels(target, doc);
+        }
+    });
+    boxes.forEach((el) => observer.observe(el, { attributes: true, attributeFilter: ['style'] }));
+    return observer;
+}
+
 // Expose class constructor for testing
 window.PanelClass = Panel;
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        window.Panel = new Panel();
-    });
-} else {
+const initPanel = () => {
     window.Panel = new Panel();
+    setupSinglePanelOnNarrow();
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPanel);
+} else {
+    initPanel();
 }

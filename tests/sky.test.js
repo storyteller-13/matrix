@@ -124,7 +124,7 @@ describe('SkyPanel', () => {
         expect(document.querySelector('.sky-planet-name').textContent).toBe('sun');
         expect(document.querySelector('.sky-planet-sign').textContent).toBe('vir');
         expect(document.querySelector('.sky-planet-angle').textContent).toBe('18°48′');
-        expect(document.querySelector('.sky-planet-house').textContent).toMatch(/^h\d+$/);
+        expect(document.querySelector('.sky-planet-house')).toBeNull();
         expect(document.querySelector('#sky-chart-wheel svg.sky-chart')).toBeTruthy();
         expect(document.querySelector('#sky-chart-asc').textContent).toContain('san francisco');
         expect(document.querySelectorAll('.sky-planet-rx').length).toBe(5);
@@ -135,13 +135,12 @@ describe('SkyPanel', () => {
     it('renders the chart captions in Japanese', () => {
         window.I18n = { has: (key) => key.startsWith('sky.') || key === 'panel.loading', t: (key) => ({
             'sky.chartLabel': 'きょうのそらのチャート（ホールサインハウス）', 'sky.ascendant': 'ASC',
-            'sky.wholeSign': 'ホールサインハウス', 'sky.place': 'サンフランシスコ', 'sky.houseFormat': '{n}ハウス',
+            'sky.wholeSign': 'ホールサインハウス', 'sky.place': 'サンフランシスコ',
             'sky.planet.sun': 'たいよう', 'sky.sign.virgo': 'おとめ', 'sky.rx': '逆行', 'sky.retrograde': '逆行',
         })[key] || key };
         const panel = new window.SkyPanelClass();
         panel.displaySky(SAMPLE);
         expect(document.querySelector('#sky-chart-asc').textContent).toContain('サンフランシスコ');
-        expect(document.querySelector('.sky-planet-house').textContent).toMatch(/^\d+ハウス$/);
     });
 
     it('moves one day at a time and requests historic positions for San Francisco noon', async () => {
@@ -317,6 +316,28 @@ describe('SkyPanel', () => {
         expect(document.getElementById('sky-chart-box').style.display).toBe('none');
         panel.toggleVisibility();
         expect(document.getElementById('sky-chart-box').style.display).toBe('block');
+    });
+
+    it('stays open when reopened while its close is still fading out', () => {
+        vi.useFakeTimers();
+        vi.stubGlobal('requestAnimationFrame', (cb) => cb());
+        const panel = new window.SkyPanelClass();
+        panel.showBox({ reload: false });
+        panel.hideBox();
+        panel.showBox({ reload: false });
+        vi.advanceTimersByTime(250);
+        expect(document.getElementById('sky-chart-box').style.display).not.toBe('none');
+    });
+
+    it('reopens when its opener is clicked again while its close is still fading out', () => {
+        vi.useFakeTimers();
+        vi.stubGlobal('requestAnimationFrame', (cb) => cb());
+        const panel = new window.SkyPanelClass();
+        panel.showBox({ reload: false });
+        panel.hideBox();
+        panel.toggleVisibility();
+        vi.advanceTimersByTime(250);
+        expect(document.getElementById('sky-chart-box').style.display).not.toBe('none');
     });
 
     it('openSkyWindow toggles the panel and no-ops when missing', () => {

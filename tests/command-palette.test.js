@@ -198,4 +198,33 @@ describe('Ctrl+K palette keyboard and mouse', () => {
         expect(document.activeElement).toBe(opener);
         opener.remove();
     });
+
+    it('keeps Tab and Shift+Tab inside the open palette and returns focus to the opener when it closes', () => {
+        const opener = document.createElement('button');
+        document.body.appendChild(opener);
+        opener.focus();
+        press('k', { ctrlKey: true });
+        const panel = document.querySelector('.command-palette-panel');
+        const extra = document.createElement('button');
+        panel.appendChild(extra);
+        const tab = (target, shiftKey = false) => {
+            const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+            target.dispatchEvent(event);
+            return event;
+        };
+        expect(tab(input()).defaultPrevented).toBe(true);
+        expect(document.activeElement).toBe(extra);
+        tab(extra);
+        expect(document.activeElement).toBe(input());
+        tab(input(), true);
+        expect(document.activeElement).toBe(extra);
+        tab(extra, true);
+        expect(document.activeElement).toBe(input());
+        // Opening it again while it is open keeps the original place to return to.
+        window.CommandPalette.open();
+        input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(document.querySelector('.command-palette').hidden).toBe(true);
+        expect(document.activeElement).toBe(opener);
+        opener.remove();
+    });
 });

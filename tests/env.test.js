@@ -96,4 +96,28 @@ describe('Env', () => {
             expect(window.Env.shouldAutoOpenDesktopPanels()).toBe(false);
         });
     });
+
+    describe('isPanelOpen and markPanelClosing', () => {
+        it('counts a panel that is fading out as closed', () => {
+            const box = document.createElement('div');
+            document.body.appendChild(box);
+            box.style.display = 'block';
+            expect(window.Env.isPanelOpen(box)).toBe(true);
+            window.Env.markPanelClosing(box, true);
+            expect(box.dataset.closing).toBe('true');
+            expect(window.Env.isPanelOpen(box)).toBe(false);
+            window.Env.markPanelClosing(box, false);
+            expect(box.dataset.closing).toBeUndefined();
+            expect(window.Env.isPanelOpen(box)).toBe(true);
+            box.classList.add('is-closing');
+            expect(window.Env.isPanelOpen(box)).toBe(false);
+            box.classList.remove('is-closing');
+            box.style.display = 'none';
+            expect(window.Env.isPanelOpen(box)).toBe(false);
+            expect(window.Env.isPanelOpen(null)).toBe(false);
+            expect(() => window.Env.markPanelClosing(null, true)).not.toThrow();
+            box.remove();
+        });
+    });
 });
+

@@ -42,6 +42,14 @@ describe('translation coverage', () => {
         window.I18n.setLocale('en');
     });
 
+    it('the matrix call to action is translated', () => {
+        const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
+        expect(html).toMatch(/class="matrix-cta"[\s\S]*?data-i18n="menu.startOwnMatrix"/);
+        expect(html).toMatch(/<a class="matrix-cta" href="https:\/\/mymatrix.fun\/" target="_blank" rel="noopener noreferrer">/);
+        expect(window.I18N_STRINGS.en['menu.startOwnMatrix']).toBe('load up your matrix');
+        expect(window.I18N_STRINGS.ja).toHaveProperty('menu.startOwnMatrix');
+    });
+
     it('every app in the catalog has a translated palette label', () => {
         const { ja } = window.I18N_STRINGS;
         for (const app of APPS) {

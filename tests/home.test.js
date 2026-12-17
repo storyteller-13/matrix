@@ -71,3 +71,15 @@ describe('HomeApp', () => {
         expect(() => new window.HomeAppClass()).not.toThrow();
     });
 });
+
+describe('home window header', () => {
+    it('links to the original page in a new tab', async () => {
+        const { readFileSync } = await import('node:fs');
+        const html = readFileSync(`${__dirname}/../index.html`, 'utf8');
+        const win = html.slice(html.indexOf('id="home-window"'), html.indexOf('id="home-iframe"'));
+        const link = win.match(/<a class="window-open-link" id="home-open-link" href="([^"]+)" target="_blank" rel="noopener noreferrer"/);
+        expect(link).not.toBeNull();
+        const src = html.match(/id="home-iframe"[\s\S]*?data-src="([^"]+)"/)[1];
+        expect(link[1]).toBe(src);
+    });
+});

@@ -138,6 +138,7 @@
     gap: 6px 7px;
     margin-bottom: 18px;
 }
+.about-role[hidden] { display: none; }
 
 .about-role-chip {
     --chip-tilt: -2deg;
@@ -222,6 +223,11 @@
 
 .about-text .brand-caps {
     text-transform: none;
+}
+
+/* The about card is pale pink: the NULLSTAR rainbow a little deeper than the pastels, as in the reflections. */
+.about-text .brand {
+    --brand-l: 68%;
 }
 
 .about-disclaimer {

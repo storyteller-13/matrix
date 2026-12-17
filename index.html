@@ -7,24 +7,30 @@
     <title>marina von steinkirch's matrix</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Zen+Maru+Gothic:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700;800&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&family=Zen+Maru+Gothic:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700;800&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
     <script src="core/locale-boot.js"></script>
     <meta name="description" content="marina von steinkirch's matrix">
-    <meta name="keywords" content="operating system, AI, matrix, interactive website">
     <meta name="author" content="mvs">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://matrix.nullstar.fun">
-    <meta property="og:title" content="nullstar.fun - marina von steinkirch's matrix">
+    <meta property="og:title" content="matrix.nullstar.fun - marina von steinkirch's matrix">
     <meta property="og:description" content="marina von steinkirch's matrix">
     <meta property="og:site_name" content="matrix.nullstar.fun">
+    <meta property="og:image" content="https://matrix.nullstar.fun/assets/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="the matrix desktop in pink: today's flower, today's bird and the music player floating over a starry sky, above a dock of apps">
 
     <!-- Twitter -->
-    <meta name="twitter:card" content="summary">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://matrix.nullstar.fun">
     <meta name="twitter:title" content="matrix.nullstar.fun - marina von steinkirch's matrix">
     <meta name="twitter:description" content="marina von steinkirch's matrix">
+    <meta name="twitter:image" content="https://matrix.nullstar.fun/assets/og-image.png">
+    <meta name="twitter:image:alt" content="the matrix desktop in pink: today's flower, today's bird and the music player floating over a starry sky, above a dock of apps">
 
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="stylesheet" href="styles/base.css">
@@ -59,7 +65,7 @@
         <div class="top-panel">
             <div class="panel-left">
                 <div class="menu-container">
-                    <button type="button" class="menu-button cherry-icon" id="applications-menu-button">
+                    <button type="button" class="menu-button cherry-icon" id="applications-menu-button" aria-label="menu" data-i18n-aria-label="menu.button" aria-haspopup="true">
                         <svg width="38" height="38" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
                             <defs>
                                 <radialGradient id="saturn-globe" cx="35%" cy="35%" r="65%">
@@ -227,7 +233,7 @@
                                         </svg>
                                     </span>
                                     <span class="menu-item-text" data-i18n="menu.reflections">reflections</span>
-                                    <span class="menu-item-count" id="notes-menu-count" style="display: none;">0</span>
+                                    <span class="menu-item-count is-boot-hidden" id="notes-menu-count">0</span>
                                 </button>
                                 <div class="menu-separator"></div>
                                 <button type="button" class="menu-item" data-action="openArtworkWindow">
@@ -242,7 +248,7 @@
                                         </svg>
                                     </span>
                                     <span class="menu-item-text" data-i18n="menu.artwork">artwork</span>
-                                    <span class="menu-item-count" id="artwork-menu-count" style="display: none;">0</span>
+                                    <span class="menu-item-count is-boot-hidden" id="artwork-menu-count">0</span>
                                 </button>
                                 <div class="menu-separator"></div>
                                 <button type="button" class="menu-item" data-action="openTodoWindow">
@@ -262,7 +268,7 @@
                                         </svg>
                                     </span>
                                     <span class="menu-item-text" data-i18n="menu.focusList">focus list</span>
-                                    <span class="menu-item-count" id="todo-menu-count" style="display: none;">0</span>
+                                    <span class="menu-item-count is-boot-hidden" id="todo-menu-count">0</span>
                                 </button>
                                 <div class="menu-separator"></div>
                                 <button type="button" class="menu-item" data-action="openCalendarWindow">
@@ -280,7 +286,7 @@
                                         </svg>
                                     </span>
                                     <span class="menu-item-text" data-i18n="menu.calendar">calendar</span>
-                                    <span class="menu-item-count" id="calendar-menu-count" style="display: none;">0</span>
+                                    <span class="menu-item-count is-boot-hidden" id="calendar-menu-count">0</span>
                                 </button>
                             </div>
                         </div>
@@ -1007,15 +1013,15 @@
 
         <div class="desktop-panels desktop-panels-left">
         <!-- Love Lapse Box: time since the last kiss (opens from the menu, under "my status") -->
-        <div class="love-box" id="love-box" role="region" aria-labelledby="love-box-title" style="display: none;">
+        <div class="love-box is-boot-hidden" id="love-box" role="region" aria-labelledby="love-box-title">
             <div class="love-box-glow"></div>
             <div class="love-hearts" aria-hidden="true"><span>&#9829;</span><span>&#9829;</span><span>&#9829;</span><span>&#9829;</span><span>&#9829;</span></div>
             <div class="love-box-content">
                 <div class="love-box-header">
+                    <span class="love-box-title" id="love-box-title" data-i18n="panel.loveTitle">love lapse</span>
                     <button type="button" class="love-box-close" id="love-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
                         <span class="close-icon" aria-hidden="true"></span>
                     </button>
-                    <span class="love-box-title" id="love-box-title" data-i18n="panel.loveTitle">love lapse</span>
                 </div>
                 <div class="love-quote">
                     <div class="love-hero">
@@ -1040,14 +1046,14 @@
         </div>
 
         <!-- Today's Tarot: one card a day from the full deck; closed on load. On desktop it sits above love lapse -->
-        <div class="tarot-box" id="tarot-box" role="region" aria-labelledby="tarot-box-title" style="display: none;">
+        <div class="tarot-box is-boot-hidden" id="tarot-box" role="region" aria-labelledby="tarot-box-title">
             <div class="tarot-box-glow"></div>
             <div class="tarot-box-content">
                 <div class="tarot-box-header">
+                    <span class="tarot-box-title" id="tarot-box-title" data-i18n="panel.tarotTitle">today's tarot</span>
                     <button type="button" class="tarot-box-close" id="tarot-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
                         <span class="close-icon" aria-hidden="true"></span>
                     </button>
-                    <span class="tarot-box-title" id="tarot-box-title" data-i18n="panel.tarotTitle">today's tarot</span>
                 </div>
                 <div class="tarot-reading">
                     <button type="button" class="tarot-card" id="tarot-card" aria-pressed="false">
@@ -1067,14 +1073,14 @@
         </div>
 
         <!-- Flower Box (flower of the day): on desktop it sits at the top left, beside the desktop icons -->
-        <div class="flower-box" id="flower-box" style="display: none;">
+        <div class="flower-box is-boot-hidden" id="flower-box">
             <div class="flower-box-glow"></div>
             <div class="flower-box-content">
                 <div class="flower-box-header">
+                    <span class="flower-box-title" id="flower-box-title" data-i18n="panel.flowerTitle">TODAY'S FLOWER</span>
                     <button class="flower-box-close" id="flower-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
                         <span class="close-icon" aria-hidden="true"></span>
                     </button>
-                    <span class="flower-box-title" id="flower-box-title" data-i18n="panel.flowerTitle">TODAY'S FLOWER</span>
                 </div>
                 <div class="flower-box-image-container" id="flower-box-image-container">
                     <div class="flower-loading" data-i18n="panel.loading">loading...</div>
@@ -1083,14 +1089,14 @@
         </div>
 
         <!-- Quotes Box -->
-        <div class="quotes-box" id="quotes-box" style="display: none;">
+        <div class="quotes-box is-boot-hidden" id="quotes-box">
             <div class="quotes-box-glow"></div>
             <div class="quotes-box-content">
                 <div class="quotes-box-header">
+                    <span class="quotes-box-title" data-i18n="panel.wisdomTitle">TODAY'S WISDOM</span>
                     <button class="quotes-box-close" id="quotes-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
                         <span class="close-icon" aria-hidden="true"></span>
                     </button>
-                    <span class="quotes-box-title" data-i18n="panel.wisdomTitle">TODAY'S WISDOM</span>
                 </div>
                 <div class="quotes-quote-container" id="quotes-quote-container"></div>
                 <div class="quotes-quote-author" id="quotes-quote-author"></div>
@@ -1099,35 +1105,35 @@
 
         <div class="desktop-panels-row">
         <!-- CHESS Box -->
-        <div class="chess-box" id="chess-box" style="display: none;">
+        <div class="chess-box is-boot-hidden" id="chess-box">
             <div class="chess-box-glow"></div>
             <div class="chess-box-content">
                 <div class="chess-box-header">
+                    <span class="chess-box-title" data-i18n="panel.chessTitle">TODAY'S CHESS</span>
                     <button class="chess-box-close" id="chess-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
                         <span class="close-icon" aria-hidden="true"></span>
                     </button>
-                    <span class="chess-box-title" data-i18n="panel.chessTitle">TODAY'S CHESS</span>
                 </div>
                 <div class="chess-box-puzzle-container" id="chess-box-puzzle-container">
                     <div class="chess-loading" id="chess-loading" data-i18n="panel.loading">loading...</div>
-                    <div class="chess-puzzle-content" id="chess-puzzle-content" style="display: none;">
+                    <div class="chess-puzzle-content is-boot-hidden" id="chess-puzzle-content">
                         <div class="chess-board-wrap" id="chess-board-wrap"></div>
                         <a href="https://www.chess.com/daily" target="_blank" rel="noopener noreferrer" class="chess-play-link" data-i18n="panel.chessPlay">go play →</a>
                     </div>
-                    <div class="chess-error" id="chess-error" style="display: none;" data-i18n="panel.chessError">(unable to load chess)</div>
+                    <div class="chess-error is-boot-hidden" id="chess-error" data-i18n="panel.chessError">(unable to load chess)</div>
                 </div>
             </div>
         </div>
 
         <!-- Sky Chart: today's planets and a whole-sign chart, centred -->
-        <div class="sky-chart-box" id="sky-chart-box" role="dialog" aria-modal="false" aria-labelledby="sky-chart-box-title" style="display: none;">
+        <div class="sky-chart-box is-boot-hidden" id="sky-chart-box" role="dialog" aria-modal="false" aria-labelledby="sky-chart-box-title">
             <div class="sky-chart-box-glow"></div>
             <div class="sky-chart-box-content">
                 <div class="sky-chart-box-header">
+                    <span class="sky-chart-box-title" id="sky-chart-box-title" data-i18n="panel.skyTitle">today's sky</span>
                     <button type="button" class="sky-chart-box-close" id="sky-chart-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
                         <span class="close-icon" aria-hidden="true"></span>
                     </button>
-                    <span class="sky-chart-box-title" id="sky-chart-box-title" data-i18n="panel.skyTitle">today's sky</span>
                 </div>
                 <div class="sky-chart-date-nav" role="group" aria-label="Sky date navigation" data-i18n-aria-label="sky.dateNavigation">
                     <button type="button" id="sky-chart-day-previous" class="sky-chart-day-button" aria-label="Previous day" data-i18n-aria-label="sky.previousDay" title="Previous day" data-i18n-title="sky.previousDay">‹</button>
@@ -1151,14 +1157,16 @@
 
         <div class="desktop-panels desktop-panels-right">
         <!-- Music Player -->
-        <div class="music-player" id="music-player" style="display: none;">
+        <div class="music-player is-boot-hidden" id="music-player">
             <div class="music-player-glow"></div>
             <div class="music-player-content">
-                <div class="music-soundtrack-title" id="music-soundtrack-title"></div>
-                <div class="music-player-header">
+                <div class="music-player-top">
+                    <div class="music-soundtrack-title" id="music-soundtrack-title"></div>
                     <button class="music-close" id="music-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
                         <span class="close-icon" aria-hidden="true"></span>
                     </button>
+                </div>
+                <div class="music-player-header">
                     <button class="music-nav" id="music-prev" title="Previous" data-i18n-title="panel.musicPrev">‹</button>
                     <span class="music-title" id="music-title"></span>
                     <button class="music-nav" id="music-next" title="Next" data-i18n-title="panel.musicNext">›</button>
@@ -1191,23 +1199,23 @@
                 </div>
                 <div class="music-song-list" id="music-song-list"></div>
                 <div class="music-soundtrack-links">
-                    <button type="button" class="music-previous-soundtrack" id="music-previous-soundtrack" style="display: none;" data-action="openSoundtrack" data-arg="2026">2026</button>
-                    <button type="button" class="music-previous-soundtrack" id="music-soundtrack-2028" style="display: none;" data-action="openSoundtrack" data-arg="2028">2028</button>
+                    <button type="button" class="music-previous-soundtrack is-boot-hidden" id="music-previous-soundtrack" data-action="openSoundtrack" data-arg="2026">2026</button>
+                    <button type="button" class="music-previous-soundtrack is-boot-hidden" id="music-soundtrack-2028" data-action="openSoundtrack" data-arg="2028">2028</button>
                 </div>
             </div>
-            <div id="music-youtube" style="display: none;"></div>
+            <div id="music-youtube" class="music-youtube"></div>
         </div>
 
         <div class="desktop-panels-row">
         <!-- Bird Box (bird of the day) -->
-        <div class="bird-box" id="bird-box" style="display: none;">
+        <div class="bird-box is-boot-hidden" id="bird-box">
             <div class="bird-box-glow"></div>
             <div class="bird-box-content">
                 <div class="bird-box-header">
+                    <span class="bird-box-title" id="bird-box-title" data-i18n="panel.birdTitle">TODAY'S BIRD</span>
                     <button class="bird-box-close" id="bird-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
                         <span class="close-icon" aria-hidden="true"></span>
                     </button>
-                    <span class="bird-box-title" id="bird-box-title" data-i18n="panel.birdTitle">TODAY'S BIRD</span>
                 </div>
                 <div class="bird-box-image-container" id="bird-box-image-container">
                     <div class="bird-loading" data-i18n="panel.loading">loading...</div>
@@ -1216,14 +1224,14 @@
         </div>
 
         <!-- APOD Box (universe) -->
-        <div class="apod-box" id="apod-box" style="display: none;">
+        <div class="apod-box is-boot-hidden" id="apod-box">
             <div class="apod-box-glow"></div>
             <div class="apod-box-content">
                 <div class="apod-box-header">
+                    <span class="apod-box-title" id="apod-box-title" data-i18n="panel.universeTitle">TODAY'S UNIVERSE</span>
                     <button class="apod-box-close" id="apod-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
                         <span class="close-icon" aria-hidden="true"></span>
                     </button>
-                    <span class="apod-box-title" id="apod-box-title" data-i18n="panel.universeTitle">TODAY'S UNIVERSE</span>
                 </div>
                 <div class="apod-box-image-container" id="apod-box-image-container">
                     <div class="apod-loading" data-i18n="panel.loading">loading...</div>
@@ -1234,16 +1242,16 @@
         </div>
 
         <!-- Month Calendar (centered overlay) -->
-        <div class="calendar-box" id="calendar-box" style="display: none;">
+        <div class="calendar-box is-boot-hidden" id="calendar-box">
             <div class="calendar-box-glow"></div>
             <div class="calendar-box-content">
                 <div class="calendar-box-header">
-                    <button class="calendar-box-close" id="calendar-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
-                        <span class="close-icon" aria-hidden="true"></span>
-                    </button>
                     <button type="button" class="calendar-nav" id="calendar-prev" title="previous month" aria-label="previous month" data-i18n-title="calendar.prev" data-i18n-aria-label="calendar.prev">‹</button>
                     <span class="calendar-box-title" id="calendar-box-title">calendar</span>
                     <button type="button" class="calendar-nav" id="calendar-next" title="next month" aria-label="next month" data-i18n-title="calendar.next" data-i18n-aria-label="calendar.next">›</button>
+                    <button class="calendar-box-close" id="calendar-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
+                        <span class="close-icon" aria-hidden="true"></span>
+                    </button>
                 </div>
                 <div class="calendar-weekdays" id="calendar-weekdays" aria-hidden="true"></div>
                 <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Month calendar" data-i18n-aria-label="calendar.gridAria"></div>
@@ -1252,14 +1260,14 @@
         </div>
 
         <!-- Humor Box (the latest xkcd comic): closed on load; on desktop it sits centred under love lapse -->
-        <div class="humor-box" id="humor-box" role="region" aria-labelledby="humor-box-title" style="display: none;">
+        <div class="humor-box is-boot-hidden" id="humor-box" role="region" aria-labelledby="humor-box-title">
             <div class="humor-box-glow"></div>
             <div class="humor-box-content">
                 <div class="humor-box-header">
+                    <span class="humor-box-title" id="humor-box-title" data-i18n="panel.humorTitle">today's humor</span>
                     <button type="button" class="humor-box-close" id="humor-box-close" title="Close" aria-label="Close" data-i18n-title="panel.close" data-i18n-aria-label="panel.close">
                         <span class="close-icon" aria-hidden="true"></span>
                     </button>
-                    <span class="humor-box-title" id="humor-box-title" data-i18n="panel.humorTitle">today's humor</span>
                 </div>
                 <div class="humor-box-image-container" id="humor-box-image-container" role="button" tabindex="0">
                     <div class="humor-loading" data-i18n="panel.loading">loading...</div>
@@ -1269,7 +1277,7 @@
         </div>
 
         <!-- Bird Popup -->
-        <div class="bird-popup" id="bird-popup" style="display: none;">
+        <div class="bird-popup is-boot-hidden" id="bird-popup">
             <div class="bird-popup-content">
                 <div class="bird-popup-header">
                     <span class="bird-title" id="bird-title"></span>
@@ -1288,7 +1296,7 @@
         </div>
 
         <!-- Flower Popup -->
-        <div class="flower-popup" id="flower-popup" style="display: none;">
+        <div class="flower-popup is-boot-hidden" id="flower-popup">
             <div class="flower-popup-content">
                 <div class="flower-popup-header">
                     <span class="flower-title" id="flower-title"></span>
@@ -1308,14 +1316,14 @@
         </div>
 
         <!-- APOD Popup -->
-        <div class="apod-popup" id="apod-popup" style="display: none;">
+        <div class="apod-popup is-boot-hidden" id="apod-popup">
             <div class="apod-popup-content">
                 <div class="apod-popup-header">
                     <span class="apod-title" id="apod-title"></span>
                     <button class="apod-close" id="apod-close">×</button>
                 </div>
                 <div class="apod-popup-image-container">
-                    <img class="apod-popup-image" id="apod-popup-image" alt="Astronomical Picture of the Day" data-i18n-alt="alt.apodTitle">
+                    <img class="apod-popup-image" id="apod-popup-image" alt="Astronomy Picture of the Day" data-i18n-alt="alt.apodTitle">
                 </div>
                 <div class="apod-popup-explanation" id="apod-explanation"></div>
                 <div class="apod-popup-date" id="apod-date"></div>
@@ -1323,7 +1331,7 @@
         </div>
 
         <!-- Humor Popup: the full comic, its title-text (the hidden joke), date, link and credit -->
-        <div class="humor-popup" id="humor-popup" role="dialog" aria-modal="true" aria-labelledby="humor-title" style="display: none;">
+        <div class="humor-popup is-boot-hidden" id="humor-popup" role="dialog" aria-modal="true" aria-labelledby="humor-title">
             <div class="humor-popup-content">
                 <div class="humor-popup-header">
                     <span class="humor-num" id="humor-num"></span>
@@ -1413,6 +1421,11 @@
             </button>
         </div>
 
+        <!-- Matrix mode only: call to action centred on the bottom line, between "enter it" and the terminal. -->
+        <a class="matrix-cta" href="https://mymatrix.fun/" target="_blank" rel="noopener noreferrer">
+            <span class="matrix-cta-label" data-i18n="menu.startOwnMatrix">load up your matrix</span>
+        </a>
+
         <!-- Soft pulsing stars wallpaper -->
         <svg class="wallpaper-star-symbol" viewBox="0 0 24 24" aria-hidden="true">
             <symbol id="wallpaper-star-shape">
@@ -1424,16 +1437,21 @@
         </div>
 
         <!-- Terminal Window -->
-        <div class="window terminal-window" id="terminal-window" data-centered style="display: none;">
+        <div class="window terminal-window is-boot-hidden" id="terminal-window" data-centered>
             <div class="window-header">
-                <div class="window-controls">
-                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
-                </div>
                 <div class="window-title">
                     anon@nullstar: ~
                 </div>
+                <div class="window-controls">
+                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
+                </div>
             </div>
             <div class="window-content">
+                <!-- Matrix mode only: countdown to the next Monday 01:37 (PT) update, filled by terminal-countdown.js. -->
+                <div class="terminal-countdown">
+                    <span class="terminal-countdown-time" id="terminal-countdown" role="timer" aria-live="off"></span>
+                    <span class="terminal-countdown-cta">-&gt; <a class="terminal-countdown-link" href="https://mymatrix.fun/" target="_blank" rel="noopener noreferrer" data-i18n="terminal.countdownLink">load up your matrix</a></span>
+                </div>
                 <div class="terminal" id="main-terminal">
                     <div class="terminal-output-container" id="terminal-output-container" role="log" aria-live="polite">
                     </div>
@@ -1447,13 +1465,13 @@
 
 
         <!-- Todo List Window -->
-        <div class="window todo-window" id="todo-window" style="display: none;">
+        <div class="window todo-window is-boot-hidden" id="todo-window">
             <div class="window-header">
-                <div class="window-controls">
-                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
-                </div>
                 <div class="window-title" data-i18n="window.todo">
                     FOCUS LIST
+                </div>
+                <div class="window-controls">
+                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
                 </div>
             </div>
             <div class="window-content">
@@ -1464,21 +1482,21 @@
                             <div class="empty-text" data-i18n="todo.empty">no tasks yet</div>
                         </div>
                     </div>
-                    <div class="todo-footer" id="todo-footer" style="display: none;">
-                        <div class="todo-count" id="todo-count">0 items left</div>
+                    <div class="todo-footer is-boot-hidden" id="todo-footer">
+                        <div class="todo-count" id="todo-count">0 items</div>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Notes Window -->
-        <div class="window notes-window" id="notes-window" style="display: none;">
+        <div class="window notes-window is-boot-hidden" id="notes-window">
             <div class="window-header">
-                <div class="window-controls">
-                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
-                </div>
                 <div class="window-title" data-i18n="window.notes">
                     STORIES, ART, PHILOSOPHY
+                </div>
+                <div class="window-controls">
+                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
                 </div>
             </div>
             <div class="window-content">
@@ -1489,7 +1507,7 @@
                             <div class="empty-text" data-i18n="notes.empty">no entries yet</div>
                         </div>
                     </div>
-                    <div class="notes-footer" id="notes-footer" style="display: none;">
+                    <div class="notes-footer is-boot-hidden" id="notes-footer">
                         <div class="notes-count" id="notes-count">0 entries</div>
                     </div>
                 </div>
@@ -1497,13 +1515,13 @@
         </div>
 
         <!-- Curated book lists (2026, 2027, backlog) -->
-        <div class="window notes-letter-window list-window" id="list-window" data-centered style="display: none;">
+        <div class="window notes-letter-window list-window is-boot-hidden" id="list-window" data-centered>
             <div class="window-header">
-                <div class="window-controls">
-                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
-                </div>
                 <div class="window-title">
                     BOOKS I READ IN 2026
+                </div>
+                <div class="window-controls">
+                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
                 </div>
             </div>
             <div class="window-content">
@@ -1528,12 +1546,12 @@
         </div>
 
         <!-- Notes Letter Window -->
-        <div class="window notes-letter-window" id="notes-letter-window" data-centered style="display: none;">
+        <div class="window notes-letter-window is-boot-hidden" id="notes-letter-window" data-centered>
             <div class="window-header">
+                <div class="window-title">
+                </div>
                 <div class="window-controls">
                     <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
-                </div>
-                <div class="window-title">
                 </div>
             </div>
             <div class="window-content">
@@ -1561,13 +1579,13 @@
         </div>
 
         <!-- About / who i am Window -->
-        <div class="window about-window" id="about-window" data-centered style="display: none;">
+        <div class="window about-window is-boot-hidden" id="about-window" data-centered>
             <div class="window-header">
-                <div class="window-controls">
-                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
-                </div>
                 <div class="window-title" data-i18n="window.about">
                     WHO I AM
+                </div>
+                <div class="window-controls">
+                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
                 </div>
             </div>
             <div class="window-content">
@@ -1596,13 +1614,14 @@
         </div>
 
         <!-- Home / what i do Window -->
-        <div class="window home-window" id="home-window" data-centered style="display: none;">
+        <div class="window home-window is-boot-hidden" id="home-window" data-centered>
             <div class="window-header">
-                <div class="window-controls">
-                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
-                </div>
                 <div class="window-title" data-i18n="window.home">
                     WHAT I DO
+                </div>
+                <a class="window-open-link" id="home-open-link" href="https://marina.nullstar.fun/" target="_blank" rel="noopener noreferrer" data-i18n="window.openInBrowser">open in browser ↗</a>
+                <div class="window-controls">
+                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
                 </div>
             </div>
             <div class="window-content">
@@ -1621,13 +1640,14 @@
         </div>
 
         <!-- Building Window -->
-        <div class="window home-window" id="building-window" data-centered style="display: none;">
+        <div class="window home-window is-boot-hidden" id="building-window" data-centered>
             <div class="window-header">
-                <div class="window-controls">
-                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
-                </div>
                 <div class="window-title" data-i18n="window.building">
                     BUILDING
+                </div>
+                <a class="window-open-link" id="building-open-link" href="https://nullstar.games/" target="_blank" rel="noopener noreferrer" data-i18n="window.openInBrowser">open in browser ↗</a>
+                <div class="window-controls">
+                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
                 </div>
             </div>
             <div class="window-content">
@@ -1646,13 +1666,13 @@
         </div>
 
         <!-- Current Status Window -->
-        <div class="window home-window" id="status-window" data-centered style="display: none;">
+        <div class="window home-window is-boot-hidden" id="status-window" data-centered>
             <div class="window-header">
-                <div class="window-controls">
-                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
-                </div>
                 <div class="window-title" data-i18n="window.status">
                     MY STATUS
+                </div>
+                <div class="window-controls">
+                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
                 </div>
             </div>
             <div class="window-content">
@@ -1671,13 +1691,13 @@
         </div>
 
         <!-- Artwork Window (Empty Folder) -->
-        <div class="window artwork-window" id="artwork-window" data-centered style="display: none;">
+        <div class="window artwork-window is-boot-hidden" id="artwork-window" data-centered>
             <div class="window-header">
-                <div class="window-controls">
-                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
-                </div>
                 <div class="window-title" data-i18n="window.artwork">
                     ARTWORK
+                </div>
+                <div class="window-controls">
+                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
                 </div>
             </div>
             <div class="window-content">
@@ -1689,13 +1709,13 @@
         </div>
 
         <!-- Curated lists folder -->
-        <div class="window artwork-window lists-folder-window" id="lists-folder-window" data-centered style="display: none;">
+        <div class="window artwork-window lists-folder-window is-boot-hidden" id="lists-folder-window" data-centered>
             <div class="window-header">
-                <div class="window-controls">
-                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
-                </div>
                 <div class="window-title" data-i18n="menu.curateLists">
                     MY CURATED LISTS
+                </div>
+                <div class="window-controls">
+                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
                 </div>
             </div>
             <div class="window-content">
@@ -1707,13 +1727,13 @@
         </div>
 
         <!-- Podcast player (opened from the curated lists folder) -->
-        <div class="window home-window podcast-window" id="podcast-window" data-centered style="display: none;">
+        <div class="window home-window podcast-window is-boot-hidden" id="podcast-window" data-centered>
             <div class="window-header">
-                <div class="window-controls">
-                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
-                </div>
                 <div class="window-title">
                     PODCAST
+                </div>
+                <div class="window-controls">
+                    <span class="control close"><span class="close-icon" aria-hidden="true"></span></span>
                 </div>
             </div>
             <div class="window-content">
@@ -1725,8 +1745,7 @@
                         data-i18n-title="window.podcast"
                         frameborder="0"
                         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                        referrerpolicy="strict-origin-when-cross-origin"
-                        allowfullscreen>
+                        referrerpolicy="strict-origin-when-cross-origin">
                     </iframe>
                 </div>
             </div>
@@ -1839,7 +1858,7 @@
                         <path d="M2.1 5 L5.9 5 L7.4 3.2 L12.1 3.2 L12.1 5" fill="#E879A9" opacity="0.8" stroke="#E879A9" stroke-width="1.2" stroke-linejoin="round"/>
                     </svg>
                 </span>
-                <span class="lists-folder-count-badge" id="lists-folder-count-badge" style="display: none;">0</span>
+                <span class="lists-folder-count-badge is-boot-hidden" id="lists-folder-count-badge">0</span>
             </button>
             <button type="button" class="dock-item" id="notes-dock-item" data-action="openNotesWindow" title="reflections" data-i18n-title="menu.reflections">
                 <span class="dock-icon">
@@ -1849,20 +1868,23 @@
                         <circle cx="8" cy="8" r=".55" fill="#E879A9"/>
                     </svg>
                 </span>
-                <span class="notes-count-badge" id="notes-count-badge" style="display: none;">0</span>
+                <span class="notes-count-badge is-boot-hidden" id="notes-count-badge">0</span>
             </button>
-            <button type="button" class="dock-item" id="artwork-dock-item" data-action="openArtworkWindow" title="artwork" data-i18n-title="menu.artwork">
+            <button type="button" class="dock-item" id="calendar-dock-item" data-action="openCalendarWindow" title="calendar" data-i18n-title="menu.calendar">
                 <span class="dock-icon">
                     <svg width="26" height="26" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M2 5.1h12a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6.1a1 1 0 0 1 1-1Z" fill="#FFF5F7" stroke="#E879A9" stroke-width="1.1"/>
-                        <path d="M4 5.1 5 3.5h3l1 1.6M11.2 3.9h1.4v1.2h-1.4z" fill="#FFF0F5" stroke="#E879A9" stroke-width="1" stroke-linejoin="round"/>
-                        <circle cx="8" cy="8.7" r="2.8" fill="#FFF0F5" stroke="#E879A9" stroke-width="1.1"/>
-                        <circle cx="8" cy="8.7" r="1.65" fill="#FFF5F7" stroke="#E879A9" stroke-width="0.8"/>
-                        <circle cx="8" cy="8.7" r=".65" fill="#E879A9" opacity=".45"/>
-                        <path d="M3.2 7h1.1" stroke="#E879A9" stroke-width=".8" stroke-linecap="round"/>
+                        <rect x="2.2" y="3.2" width="11.6" height="10.6" rx="1.4" fill="rgba(216, 70, 166, 0.12)" stroke="#E879A9" stroke-width="1.2"/>
+                        <path d="M2.2 6.1 H13.8" stroke="#E879A9" stroke-width="1.2"/>
+                        <rect x="4.3" y="2.1" width="1.3" height="2.4" rx="0.45" fill="#FFF5F7" stroke="#E879A9" stroke-width="1"/>
+                        <rect x="10.4" y="2.1" width="1.3" height="2.4" rx="0.45" fill="#FFF5F7" stroke="#E879A9" stroke-width="1"/>
+                        <rect x="4.1" y="7.6" width="1.7" height="1.7" rx="0.35" fill="#E879A9" opacity="0.35"/>
+                        <rect x="7.15" y="7.6" width="1.7" height="1.7" rx="0.35" fill="#E879A9" opacity="0.55"/>
+                        <rect x="10.2" y="7.6" width="1.7" height="1.7" rx="0.35" fill="#E879A9" opacity="0.35"/>
+                        <rect x="4.1" y="10.3" width="1.7" height="1.7" rx="0.35" fill="#E879A9" opacity="0.35"/>
+                        <rect x="7.15" y="10.3" width="1.7" height="1.7" rx="0.35" fill="#E879A9" opacity="0.35"/>
                     </svg>
                 </span>
-                <span class="artwork-count-badge" id="artwork-count-badge" style="display: none;">0</span>
+                <span class="todo-count-badge is-boot-hidden" id="calendar-count-badge">0</span>
             </button>
             <button type="button" class="dock-item" id="todo-dock-item" data-action="openTodoWindow" title="focus list" data-i18n-title="menu.focusList">
                 <span class="dock-icon">
@@ -1880,23 +1902,20 @@
                         <path d="M7.6 11.7 L10.9 11.7" stroke="#E879A9" stroke-width="0.7" stroke-linecap="round" opacity="0.5"/>
                     </svg>
                 </span>
-                <span class="todo-count-badge" id="todo-count-badge" style="display: none;">0</span>
+                <span class="todo-count-badge is-boot-hidden" id="todo-count-badge">0</span>
             </button>
-            <button type="button" class="dock-item" id="calendar-dock-item" data-action="openCalendarWindow" title="calendar" data-i18n-title="menu.calendar">
+            <button type="button" class="dock-item" id="artwork-dock-item" data-action="openArtworkWindow" title="artwork" data-i18n-title="menu.artwork">
                 <span class="dock-icon">
                     <svg width="26" height="26" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="2.2" y="3.2" width="11.6" height="10.6" rx="1.4" fill="rgba(216, 70, 166, 0.12)" stroke="#E879A9" stroke-width="1.2"/>
-                        <path d="M2.2 6.1 H13.8" stroke="#E879A9" stroke-width="1.2"/>
-                        <rect x="4.3" y="2.1" width="1.3" height="2.4" rx="0.45" fill="#FFF5F7" stroke="#E879A9" stroke-width="1"/>
-                        <rect x="10.4" y="2.1" width="1.3" height="2.4" rx="0.45" fill="#FFF5F7" stroke="#E879A9" stroke-width="1"/>
-                        <rect x="4.1" y="7.6" width="1.7" height="1.7" rx="0.35" fill="#E879A9" opacity="0.35"/>
-                        <rect x="7.15" y="7.6" width="1.7" height="1.7" rx="0.35" fill="#E879A9" opacity="0.55"/>
-                        <rect x="10.2" y="7.6" width="1.7" height="1.7" rx="0.35" fill="#E879A9" opacity="0.35"/>
-                        <rect x="4.1" y="10.3" width="1.7" height="1.7" rx="0.35" fill="#E879A9" opacity="0.35"/>
-                        <rect x="7.15" y="10.3" width="1.7" height="1.7" rx="0.35" fill="#E879A9" opacity="0.35"/>
+                        <path d="M2 5.1h12a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6.1a1 1 0 0 1 1-1Z" fill="#FFF5F7" stroke="#E879A9" stroke-width="1.1"/>
+                        <path d="M4 5.1 5 3.5h3l1 1.6M11.2 3.9h1.4v1.2h-1.4z" fill="#FFF0F5" stroke="#E879A9" stroke-width="1" stroke-linejoin="round"/>
+                        <circle cx="8" cy="8.7" r="2.8" fill="#FFF0F5" stroke="#E879A9" stroke-width="1.1"/>
+                        <circle cx="8" cy="8.7" r="1.65" fill="#FFF5F7" stroke="#E879A9" stroke-width="0.8"/>
+                        <circle cx="8" cy="8.7" r=".65" fill="#E879A9" opacity=".45"/>
+                        <path d="M3.2 7h1.1" stroke="#E879A9" stroke-width=".8" stroke-linecap="round"/>
                     </svg>
                 </span>
-                <span class="todo-count-badge" id="calendar-count-badge" style="display: none;">0</span>
+                <span class="artwork-count-badge is-boot-hidden" id="artwork-count-badge">0</span>
             </button>
         </div>
     </div>

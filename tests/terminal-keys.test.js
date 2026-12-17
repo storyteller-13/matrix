@@ -76,7 +76,7 @@ describe('terminal keys', () => {
         type('cat /artwork/');
         press('Tab');
         expect(input().value).toBe('cat /artwork/');
-        expect(lastOutput()).toBe('/artwork/lion.webp  /artwork/love.webp  /artwork/memories.webp  /artwork/steinkirch.webp  /artwork/summer.webp');
+        expect(lastOutput()).toBe('/artwork/lion.webp  /artwork/love.webp  /artwork/memories.webp  /artwork/nodev0.0001.webp  /artwork/steinkirch.webp  /artwork/sublime.webp  /artwork/summer.webp');
         type('');
     });
 

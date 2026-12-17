@@ -1,4 +1,4 @@
-import { isNarrowViewport } from '../../core/env.js';
+import { isNarrowViewport, isPanelOpen, markPanelClosing } from '../../core/env.js';
 
 /**
  * Quotes Panel – random quote from the curated list.
@@ -34,7 +34,7 @@ class QuotesPanel {
     }
 
     getRandomQuote() {
-        if (!this.quotes.length) return { text: window.I18n ? window.I18n.t('quotes.empty') : 'No quotes loaded.', author: '' };
+        if (!this.quotes.length) return { text: window.I18n ? window.I18n.t('quotes.empty') : 'no quotes loaded', author: '' };
         return this.quotes[Math.floor(Math.random() * this.quotes.length)];
     }
 
@@ -50,7 +50,7 @@ class QuotesPanel {
     toggleVisibility() {
         const box = this.getBox();
         if (!box) return;
-        if (window.getComputedStyle(box).display !== 'none') this.hideBox();
+        if (isPanelOpen(box)) this.hideBox();
         else this.showBox();
     }
 
@@ -61,6 +61,9 @@ class QuotesPanel {
     showBox() {
         const box = this.getBox();
         if (!box) return;
+        // A close still fading out must not hide the panel again once it has been reopened.
+        clearTimeout(this.hideTimer);
+        markPanelClosing(box, false);
         const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
         this.displayQuote();
         box.style.display = 'block';
@@ -80,7 +83,9 @@ class QuotesPanel {
         const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
         box.style.opacity = '0';
         box.style.transform = center + 'translateY(-10px) scale(0.95)';
-        setTimeout(() => { box.style.display = 'none'; }, 400);
+        markPanelClosing(box, true);
+        clearTimeout(this.hideTimer);
+        this.hideTimer = setTimeout(() => { box.style.display = 'none'; markPanelClosing(box, false); }, 400);
     }
 }
 

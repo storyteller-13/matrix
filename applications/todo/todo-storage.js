@@ -26,14 +26,18 @@ class TodoStorage {
             { textKey: 'todo.item.peace', completed: false },
             { textKey: 'todo.item.people', completed: false },
             { textKey: 'todo.item.love', completed: false },
+            { textKey: 'todo.item.books', completed: false, listId: 'books-backlog' },
+            { textKey: 'todo.item.sunsets', completed: false },
+            { textKey: 'todo.item.sublime', completed: false },
         ];
-        return Object.freeze(defaultTodoData.map(data => this.createTodo(data.completed, data.textKey)));
+        return Object.freeze(defaultTodoData.map(data => this.createTodo(data.completed, data.textKey, data.listId)));
     }
 
-    createTodo(completed = false, textKey) {
+    createTodo(completed = false, textKey, listId) {
         return Object.freeze({
             id: this.generateId(),
             textKey: textKey || undefined,
+            listId: listId || undefined,
             completed,
             createdAt: new Date().toISOString()
         });

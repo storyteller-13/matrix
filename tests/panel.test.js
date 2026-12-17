@@ -1,7 +1,7 @@
 /**
  * Panel tests – PanelClass clock and menu helpers (no full DOM menu tree)
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 
 describe('Panel', () => {
     beforeAll(async () => {
@@ -457,5 +457,85 @@ describe('Panel', () => {
             expect(dropdown.classList.contains('show')).toBe(false);
             document.body.removeChild(dropdown);
         });
+    });
+});
+
+describe('single daily panel on narrow viewports', () => {
+    let mod;
+    const build = () => {
+        document.body.innerHTML = `
+            <div id="quotes-box" style="display: none;"></div><button id="quotes-box-close"></button>
+            <div id="bird-box" style="display: none;"></div><button id="bird-box-close"></button>
+            <div id="music-player" style="display: none;"></div><button id="music-close"></button>`;
+        const closes = {};
+        for (const [box, close] of [['quotes-box', 'quotes-box-close'], ['bird-box', 'bird-box-close'], ['music-player', 'music-close']]) {
+            closes[box] = vi.fn(() => { document.getElementById(box).style.display = 'none'; });
+            document.getElementById(close).addEventListener('click', closes[box]);
+        }
+        return closes;
+    };
+    const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    beforeAll(async () => {
+        mod = await import('../core/panel.js');
+    });
+
+    it('lists every daily panel with its close button', () => {
+        const ids = mod.DAILY_PANELS.map(([id]) => id);
+        expect(ids).toEqual(expect.arrayContaining(['quotes-box', 'sky-chart-box', 'tarot-box', 'love-box', 'humor-box', 'music-player']));
+    });
+
+    it('closes the other open panels when one opens on a narrow viewport', async () => {
+        const closes = build();
+        const observer = mod.setupSinglePanelOnNarrow(document, () => true);
+        document.getElementById('quotes-box').style.display = 'block';
+        await flush();
+        document.getElementById('bird-box').style.display = 'block';
+        await flush();
+        expect(closes['quotes-box']).toHaveBeenCalledTimes(1);
+        expect(closes['bird-box']).not.toHaveBeenCalled();
+        expect(document.getElementById('quotes-box').style.display).toBe('none');
+        expect(document.getElementById('bird-box').style.display).toBe('block');
+        observer.disconnect();
+    });
+
+    it('leaves the other panels open on wide viewports', async () => {
+        const closes = build();
+        const observer = mod.setupSinglePanelOnNarrow(document, () => false);
+        document.getElementById('quotes-box').style.display = 'block';
+        await flush();
+        document.getElementById('music-player').style.display = 'flex';
+        await flush();
+        expect(closes['quotes-box']).not.toHaveBeenCalled();
+        observer.disconnect();
+    });
+
+    it('skips panels that are already closing', () => {
+        const closes = build();
+        const quotes = document.getElementById('quotes-box');
+        quotes.style.display = 'block';
+        quotes.style.opacity = '0';
+        mod.closeOtherPanels(document.getElementById('bird-box'));
+        expect(closes['quotes-box']).not.toHaveBeenCalled();
+    });
+
+    it('returns null without MutationObserver', () => {
+        const saved = globalThis.MutationObserver;
+        globalThis.MutationObserver = undefined;
+        expect(mod.setupSinglePanelOnNarrow(document, () => true)).toBeNull();
+        globalThis.MutationObserver = saved;
+    });
+});
+
+describe('applications menu button markup', () => {
+    it('has an accessible name, since it only holds an icon', async () => {
+        const { readFileSync } = await import('fs');
+        const { join } = await import('path');
+        const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
+        const button = html.match(/<button[^>]*id="applications-menu-button"[^>]*>/)[0];
+        expect(button).toMatch(/aria-label="[^"]+"/);
+        expect(button).toContain('aria-haspopup="true"');
+        // translated with the page (tests/i18n-parity.test.js checks the key has en and ja)
+        expect(button).toContain('data-i18n-aria-label="menu.button"');
     });
 });

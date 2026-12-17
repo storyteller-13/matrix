@@ -4,14 +4,14 @@
  */
 export const APPS = [
     { id: 'about', label: 'about me', labelKey: 'app.about', fn: 'openAboutWindow' },
-    { id: 'apod', label: 'astronomy picture of the day', labelKey: 'app.apod', fn: 'openApodWindow' },
+    { id: 'apod', label: 'astronomy picture of the day', labelKey: 'app.apod', fn: 'openApodWindow', shown: 'apod-box' },
     { id: 'artwork', label: 'artwork', labelKey: 'app.artwork', fn: 'openArtworkWindow' },
-    { id: 'bird', label: 'bird of the day', labelKey: 'app.bird', fn: 'openBirdWindow' },
+    { id: 'bird', label: 'bird of the day', labelKey: 'app.bird', fn: 'openBirdWindow', shown: 'bird-box' },
     { id: 'list', label: 'list', labelKey: 'app.list', fn: 'openListWindow' },
     { id: 'building', label: 'building', labelKey: 'app.building', fn: 'openBuildingWindow' },
-    { id: 'calendar', label: 'calendar', labelKey: 'app.calendar', fn: 'openCalendarWindow' },
-    { id: 'flower', label: 'flower of the day', labelKey: 'app.flower', fn: 'openFlowerWindow' },
-    { id: 'chess', label: 'chess puzzle', labelKey: 'app.chess', fn: 'openChessWindow' },
+    { id: 'calendar', label: 'calendar', labelKey: 'app.calendar', fn: 'openCalendarWindow', shown: 'calendar-box' },
+    { id: 'flower', label: 'flower of the day', labelKey: 'app.flower', fn: 'openFlowerWindow', shown: 'flower-box' },
+    { id: 'chess', label: 'chess puzzle', labelKey: 'app.chess', fn: 'openChessWindow', shown: 'chess-box' },
     { id: 'humor', label: "today's humor", labelKey: 'app.humor', fn: 'openHumorWindow', shown: 'humor-box' },
     { id: 'home', label: 'home', labelKey: 'app.home', fn: 'openHomeWindow' },
     { id: 'love', label: 'love lapse', labelKey: 'app.love', fn: 'openLoveWindow', shown: 'love-box' },
@@ -19,7 +19,7 @@ export const APPS = [
     { id: 'music', label: 'music player', labelKey: 'app.music', fn: 'openSoundtrack' },
     { id: 'notes', label: 'reflections', labelKey: 'app.notes', fn: 'openNotesWindow', shown: 'notes-window' },
     { id: 'quotes', label: 'quotes', labelKey: 'app.quotes', fn: 'openQuotesWindow', shown: 'quotes-box' },
-    { id: 'sky', label: "today's sky", labelKey: 'app.sky', fn: 'openSkyWindow' },
+    { id: 'sky', label: "today's sky", labelKey: 'app.sky', fn: 'openSkyWindow', shown: 'sky-chart-box' },
     { id: 'tarot', label: "today's tarot", labelKey: 'app.tarot', fn: 'openTarotWindow', shown: 'tarot-box' },
     { id: 'status', label: 'status', labelKey: 'app.status', fn: 'openStatusWindow' },
     { id: 'terminal', label: 'terminal', labelKey: 'app.terminal', fn: 'openTerminalWindow', shown: 'terminal-window' },
@@ -40,7 +40,9 @@ export function openApp(id, item, { win = window, doc = document } = {}) {
     const takesItem = item !== undefined && TAKES_ITEM.has(id);
     if (app.shown) {
         const element = doc.getElementById(app.shown);
-        if (element && win.getComputedStyle(element).display !== 'none' && !takesItem) return true;
+        // A panel still fading out (data-closing / is-closing) counts as closed, so it opens again.
+        const closing = element && (element.dataset.closing === 'true' || element.classList.contains('is-closing'));
+        if (element && !closing && win.getComputedStyle(element).display !== 'none' && !takesItem) return true;
     }
     if (takesItem) fn(item);
     else fn();

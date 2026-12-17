@@ -129,8 +129,12 @@ import { t } from './terminal-text.js';
                 if (!part) return;
                 if (part === 'NULLSTAR') {
                     const brand = document.createElement('span');
-                    brand.className = 'brand-caps';
-                    brand.textContent = part;
+                    brand.className = 'brand-caps brand';
+                    // the A is drawn as a triangle (.brand-a in styles/base.css); the letter stays in the text
+                    const a = document.createElement('span');
+                    a.className = 'brand-a';
+                    a.appendChild(document.createElement('span')).textContent = 'A';
+                    brand.append('NULLST', a, 'R');
                     output.appendChild(brand);
                 } else {
                     output.appendChild(document.createTextNode(part));

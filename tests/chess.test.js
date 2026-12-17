@@ -133,6 +133,37 @@ describe('ChessPanel', () => {
         expect(document.getElementById('chess-box').style.display).toBe('block');
     });
 
+    it('stays open when reopened while its close is still fading out', () => {
+        vi.useFakeTimers();
+        const panel = new window.ChessPanelClass();
+        panel.hideBox();
+        panel.showBox();
+        vi.advanceTimersByTime(400);
+        expect(document.getElementById('chess-box').style.display).toBe('block');
+    });
+
+    it('reopens when its opener is clicked again while its close is still fading out', () => {
+        vi.useFakeTimers();
+        const panel = new window.ChessPanelClass();
+        panel.hideBox();
+        panel.toggleVisibility();
+        vi.advanceTimersByTime(400);
+        expect(document.getElementById('chess-box').style.display).toBe('block');
+    });
+
+    it('fetches the puzzle once when it opens on load (auto-open and showBox share the request)', async () => {
+        const autoOpen = vi.spyOn(window.Env, 'shouldAutoOpenDesktopPanels').mockReturnValue(true);
+        const panel = new window.ChessPanelClass();
+        autoOpen.mockRestore();
+        await panel.loadPuzzle();
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(document.getElementById('chess-board-wrap').querySelectorAll('.cell').length).toBe(64);
+
+        // Once the request is done, a later load fetches again.
+        await panel.loadPuzzle();
+        expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
     it('openChessWindow toggles the panel', () => {
         const panel = new window.ChessPanelClass();
         window.ChessPanel = panel;
@@ -171,11 +202,12 @@ describe('ChessPanel', () => {
         expect(() => panel.setError()).not.toThrow();
     });
 
-    it('uses the proxy API URL off localhost', () => {
+    it('always uses the /api/chess proxy, on localhost too', () => {
         const orig = window.Env;
-        window.Env = { isLocalhost: () => false };
-        const panel = new window.ChessPanelClass();
-        expect(panel.apiUrl).toBe('/api/chess');
+        for (const local of [true, false]) {
+            window.Env = { isLocalhost: () => local };
+            expect(new window.ChessPanelClass().apiUrl).toBe('/api/chess');
+        }
         window.Env = orig;
     });
 });

@@ -76,6 +76,7 @@ describe('vercel.json', () => {
         expect(directive('script-src')).not.toContain("'unsafe-inline'");
         expect(directive('frame-src')).toContain('https://www.youtube.com');
         expect(directive('style-src')).toContain('https://fonts.googleapis.com');
+        expect(directive('style-src')).not.toContain("'unsafe-inline'");
         expect(directive('font-src')).toContain('https://fonts.gstatic.com');
     });
 
@@ -96,5 +97,13 @@ describe('vercel.json', () => {
         );
         expect(redirect).toBeDefined();
         expect(redirect.permanent).toBe(true);
+    });
+
+    it('needs no inline styles: the pages carry no style attributes or <style> elements', () => {
+        for (const page of ['index.html', '404.html']) {
+            const html = readFileSync(join(__dirname, '..', page), 'utf8');
+            expect(html, page).not.toMatch(/\sstyle\s*=/i);
+            expect(html, page).not.toMatch(/<style[\s>]/i);
+        }
     });
 });

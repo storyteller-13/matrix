@@ -99,7 +99,7 @@
 .window-controls {
     display: flex;
     gap: 6px;
-    margin-right: 8px;
+    margin-left: 8px;
 }
 
 .control {
@@ -484,3 +484,25 @@ a.file-item {
     border: none;
 }
 
+
+/* "open in browser" link in a window header (what i do, building): opens the original page in a new tab */
+.window-open-link {
+    flex-shrink: 0;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 133, 162, 0.5);
+    color: var(--text);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.window-open-link:hover,
+.window-open-link:focus-visible {
+    background: rgba(255, 182, 213, 0.35);
+}

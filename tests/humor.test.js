@@ -121,6 +121,14 @@ describe('HumorPanel', () => {
         expect(document.getElementById('humor-box-caption').textContent).toBe('#1053 · Ten Thousand');
         expect(document.getElementById('humor-box-image-container').getAttribute('aria-label'))
             .toBe('open the full comic: Ten Thousand');
+        const container = document.getElementById('humor-box-image-container');
+        Object.defineProperty(img, 'naturalWidth', { value: 300, configurable: true });
+        Object.defineProperty(img, 'naturalHeight', { value: 1200, configurable: true });
+        img.onload();
+        expect(container.classList.contains('is-tall')).toBe(true);
+        Object.defineProperty(img, 'naturalHeight', { value: 200, configurable: true });
+        img.onload();
+        expect(container.classList.contains('is-tall')).toBe(false);
         expect(document.getElementById('humor-title').textContent).toBe('Ten Thousand');
         expect(document.getElementById('humor-num').textContent).toBe('#1053');
         expect(document.getElementById('humor-alt').textContent).toBe(comic.alt);
@@ -166,7 +174,7 @@ describe('HumorPanel', () => {
         const box = document.getElementById('humor-box');
         expect(box.style.display).toBe('block');
         panel.toggleVisibility();
-        panel.showBox({ reload: false });
+        panel.toggleVisibility(); // clicked again during the fade: reopens
         vi.advanceTimersByTime(400);
         expect(box.style.display).toBe('block');
     });
@@ -400,7 +408,7 @@ describe('humor wiring', () => {
         const html = read('index.html');
         expect(html).toMatch(/id="humor-icon-tray"[^>]*data-action="openHumorWindow"/);
         expect(html).toMatch(/class="menu-item" data-action="openHumorWindow"/);
-        expect(html).toMatch(/<div class="humor-box" id="humor-box"[^>]*style="display: none;"/);
+        expect(html).toMatch(/<div class="humor-box is-boot-hidden" id="humor-box"/);
         expect(html).toMatch(/<a href="https:\/\/xkcd\.com\/"[^>]*rel="noopener noreferrer"[^>]*id="humor-link"/);
         expect(html).toContain('href="styles/humor.css"');
     });

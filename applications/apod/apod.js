@@ -1,4 +1,4 @@
-import { isNarrowViewport } from '../../core/env.js';
+import { isNarrowViewport, isPanelOpen, markPanelClosing } from '../../core/env.js';
 import { easternDateString } from '../../core/date.js';
 import { safeImageUrl, safeLinkUrl } from '../../core/safe-url.js';
 
@@ -8,9 +8,12 @@ import { safeImageUrl, safeLinkUrl } from '../../core/safe-url.js';
  * Updated with WordPress normalization and a "check it out" link fallback.
  */
 
+const APOD_ERROR_TEXT = "(unable to load today's universe)";
+
 class APODPanel {
     constructor() {
-        this.apiBase = window.Env && window.Env.getApiBase('apod');
+        // Always the proxy: the dev server runs api/ too, and NASA's own API rate-limits the shared DEMO_KEY.
+        this.apiBase = '/api/apod';
         this.cacheKey = 'apod_cache';
         this.cacheExpiry = 24 * 60 * 60 * 1000; // 24 hours
         this.lastData = null;
@@ -28,10 +31,7 @@ class APODPanel {
 
     /** Build API URL for a given date (YYYY-MM-DD). */
     buildApiUrl(dateStr) {
-        if (this.apiBase) {
-            return `${this.apiBase}?date=${dateStr}`;
-        }
-        return `https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&date=${dateStr}`;
+        return `${this.apiBase}?date=${dateStr}`;
     }
 
     init() {
@@ -216,13 +216,12 @@ class APODPanel {
         // Create image element
         const img = document.createElement('img');
         img.src = imageUrl;
-        const fallbackTitle = window.I18n ? window.I18n.t('apod.fallbackTitle') : 'astronomical picture of the day';
-        const loadingText = window.I18n ? window.I18n.t('panel.loading') : 'loading...';
+        const fallbackTitle = window.I18n ? window.I18n.t('apod.fallbackTitle') : 'astronomy picture of the day';
         img.alt = data.title || fallbackTitle;
         img.className = 'apod-box-image';
         
         // If image fails to load, show error text
-        img.onerror = () => this.showError(loadingText);
+        img.onerror = () => this.showError();
 
         imageContainer.appendChild(img);
 
@@ -233,7 +232,7 @@ class APODPanel {
         link.rel = 'noopener noreferrer';
         link.className = 'apod-check-it-out-link';
         link.textContent = '→';
-        link.style.cssText = 'display: block; text-align: left; margin-top: 6px; margin-right: 4px; font-size: 12px; color:rgb(107, 231, 134); text-decoration: none; cursor: pointer; font-weight: bold;';
+        link.style.cssText = 'display: block; text-align: left; margin-top: 6px; margin-right: 4px; font-size: 12px; color:#1E7F47; text-decoration: none; cursor: pointer; font-weight: bold;';
         imageContainer.appendChild(link);
 
         if (titleElement) {
@@ -286,7 +285,9 @@ class APODPanel {
     showError(message) {
         const imageContainer = document.getElementById('apod-box-image-container');
         if (imageContainer) {
-            const text = message || (window.I18n ? window.I18n.t('panel.loading') : 'loading...');
+            // Not "loading...": when the picture can't be fetched, say so instead of spinning forever.
+            const i18n = window.I18n;
+            const text = message || (i18n?.has?.('apod.error') ? i18n.t('apod.error') : APOD_ERROR_TEXT);
             const errorNode = document.createElement('div');
             errorNode.className = 'apod-error';
             errorNode.textContent = text;
@@ -301,10 +302,7 @@ class APODPanel {
         const box = document.getElementById('apod-box');
         if (!box) return;
 
-        const isVisible = box.style.display !== 'none' &&
-                         window.getComputedStyle(box).display !== 'none';
-
-        if (isVisible) {
+        if (isPanelOpen(box)) {
             this.hideBox();
         } else {
             this.showBox();
@@ -318,6 +316,9 @@ class APODPanel {
         const box = document.getElementById('apod-box');
         if (!box) return;
 
+        // A close still fading out must not hide the panel again once it has been reopened.
+        clearTimeout(this.hideTimer);
+        markPanelClosing(box, false);
         const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
         box.style.display = 'block';
         box.style.opacity = '0';
@@ -344,8 +345,11 @@ class APODPanel {
         const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
         box.style.opacity = '0';
         box.style.transform = center + 'translateY(-10px) scale(0.95)';
-        setTimeout(() => {
+        markPanelClosing(box, true);
+        clearTimeout(this.hideTimer);
+        this.hideTimer = setTimeout(() => {
             box.style.display = 'none';
+            markPanelClosing(box, false);
         }, 400);
     }
 

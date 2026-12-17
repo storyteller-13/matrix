@@ -1,4 +1,4 @@
-import { isNarrowViewport } from '../../core/env.js';
+import { isNarrowViewport, isPanelOpen, markPanelClosing } from '../../core/env.js';
 import { easternDateString } from '../../core/date.js';
 
 /**
@@ -10,6 +10,9 @@ import { easternDateString } from '../../core/date.js';
 
 const API_PATH = '/api/xkcd';
 const XKCD_HOME = 'https://xkcd.com/';
+/** Height-to-width ratio above which the preview shows the top of the comic instead of all of it. */
+export const TALL_RATIO = 1.6;
+
 const IMAGE_PATTERN = /^https:\/\/imgs\.xkcd\.com\/[^\s"'<>]+$/;
 const PAGE_PATTERN = /^https:\/\/xkcd\.com\/\d+\/$/;
 
@@ -91,8 +94,7 @@ class HumorPanel {
     }
 
     isBoxOpen() {
-        const box = this.getBox();
-        return Boolean(box) && box.style.display !== 'none' && window.getComputedStyle(box).display !== 'none';
+        return isPanelOpen(this.getBox());
     }
 
     isPopupOpen() {
@@ -152,6 +154,11 @@ class HumorPanel {
         img.decoding = 'async';
         img.referrerPolicy = 'no-referrer';
         img.onerror = () => this.showMessage(this.t('humor.error', "(unable to load today's comic)"), true);
+        // A very tall comic would shrink to an unreadable sliver: show its top at full width instead.
+        imageContainer.classList.remove('is-tall');
+        img.onload = () => {
+            imageContainer.classList.toggle('is-tall', img.naturalHeight > img.naturalWidth * TALL_RATIO);
+        };
         imageContainer.replaceChildren(img);
         imageContainer.setAttribute('aria-label', `${this.t('humor.openFull', 'open the full comic')}: ${label}`);
 
@@ -228,6 +235,7 @@ class HumorPanel {
         const box = this.getBox();
         if (!box) return;
         clearTimeout(this.hideTimer);
+        markPanelClosing(box, false);
         const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
         box.style.display = 'block';
         box.style.opacity = '0';
@@ -247,9 +255,11 @@ class HumorPanel {
         const center = this.isMobile() ? 'translate(-50%, -50%) ' : '';
         box.style.opacity = '0';
         box.style.transform = center + 'translateY(-10px) scale(0.95)';
+        markPanelClosing(box, true);
         clearTimeout(this.hideTimer);
         this.hideTimer = setTimeout(() => {
             box.style.display = 'none';
+            markPanelClosing(box, false);
         }, 400);
     }
 

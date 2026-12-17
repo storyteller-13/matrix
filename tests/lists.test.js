@@ -222,7 +222,7 @@ describe('ListsApp', () => {
         expect(content.querySelector('.lists-tables--columns')).not.toBeNull();
         const tables = content.querySelectorAll('.lists-table--plain');
         expect(tables.length).toBe(3);
-        expect(tables[0].querySelector('th').textContent).toBe('3-6 years-old');
+        expect(tables[0].querySelector('th').textContent).toBe('3-6 years old');
         expect(content.querySelectorAll('tbody tr').length).toBe(33);
         expect(content.textContent).toContain('goodnight moon (margaret wise brown)');
     });
@@ -291,7 +291,7 @@ describe('ListsApp', () => {
         const regions = content.querySelectorAll('.bucket-region');
         expect(regions.length).toBe(5);
         expect(regions[0].querySelector('.bucket-region-title').textContent).toContain('americas');
-        expect(regions[0].querySelector('.bucket-region-count').textContent).toBe('11 countries · 44 places');
+        expect(regions[0].querySelector('.bucket-region-count').textContent).toBe('12 countries · 43 places');
         const jamaica = [...content.querySelectorAll('.bucket-card')].find((card) => card.textContent === 'jamaica');
         expect(jamaica.querySelector('.bucket-places')).toBeNull();
     });
@@ -309,7 +309,7 @@ describe('ListsApp', () => {
         const app = new window.ListsAppClass();
         app.open('cities-lived');
         expect(app.shareId).toBe('cities-lived');
-        expect(document.getElementById('list-letter-title').textContent).toBe('cities i have lived');
+        expect(document.getElementById('list-letter-title').textContent).toBe('cities i have lived in');
         const content = document.getElementById('list-letter-content');
         expect(content.querySelector('.lists-subtitle').textContent).toContain('more than a month');
         expect(content.querySelector('.list-stats')).toBeNull();

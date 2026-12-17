@@ -17,15 +17,6 @@ export function parseDeepLink(search) {
     return { app, item: item && ITEM_PATTERN.test(item) ? item : undefined };
 }
 
-/** A shareable URL for an app (and optional item) on this site. */
-export function deepLinkFor(app, item, base = 'https://matrix.nullstar.fun/') {
-    const url = new URL(base);
-    url.search = '';
-    url.searchParams.set('open', app);
-    if (item) url.searchParams.set('item', item);
-    return url.toString();
-}
-
 /** Opens the app named in the current URL, once the page's scripts have loaded. */
 export function openFromLocation(win = window) {
     const params = new URLSearchParams(win.location.search);

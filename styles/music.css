@@ -153,54 +153,6 @@
     }
 }
 
-@keyframes star-rotate {
-    0% {
-        transform: rotate(0deg);
-    }
-    100% {
-        transform: rotate(360deg);
-    }
-}
-
-@keyframes star-pulse {
-    0%, 100% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.08);
-    }
-}
-
-@keyframes saturn-color-shift {
-    0%, 100% {
-        stroke: #FF85A2;
-        opacity: 1;
-    }
-    25% {
-        stroke: #FBCFE8;
-        opacity: 0.9;
-    }
-    50% {
-        stroke: #F9A8C9;
-        opacity: 1;
-    }
-    75% {
-        stroke: #FF85A2;
-        opacity: 0.9;
-    }
-}
-
-@keyframes star-glow-pulse {
-    0%, 100% {
-        opacity: 0.3;
-        transform: translate(-50%, -50%) scale(1);
-    }
-    50% {
-        opacity: 0.6;
-        transform: translate(-50%, -50%) scale(1.2);
-    }
-}
-
 .music-title {
     flex: 1;
     min-width: 0;
@@ -948,6 +900,27 @@
     text-transform: uppercase;
 }
 
+/* Top row: the soundtrack name stays centred, the close X sits in the top-right corner like the other
+   panels'. The empty first column mirrors the X's column so the name is centred on the whole player. */
+.music-player-top {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    align-items: center;
+    margin: 0 0 6px;
+}
+
+.music-player-top .music-soundtrack-title {
+    grid-column: 2;
+    margin: 0;
+}
+
+.music-player-top .music-close {
+    grid-column: 3;
+    justify-self: end;
+    margin: 0;
+}
+
 /* Row of side links (previous year and 2028), kept on one line so the player never clips them */
 .music-soundtrack-links {
     flex-shrink: 0;
@@ -975,4 +948,9 @@
 
 .music-previous-soundtrack:hover {
     color: #F472B6;
+}
+
+/* Hidden YouTube player: audio only. The IFrame API copies this class onto the iframe it creates. */
+.music-youtube {
+    display: none;
 }

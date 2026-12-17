@@ -259,8 +259,9 @@
         padding: 10px;
     }
 
+    /* A 100px strip at full phone width cropped birds down to a beak; this keeps a photo shape. */
     .bird-box-image-container {
-        height: 100px;
+        height: 170px;
     }
 
     .bird-box-close {

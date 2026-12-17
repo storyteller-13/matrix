@@ -365,6 +365,49 @@ describe('WindowManager', () => {
         document.body.removeChild(win);
     });
 
+    it('a full-width free window (phones) only drags up and down, never sideways', () => {
+        const wm = new window.WindowManagerClass();
+        const win = document.createElement('div');
+        win.className = 'window';
+        win.innerHTML = '<div class="window-header">Title</div>';
+        win.style.position = 'fixed';
+        Object.defineProperty(win, 'offsetWidth', { configurable: true, value: window.innerWidth });
+        Object.defineProperty(win, 'offsetHeight', { configurable: true, value: 100 });
+        document.body.appendChild(win);
+        wm.makeDraggable(win);
+        const header = win.querySelector('.window-header');
+        header.dispatchEvent(new MouseEvent('mousedown', { clientX: 10, clientY: 200, bubbles: true }));
+        document.dispatchEvent(new MouseEvent('mousemove', { clientX: 80, clientY: 230, bubbles: true }));
+        document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+        expect(win._xOffset).toBe(0);
+        expect(win._yOffset).not.toBe(0);
+        expect(wm.isFullWidth(window.innerWidth)).toBe(true);
+        expect(wm.isFullWidth(200)).toBe(false);
+        document.body.removeChild(win);
+    });
+
+    it('a full-width centred window (phones) stays centred while dragged', () => {
+        const wm = new window.WindowManagerClass();
+        const win = document.createElement('div');
+        win.className = 'window terminal-window';
+        win.dataset.centered = '';
+        win.innerHTML = '<div class="window-header">Title</div>';
+        Object.defineProperty(win, 'offsetWidth', { configurable: true, value: window.innerWidth });
+        Object.defineProperty(win, 'offsetHeight', { configurable: true, value: 100 });
+        vi.spyOn(win, 'getBoundingClientRect').mockReturnValue({
+            left: 0, top: 300, width: window.innerWidth, height: 100, right: window.innerWidth, bottom: 400, x: 0, y: 300, toJSON: () => {},
+        });
+        document.body.appendChild(win);
+        wm.makeDraggable(win);
+        const header = win.querySelector('.window-header');
+        header.dispatchEvent(new MouseEvent('mousedown', { clientX: 100, clientY: 350, bubbles: true }));
+        document.dispatchEvent(new MouseEvent('mousemove', { clientX: 160, clientY: 360, bubbles: true }));
+        document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+        expect(win.style.left).toBe(`${window.innerWidth / 2}px`);
+        expect(win._xOffset).toBe(0);
+        document.body.removeChild(win);
+    });
+
     it('mousedown on .control does not start drag', () => {
         const wm = new window.WindowManagerClass();
         const win = document.createElement('div');
@@ -374,6 +417,19 @@ describe('WindowManager', () => {
         wm.makeDraggable(win);
         const btn = win.querySelector('.control');
         btn.dispatchEvent(new MouseEvent('mousedown', { clientX: 10, clientY: 10, bubbles: true }));
+        document.dispatchEvent(new MouseEvent('mousemove', { clientX: 100, clientY: 100, bubbles: true }));
+        expect(win.style.transform).not.toContain('translate');
+        document.body.removeChild(win);
+    });
+
+    it('mousedown on a link in the header does not start drag', () => {
+        const wm = new window.WindowManagerClass();
+        const win = document.createElement('div');
+        win.className = 'window';
+        win.innerHTML = '<div class="window-header"><a class="window-open-link" href="https://nullstar.games/">open</a></div>';
+        document.body.appendChild(win);
+        wm.makeDraggable(win);
+        win.querySelector('a').dispatchEvent(new MouseEvent('mousedown', { clientX: 10, clientY: 10, bubbles: true }));
         document.dispatchEvent(new MouseEvent('mousemove', { clientX: 100, clientY: 100, bubbles: true }));
         expect(win.style.transform).not.toContain('translate');
         document.body.removeChild(win);
@@ -548,6 +604,24 @@ describe('WindowManager', () => {
         vi.useRealTimers();
     });
 
+    it('a window reopened while its close is still animating stays open', () => {
+        vi.useFakeTimers();
+        try {
+            const wm = window.WindowManager;
+            const el = document.getElementById('test-window');
+            wm.open(el);
+            wm.close(el);
+            wm.open(el);
+            vi.advanceTimersByTime(200);
+            expect(el.style.display).not.toBe('none');
+            wm.close(el);
+            vi.advanceTimersByTime(200);
+            expect(el.style.display).toBe('none');
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('content clicks on controls or links do not raise z-index', () => {
         const notesWindow = document.getElementById('notes-window');
         const before = parseInt(notesWindow.style.zIndex || '0', 10) || 0;
@@ -593,5 +667,106 @@ describe('WindowManager', () => {
         const before = parseInt(el.style.zIndex || '0', 10) || 0;
         window.bringToFront(el);
         expect(parseInt(el.style.zIndex, 10)).toBeGreaterThan(before);
+    });
+});
+
+describe('WindowManager stacking: the last opened window or panel is on top', () => {
+    const zOf = (el) => parseInt(el.style.zIndex, 10) || 0;
+    let wm;
+
+    beforeAll(() => {
+        document.body.innerHTML = `
+            <div class="desktop-panels desktop-panels-left" id="left-column" style="position: fixed; z-index: 1001;">
+                <div class="sky-chart-box" id="sky-chart-box" style="display: none;"></div>
+                <div class="love-box" id="love-box" style="display: none;"></div>
+            </div>
+            <div class="desktop-panels desktop-panels-right" id="right-column">
+                <div class="bird-box" id="bird-box" style="display: none;"></div>
+            </div>
+            <div class="window" id="stack-notes" style="display: none;">
+                <div class="window-header"></div><div class="window-content"></div>
+            </div>
+            <div class="window" id="stack-todo" style="display: none;">
+                <div class="window-header"></div><div class="window-content"></div>
+            </div>
+        `;
+        wm = new window.WindowManagerClass();
+    });
+
+    const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    it('a window opened after the sky chart goes above it and its panel column', async () => {
+        const chart = document.getElementById('sky-chart-box');
+        const column = document.getElementById('left-column');
+        const notes = document.getElementById('stack-notes');
+        chart.style.display = 'block';
+        await flush();
+        expect(zOf(chart)).toBeGreaterThan(1001);
+        expect(zOf(column)).toBe(zOf(chart));
+
+        wm.open(notes);
+        await flush();
+        expect(zOf(notes)).toBeGreaterThan(zOf(column));
+    });
+
+    it('a panel opened after a window goes above it, and so does a window shown directly', async () => {
+        const notes = document.getElementById('stack-notes');
+        const love = document.getElementById('love-box');
+        const column = document.getElementById('left-column');
+        love.style.display = 'block';
+        await flush();
+        expect(zOf(column)).toBeGreaterThan(zOf(notes));
+        expect(zOf(love)).toBeGreaterThan(zOf(document.getElementById('sky-chart-box')));
+
+        const todo = document.getElementById('stack-todo');
+        todo.style.display = 'block';
+        await flush();
+        expect(zOf(todo)).toBeGreaterThan(zOf(column));
+    });
+
+    it('does not raise a column that is not its own stacking context (phones)', async () => {
+        const bird = document.getElementById('bird-box');
+        bird.style.display = 'block';
+        await flush();
+        expect(zOf(bird)).toBeGreaterThan(1001);
+        expect(document.getElementById('right-column').style.zIndex).toBe('');
+    });
+
+    it('style changes on an already open window do not reorder it', async () => {
+        const notes = document.getElementById('stack-notes');
+        const before = zOf(notes);
+        notes.style.transform = 'translate(4px, 4px)';
+        await flush();
+        expect(zOf(notes)).toBe(before);
+    });
+
+    it('pressing on a window or panel brings it to the front', () => {
+        const notes = document.getElementById('stack-notes');
+        const chart = document.getElementById('sky-chart-box');
+        notes.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+        expect(zOf(notes)).toBe(wm.highestZIndex);
+        chart.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+        expect(zOf(document.getElementById('left-column'))).toBeGreaterThan(zOf(notes));
+    });
+
+    it('renumbers before reaching the popups, keeping the order', () => {
+        const notes = document.getElementById('stack-notes');
+        const todo = document.getElementById('stack-todo');
+        const chart = document.getElementById('sky-chart-box');
+        const column = document.getElementById('left-column');
+        wm.bringToFront(todo);
+        wm.bringToFront(chart);
+        wm.bringToFront(notes);
+        wm.highestZIndex = 1700;
+        wm.bringToFront(todo);
+        expect(wm.highestZIndex).toBeLessThan(1020);
+        expect(zOf(todo)).toBeGreaterThan(zOf(notes));
+        expect(zOf(notes)).toBeGreaterThan(zOf(column));
+        expect(zOf(column)).toBe(zOf(chart));
+        expect(Math.min(zOf(chart), zOf(notes), zOf(todo))).toBeGreaterThanOrEqual(1002);
+    });
+
+    it('bringToFront ignores a missing element', () => {
+        expect(() => wm.bringToFront(null)).not.toThrow();
     });
 });

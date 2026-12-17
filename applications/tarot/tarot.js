@@ -47,14 +47,58 @@ function fillList(id, items) {
 const currentLocale = () => (window.I18n?.locale === 'ja' ? 'ja' : 'en');
 const t = (key, fallback) => (window.I18n ? window.I18n.t(key) : fallback);
 
-/** The small line under the card name: "major arcana · xvii" or "cups · water". */
+/** The small line under the card name: "major arcana · iv · ♈︎" or "water" (the suit is already in the name). */
 export function cardKind(card, locale = 'en') {
     if (card.arcana === 'major') {
         const label = locale === 'ja' ? '大アルカナ' : 'major arcana';
-        return `${label} · ${toRoman(card.number)}`;
+        const sign = card.sign ? ` · ${card.sign.glyph}` : '';
+        return `${label} · ${toRoman(card.number)}${sign}`;
     }
-    const suit = SUITS[card.suit];
-    return `${suit[locale] || suit.en} · ${suit.element[locale] || suit.element.en}`;
+    const { element } = SUITS[card.suit];
+    return element[locale] || element.en;
+}
+
+/** Alchemical element triangles in a 16×16 box: fire and air point up, water and earth down; air and earth are crossed. */
+const ELEMENT_PATHS = {
+    fire: 'M8 2 L14.5 13.5 H1.5 Z',
+    air: 'M8 2 L14.5 13.5 H1.5 Z M3.6 9.5 H12.4',
+    water: 'M8 14 L14.5 2.5 H1.5 Z',
+    earth: 'M8 14 L14.5 2.5 H1.5 Z M3.6 6.5 H12.4',
+};
+
+/** The element's triangle as an inline svg, drawn in the text colour. */
+export function elementSymbol(element) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'tarot-element');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', ELEMENT_PATHS[element]);
+    svg.append(path);
+    return svg;
+}
+
+/** Fills the kind line: the element's triangle before its name for a minor, the sign glyph (named on hover) for a major. */
+function renderKind(el, card, locale) {
+    const text = cardKind(card, locale);
+    if (card.arcana === 'minor') {
+        el.replaceChildren(elementSymbol(SUITS[card.suit].element.en), document.createTextNode(` ${text}`));
+        el.removeAttribute('title');
+        return;
+    }
+    if (!card.sign) {
+        el.textContent = text;
+        el.removeAttribute('title');
+        return;
+    }
+    // The glyph gets its own span and a symbol font, so browsers don't swap in a colour emoji.
+    const glyph = document.createElement('span');
+    glyph.className = 'tarot-sign';
+    glyph.textContent = card.sign.glyph;
+    el.replaceChildren(document.createTextNode(text.slice(0, -card.sign.glyph.length)), glyph);
+    el.title = card.sign[locale] || card.sign.en;
 }
 
 class TarotPanel {
@@ -104,7 +148,8 @@ class TarotPanel {
 
         const name = card.name[locale] || card.name.en;
         set('tarot-name', name);
-        set('tarot-kind', cardKind(card, locale));
+        const kind = document.getElementById('tarot-kind');
+        if (kind) renderKind(kind, card, locale);
         fillList('tarot-pros', card.pros[locale] || card.pros.en);
         fillList('tarot-cons', card.cons[locale] || card.cons.en);
         document.getElementById('tarot-pros')?.setAttribute('aria-label', t('tarot.pros', 'pros'));
@@ -133,6 +178,9 @@ class TarotPanel {
         this.render();
         box.classList.remove('is-closing');
         box.style.display = 'block';
+        // Matrix mode hides today's panels unless they carry matrix-open; the menu click adds it, but the
+        // terminal, command palette and deep links call the opener directly, so add it here too (as sky does).
+        if (document.documentElement.classList.contains('matrix-theme')) box.classList.add('matrix-open');
         // Start face down, then turn the card over once the panel has popped in.
         this.flip(false);
         this.flipTimer = setTimeout(() => this.flip(true), 350);
@@ -146,7 +194,7 @@ class TarotPanel {
         clearTimeout(this.closeTimer);
         this.closeTimer = setTimeout(() => {
             box.style.display = 'none';
-            box.classList.remove('is-closing');
+            box.classList.remove('is-closing', 'matrix-open');
         }, CLOSE_MS);
     }
 

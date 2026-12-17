@@ -4,24 +4,28 @@
 
 const ABOUT = {
     name: 'marina von steinkirch',
-    role: 'kind · delicate · hardworking · optimistic · autistic · philosopher ',
+    role: '',
     text: `i am marina, and this is my personal space, where, once a month, i share a few of my thoughts and stories.
 
-my real job is being an engineer and a scientist, which i've been doing full-time, without interruption, for almost three decades. this is my true purpose.
+my real job is being «a:https://marina.nullstar.fun»an engineer and a scientist«/a», which i've been doing full-time, without interruption, for almost three decades. this is my true purpose.
 
 besides that, i'm a pretty happy human. i love my life, my routine, and all the projects and adventures i get to work on. i love studying and experiencing things like computer science, physics, mathematics, philosophy, astronomy, literature, history, languages, chess, movies, art, music, traveling, surfing, and snowboarding.
 
-that's it. welcome and thank you for being here!`,
+and by the way, this is matrix zero: the first of its kind, and the inspiration for one of the «a:https://www.nullstar.games/news/mymatrix/»doors«/a» to what i believe will be «a:https://www.nullstar.games/»the future of friendship«/a». i also maintain my interconnected and ever-evolving node inside NULLSTAR's multidimensional graph. this parallel matrix is hidden a few puzzles away, waiting for you to find it and connect.
+
+that's it. welcome, and thank you for being here!`,
 };
 
 const ABOUT_JA = {
     name: 'マリーナ・フォン・シュタインキルヒ',
-    role: 'やさしい · せんさい · がんばりや · らくてんてき · じへいしょうの当事者 · てつがくしゃ',
+    role: '',
     text: `わたしはマリーナです。ここは、月に一度、考えや物語を少しずつ綴るために作った、個人的な空間です。
 
 わたしの本業はエンジニア兼科学者です。もう30年近く、途切れることなくフルタイムでこの仕事を続けてきました。そして、これこそがわたしの本当の使命です。
 
 それ以外では、わたしはかなり幸せな人間です。自分の人生も、日々のルーティンも、取り組んでいるさまざまなプロジェクトや冒険も大好きです。そして、コンピュータサイエンス、物理学、数学、哲学、天文学、文学、歴史、言語、チェス、映画、アート、音楽、旅、サーフィン、スノーボードなど、いろいろなことを学び、体験するのが大好きです。
+
+ちなみに、これがマトリックス・ゼロ。世界初の試みであり、私が未来の友情ネットワークのあり方になると信じているものの原点です。NULLSTARの多次元グラフの中で、私とつながるノードは、いくつかのパズルの先に隠されています。あなたとつながるその瞬間を待っています。
 
 そんなところです。ようこそ、そして、ここに来てくれてありがとう！`
 };
@@ -67,10 +71,15 @@ class AboutApp extends BaseApp {
         if (disclaimerEl) disclaimerEl.textContent = copy.disclaimer ?? '';
     }
 
-    /** The role line ('kind · delicate · …') becomes a row of little stickers, one per word. */
+    /** The role line ('word · word · …') becomes a row of little stickers, one per word; with no words the row is hidden. */
     renderRole(roleEl, role) {
         const words = String(role ?? '').split('·').map((word) => word.trim()).filter(Boolean);
         roleEl.replaceChildren();
+        roleEl.hidden = words.length === 0;
+        if (roleEl.hidden) {
+            roleEl.removeAttribute('role');
+            return;
+        }
         roleEl.setAttribute('role', 'list');
         words.forEach((word) => {
             const chip = document.createElement('span');
@@ -94,13 +103,37 @@ class AboutApp extends BaseApp {
     }
 }
 
+/**
+ * NULLSTAR as it looks on nullstar.games and in the reflections: capitals, the pastel rainbow and the
+ * triangle A (.brand in styles/base.css): NULLST<span class="brand-a"><span>A</span></span>R.
+ */
+function brandName() {
+    const name = document.createElement('span');
+    name.className = 'brand-caps brand';
+    const a = document.createElement('span');
+    a.className = 'brand-a';
+    const letter = document.createElement('span');
+    letter.textContent = 'A';
+    a.append(letter);
+    name.append('NULLST', a, 'R');
+    return name;
+}
+
+/** Appends plain text, with every "NULLSTAR" (any case) drawn as the brand name. */
+function appendText(parent, text) {
+    text.split(/(nullstar)/i).forEach((part, index) => {
+        if (index % 2) parent.append(brandName());
+        else if (part) parent.append(document.createTextNode(part));
+    });
+}
+
 /** Appends text, turning «a:URL»label«/a» markers into links without interpreting anything as HTML. */
 function appendWithLinks(parent, text) {
     const linkPattern = /«a:(https?:\/\/[^»\s"<>]+)»([\s\S]*?)«\/a»/g;
     let lastIndex = 0;
     let match;
     while ((match = linkPattern.exec(text))) {
-        parent.append(document.createTextNode(text.slice(lastIndex, match.index)));
+        appendText(parent, text.slice(lastIndex, match.index));
         const link = document.createElement('a');
         link.href = match[1];
         link.target = '_blank';
@@ -112,7 +145,7 @@ function appendWithLinks(parent, text) {
         parent.append(link);
         lastIndex = linkPattern.lastIndex;
     }
-    parent.append(document.createTextNode(text.slice(lastIndex)));
+    appendText(parent, text.slice(lastIndex));
 }
 
 window.AboutAppClass = AboutApp;

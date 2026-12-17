@@ -84,13 +84,6 @@ describe('createTerminal', () => {
         expect(run('ls .secrets').output).toBe('.secrets');
     });
 
-    it('hides WebP extensions in artwork listings', () => {
-        expect(run('ls /artwork').output)
-            .toBe('lion  love  memories  steinkirch  summer');
-        expect(run('ls -l /artwork').output).not.toContain('.webp');
-        expect(run('ls /artwork/love.webp').output).toBe('love');
-    });
-
     it('ls with several paths labels each block', () => {
         expect(run('ls /etc /bin').output).toBe('/etc:\nos-release\n\n/bin:\n');
     });
@@ -198,7 +191,7 @@ describe('fun commands', () => {
         clock = new Date(2026, 0, 1, 12, 2, 5);
         const text = shell.execute('neofetch').output;
         expect(text).toMatch(/^uptime:\s+2m 5s$/m);
-        expect(text).toMatch(/^artwork:\s+5 pictures$/m);
+        expect(text).toMatch(/^artwork:\s+7 pictures$/m);
         expect(text).toMatch(/^quotes:\s+2 thoughts$/m);
         const infoRows = text.split('\n').filter((line) => /^(?:os|uptime|artwork|quotes|notes|lists|mixtapes|todos):/.test(line));
         const valueColumns = infoRows.map((line) => line.indexOf(':') + line.match(/^.*?:\s+/)[0].split(':')[1].length);

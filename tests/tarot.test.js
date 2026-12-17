@@ -102,10 +102,26 @@ describe("today's tarot", () => {
         it('describes the card kind in both languages', () => {
             const star = data.TAROT_DECK[17];
             const cups = data.TAROT_DECK.find((c) => c.id === 'cups-two');
-            expect(tarot.cardKind(star)).toBe('major arcana · xvii');
-            expect(tarot.cardKind(star, 'ja')).toBe('大アルカナ · xvii');
-            expect(tarot.cardKind(cups)).toBe('cups · water');
-            expect(tarot.cardKind(cups, 'ja')).toBe('カップ · 水');
+            const fool = data.TAROT_DECK[0];
+            expect(tarot.cardKind(star)).toBe('major arcana · xvii · \u2652\uFE0E');
+            expect(tarot.cardKind(star, 'ja')).toBe('大アルカナ · xvii · \u2652\uFE0E');
+            expect(tarot.cardKind(fool)).toBe('major arcana · 0');
+            expect(tarot.cardKind(cups)).toBe('water');
+            expect(tarot.cardKind(cups, 'ja')).toBe('水');
+        });
+
+        it('gives the twelve zodiac majors their sign', () => {
+            const signs = data.TAROT_DECK.filter((c) => c.sign).map((c) => [c.number, c.sign.en]);
+            expect(signs).toEqual([[4, 'aries'], [5, 'taurus'], [6, 'gemini'], [7, 'cancer'], [8, 'leo'], [9, 'virgo'],
+                [11, 'libra'], [13, 'scorpio'], [14, 'sagittarius'], [15, 'capricorn'], [17, 'aquarius'], [18, 'pisces']]);
+            expect(data.TAROT_DECK.filter((c) => c.arcana === 'minor' && c.sign)).toEqual([]);
+        });
+
+        it('draws a triangle per element, crossed for air and earth', () => {
+            const paths = ['fire', 'water', 'air', 'earth'].map((e) => tarot.elementSymbol(e).querySelector('path').getAttribute('d'));
+            expect(new Set(paths).size).toBe(4);
+            expect(paths[2]).toContain(paths[0]);
+            expect(paths[3]).toContain(paths[1]);
         });
     });
 
@@ -148,6 +164,18 @@ describe("today's tarot", () => {
 
     describe('the panel', () => {
         const fixed = () => new Date(2026, 11, 13, 9, 0);
+
+        it('in matrix mode, opening it directly marks it matrix-open, closing clears it', () => {
+            vi.useFakeTimers();
+            const panel = new window.TarotPanelClass({ now: fixed });
+            document.documentElement.classList.add('matrix-theme');
+            panel.showBox();
+            expect(box().classList.contains('matrix-open')).toBe(true);
+            panel.hideBox();
+            vi.runAllTimers();
+            expect(box().classList.contains('matrix-open')).toBe(false);
+            document.documentElement.classList.remove('matrix-theme');
+        });
 
         it('starts hidden, opens with today\'s card, then turns it face up', () => {
             vi.useFakeTimers();
@@ -217,6 +245,35 @@ describe("today's tarot", () => {
             expect(document.querySelector('#tarot-cons li').textContent).toBe(card.cons.ja[0]);
             expect(document.getElementById('tarot-pros').getAttribute('aria-label')).toBe('長所');
             expect(document.getElementById('tarot-cons').getAttribute('aria-label')).toBe('短所');
+        });
+
+        it('shows the element triangle for a minor and the sign for a zodiac major', () => {
+            const dateFor = (test) => {
+                for (let d = 1; d < 3000; d += 1) {
+                    const date = new Date(2026, 0, d);
+                    if (test(tarot.drawForDate(tarot.localDateString(date)).card)) return date;
+                }
+                throw new Error('no date draws such a card');
+            };
+            const kind = document.getElementById('tarot-kind');
+
+            const minorDay = dateFor((c) => c.suit === 'pentacles');
+            new window.TarotPanelClass({ now: () => minorDay }).render();
+            expect(kind.textContent).toBe(' earth');
+            expect(kind.querySelector('svg.tarot-element path').getAttribute('d')).toContain('M3.6 6.5');
+            expect(kind.hasAttribute('title')).toBe(false);
+
+            const signDay = dateFor((c) => c.sign);
+            const signCard = tarot.drawForDate(tarot.localDateString(signDay)).card;
+            new window.TarotPanelClass({ now: () => signDay }).render();
+            expect(kind.textContent).toContain(signCard.sign.glyph);
+            expect(kind.querySelector('.tarot-sign').textContent).toBe(signCard.sign.glyph);
+            expect(kind.querySelector('svg')).toBeNull();
+            expect(kind.title).toBe(signCard.sign.en);
+
+            const plainDay = dateFor((c) => c.arcana === 'major' && !c.sign);
+            new window.TarotPanelClass({ now: () => plainDay }).render();
+            expect(kind.hasAttribute('title')).toBe(false);
         });
 
         it('does nothing without its markup', () => {

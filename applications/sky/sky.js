@@ -1,5 +1,5 @@
-import { isNarrowViewport } from '../../core/env.js';
-import { ascendant, buildChart, houseOf, longitudeOf, SAN_FRANCISCO } from './sky-chart.js';
+import { isNarrowViewport, isPanelOpen } from '../../core/env.js';
+import { ascendant, buildChart, longitudeOf, SAN_FRANCISCO } from './sky-chart.js';
 
 /**
  * Today's Sky panel – CosmyDay transit sky_summary (planet, sign, angle).
@@ -230,7 +230,6 @@ class SkyPanel {
                 key,
                 safeKey: key.replace(/_/g, '-').replace(/[^a-z0-9-]/gi, ''),
                 lon,
-                house: lon == null ? null : houseOf(lon, this.currentAscLon || 0),
                 name: this.planetLabel(key),
                 glyph: PLANET_GLYPHS[key] || '\u2726',
                 sign,
@@ -467,10 +466,6 @@ class SkyPanel {
             angle.className = 'sky-planet-angle';
             angle.textContent = planet.degree;
 
-            const house = document.createElement('span');
-            house.className = 'sky-planet-house';
-            house.textContent = planet.house == null ? '' : tr('sky.houseFormat', 'h{n}').replace('{n}', String(planet.house));
-
             const rx = document.createElement('span');
             rx.className = 'sky-planet-rx';
             if (planet.retrograde) {
@@ -480,7 +475,7 @@ class SkyPanel {
                 rx.setAttribute('aria-hidden', 'true');
             }
 
-            row.append(glyph, name, place, angle, house, rx);
+            row.append(glyph, name, place, angle, rx);
             list.append(row);
         });
     }
@@ -505,11 +500,13 @@ class SkyPanel {
         else this.showBox();
     }
 
-    isOpen() { const box = this.getBox(); return Boolean(box && box.style.display !== 'none' && window.getComputedStyle(box).display !== 'none'); }
+    isOpen() { return isPanelOpen(this.getBox()); }
 
     showBox(options = {}) {
         const box = this.getBox();
         if (!box) return;
+        // A close still fading out must not hide the panel again once it has been reopened.
+        clearTimeout(this.hideTimer);
         box.style.display = 'block';
         box.classList.remove('is-closing');
         // Matrix mode hides today's panels unless they carry matrix-open; the menu click adds it, but
@@ -523,7 +520,8 @@ class SkyPanel {
         const box = this.getBox();
         if (!box) return;
         box.classList.add('is-closing');
-        setTimeout(() => { box.style.display = 'none'; box.classList.remove('is-closing', 'matrix-open'); }, 250);
+        clearTimeout(this.hideTimer);
+        this.hideTimer = setTimeout(() => { box.style.display = 'none'; box.classList.remove('is-closing', 'matrix-open'); }, 250);
     }
 
     getCachedSky(allowExpired = false) {

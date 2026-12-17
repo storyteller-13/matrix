@@ -16,9 +16,18 @@ const DOCK_ITEM_BY_WINDOW = {
     'about-window': 'about-dock-item'
 };
 
+// Today's panels float beside the windows; they share one stacking order with them.
+const FLOATING_PANELS = '.love-box, .tarot-box, .flower-box, .quotes-box, .chess-box, .sky-chart-box, '
+    + '.music-player, .bird-box, .apod-box, .calendar-box, .humor-box';
+// Raised windows and panels start just above the panels' CSS z-index (1001) and the dock (1000)...
+const STACK_BASE = 1002;
+// ...and are renumbered before they reach the popups (1800 on phones, 10000 on desktop) and the top panel.
+const STACK_CEILING = 1700;
+
 class WindowManager {
     constructor() {
-        this.highestZIndex = 100;
+        this.highestZIndex = STACK_BASE - 1;
+        this.stacked = new Set();
         this.viewportPadding = 12;
         this.dockClearance = 8;
         this.init();
@@ -43,6 +52,7 @@ class WindowManager {
 
             // Setup window controls
             this.setupWindowControls();
+            this.setupStacking();
         };
 
         if (document.readyState === 'loading') {
@@ -60,6 +70,9 @@ class WindowManager {
 
     open(windowElement, dockItem = null) {
         if (!windowElement) return;
+
+        // A close still animating out must not hide the window again once it has been reopened.
+        clearTimeout(windowElement._closeTimer);
 
         // Update dock item active state
         if (dockItem) {
@@ -149,7 +162,8 @@ class WindowManager {
             dockItem.classList.remove('active');
         }
 
-        setTimeout(() => {
+        clearTimeout(windowElement._closeTimer);
+        windowElement._closeTimer = setTimeout(() => {
             windowElement.style.display = 'none';
             windowElement.style.transform = '';
             windowElement.style.transition = '';
@@ -166,9 +180,61 @@ class WindowManager {
         }, 200);
     }
 
-    bringToFront(windowElement) {
+    /**
+     * Puts a window or panel above everything else that was opened or clicked before it.
+     * A panel lives in a fixed column that is its own stacking context, so the column is raised too.
+     */
+    bringToFront(element) {
+        if (!element) return;
+        if (this.highestZIndex >= STACK_CEILING) this.compactStack();
         this.highestZIndex += 1;
-        windowElement.style.zIndex = this.highestZIndex;
+        const layers = [element];
+        const column = element.parentElement?.closest('.desktop-panels');
+        if (column && getComputedStyle(column).zIndex !== 'auto') layers.push(column);
+        layers.forEach((layer) => {
+            layer.style.zIndex = this.highestZIndex;
+            this.stacked.add(layer);
+        });
+    }
+
+    /** Renumbers raised layers from STACK_BASE, keeping their order, so z-indexes never climb forever. */
+    compactStack() {
+        const zIndexOf = (el) => parseInt(el.style.zIndex, 10) || 0;
+        const ordered = [...this.stacked].filter((el) => el.isConnected).sort((a, b) => zIndexOf(a) - zIndexOf(b));
+        this.stacked = new Set(ordered);
+        let z = STACK_BASE - 1;
+        let previous = null;
+        ordered.forEach((el) => {
+            // Layers raised together (a panel and its column) keep sharing a z-index.
+            if (zIndexOf(el) !== previous) z += 1;
+            previous = zIndexOf(el);
+            el.style.zIndex = z;
+        });
+        this.highestZIndex = z;
+    }
+
+    /**
+     * Whatever opens last, or is clicked last, is on top: windows and today's panels alike, however
+     * they were shown (window manager, an app's own showBox, the terminal, a deep link).
+     */
+    setupStacking() {
+        const layers = [...document.querySelectorAll(`.window, ${FLOATING_PANELS}`)];
+        layers.forEach((layer) => {
+            layer.addEventListener('pointerdown', () => this.bringToFront(layer), true);
+        });
+
+        if (typeof MutationObserver === 'undefined') return;
+        const isHidden = (style) => /(^|;)\s*display:\s*none/.test(style || '');
+        this.stackObserver = new MutationObserver((records) => {
+            const opened = new Set();
+            records.forEach(({ target, oldValue }) => {
+                if (isHidden(oldValue) && !isHidden(target.getAttribute('style'))) opened.add(target);
+            });
+            opened.forEach((layer) => this.bringToFront(layer));
+        });
+        layers.forEach((layer) => {
+            this.stackObserver.observe(layer, { attributes: true, attributeFilter: ['style'], attributeOldValue: true });
+        });
     }
 
     getSafeBottomY() {
@@ -227,7 +293,7 @@ class WindowManager {
             let centerY = rect.top + rect.height / 2;
 
             // A window too wide for the side padding (full-width on phones) just stays centred.
-            centerX = width + this.viewportPadding * 2 >= window.innerWidth
+            centerX = this.isFullWidth(width)
                 ? window.innerWidth / 2
                 : this.clampValue(
                     centerX,
@@ -264,12 +330,21 @@ class WindowManager {
     freeWindowBounds(element, width, height) {
         const left = parseFloat(getComputedStyle(element).left) || 0;
         const top = parseFloat(getComputedStyle(element).top) || 0;
+        // A window as wide as the screen (phones) can't move sideways: it stays where its CSS puts it.
+        if (this.isFullWidth(width)) {
+            return { minX: 0, maxX: 0, minY: this.getSafeTopY() - top, maxY: this.getSafeBottomY() - top - height };
+        }
         return {
             minX: this.viewportPadding - left,
             maxX: window.innerWidth - this.viewportPadding - left - width,
             minY: this.getSafeTopY() - top,
             maxY: this.getSafeBottomY() - top - height,
         };
+    }
+
+    /** True when a window is too wide for the side padding (full-width windows on phones). */
+    isFullWidth(width) {
+        return width + this.viewportPadding * 2 >= window.innerWidth;
     }
 
     /** Stores a free window's offset and applies it as the transform. */
@@ -294,8 +369,8 @@ class WindowManager {
         if (!header) return;
 
         const dragStart = (e) => {
-            // Don't start dragging if clicking on control buttons
-            if (e.target.closest('.control')) {
+            // Don't start dragging if clicking on control buttons or a link in the header
+            if (e.target.closest('.control, a')) {
                 return;
             }
 
@@ -351,7 +426,10 @@ class WindowManager {
                     const minCenterY = safeTopY + halfHeight;
                     const maxCenterY = safeBottomY - halfHeight;
 
-                    const newLeft = this.clampValue(centerX + xOffset, minCenterX, maxCenterX);
+                    // A full-width window (phones) only moves up and down.
+                    const newLeft = this.isFullWidth(element.offsetWidth)
+                        ? centerX
+                        : this.clampValue(centerX + xOffset, minCenterX, maxCenterX);
                     const newTop = this.clampValue(centerY + yOffset, minCenterY, maxCenterY);
 
                     xOffset = newLeft - centerX;

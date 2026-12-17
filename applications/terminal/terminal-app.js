@@ -34,7 +34,7 @@ class TerminalApp {
                 e.preventDefault();
                 e.stopPropagation();
                 e.stopImmediatePropagation();
-                this.open();
+                this.toggle();
             });
         }
         this.window.addEventListener('windowclose', () => this.writeOpenState(false));
@@ -56,11 +56,24 @@ class TerminalApp {
         if (shouldBeOpen) {
             this.open();
         } else if (this.isWindowVisible()) {
-            if (window.WindowManager) window.WindowManager.close(this.window, this.dockItem);
-            else {
-                this.window.style.display = 'none';
-                this.dockItem?.classList.remove('active');
-            }
+            this.close();
+        }
+    }
+
+    /** The TV (dock item) opens the terminal, and closes it when it is already open. */
+    toggle() {
+        if (this.window && this.isWindowVisible()) this.close();
+        else this.open();
+    }
+
+    close() {
+        if (!this.window) return;
+        if (window.WindowManager) {
+            window.WindowManager.close(this.window, this.dockItem);
+        } else {
+            this.window.dispatchEvent(new CustomEvent('windowclose'));
+            this.window.style.display = 'none';
+            this.dockItem?.classList.remove('active');
         }
     }
 

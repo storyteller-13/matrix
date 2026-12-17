@@ -79,6 +79,24 @@ describe('CalendarPanel', () => {
         expect(document.getElementById('calendar-box').style.display).toBe('none');
     });
 
+    it('stays open when reopened while its close is still fading out', () => {
+        const panel = new window.CalendarPanelClass();
+        panel.showBox();
+        panel.hideBox();
+        panel.showBox();
+        vi.advanceTimersByTime(400);
+        expect(document.getElementById('calendar-box').style.display).toBe('block');
+    });
+
+    it('reopens when its opener is clicked again while its close is still fading out', () => {
+        const panel = new window.CalendarPanelClass();
+        panel.showBox();
+        panel.hideBox();
+        panel.toggleVisibility();
+        vi.advanceTimersByTime(400);
+        expect(document.getElementById('calendar-box').style.display).toBe('block');
+    });
+
     it('shiftMonth crosses year boundaries', () => {
         const panel = new window.CalendarPanelClass();
         panel.viewDate = new Date(2026, 11, 1);
@@ -223,7 +241,7 @@ describe('CalendarPanel', () => {
     it('labels only november stories as zeitgeist awards, with the award icon', () => {
         const posts = window.CALENDAR_EVENTS.filter((ev) => ev.type === 'post');
         const november = posts.filter((ev) => ev.date.slice(5, 7) === '11');
-        const others = posts.filter((ev) => ev.date.slice(5, 7) !== '11');
+        const others = posts.filter((ev) => ev.date.slice(5, 7) !== '11' && ev.labelKey !== 'calendar.event.mymatrixLaunch');
         expect(november.length).toBe(5);
         november.forEach((ev) => {
             expect(ev.label).toBe('new story + zeitgeist awards');
@@ -234,6 +252,21 @@ describe('CalendarPanel', () => {
             expect(ev.label).toBe('new story');
             expect(ev.icon).toBeUndefined();
         });
+    });
+
+    it('marks the mymatrix.fun launch story on 2026-12-25', () => {
+        const launch = window.CALENDAR_EVENTS.filter((ev) => ev.labelKey === 'calendar.event.mymatrixLaunch');
+        expect(launch).toEqual([{
+            date: '2026-12-25',
+            type: 'post',
+            labelKey: 'calendar.event.mymatrixLaunch',
+            label: 'mymatrix.fun launch',
+            icon: '🌞',
+        }]);
+    });
+
+    it('shows a sparkle for special days', () => {
+        expect(window.CalendarPanelClass.prototype.eventIcon('special')).toBe('✨');
     });
 
     it('renders an event-level icon instead of the type icon', () => {

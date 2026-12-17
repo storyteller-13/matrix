@@ -71,6 +71,22 @@ describe('Love Lapse', () => {
         panel.hideBox();
     });
 
+    it('in matrix mode, opening it directly (terminal, deep link) marks it matrix-open, closing clears it', () => {
+        vi.useFakeTimers();
+        const panel = new window.LovePanelClass();
+        document.documentElement.classList.add('matrix-theme');
+        panel.showBox();
+        expect(box().classList.contains('matrix-open')).toBe(true);
+        panel.hideBox();
+        vi.runAllTimers();
+        expect(box().classList.contains('matrix-open')).toBe(false);
+        document.documentElement.classList.remove('matrix-theme');
+        panel.showBox();
+        expect(box().classList.contains('matrix-open')).toBe(false);
+        panel.hideBox();
+        vi.runAllTimers();
+    });
+
     it('stops ticking when closed by the button or Escape', () => {
         vi.useFakeTimers();
         const panel = new window.LovePanelClass();
@@ -131,5 +147,13 @@ describe('Love Lapse', () => {
         for (const name of ['days', 'hours', 'minutes', 'seconds']) {
             expect(html).toContain(`data-love-unit="${name}"`);
         }
+    });
+
+    it('keeps the counter plain: gray units, no corner sparkle, no per-unit pastels', () => {
+        const css = readFileSync(join(root, 'styles/love.css'), 'utf8');
+        expect(css).not.toMatch(/\.love-quote::after|clip-path/);
+        expect(css).not.toMatch(/\.love-tile:nth-child|\.love-tile-seconds|#DB2777/);
+        expect(css).toMatch(/\.love-num \{[^}]*color: #978089;/);
+        expect(css).toMatch(/--pill-ink: #75606A;/);
     });
 });

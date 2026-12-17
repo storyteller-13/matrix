@@ -2,7 +2,7 @@
  * Today's tarot – the full 78-card deck, with names, pros and cons in english and japanese.
  * Cards are always read upright, so each one carries its strengths and its risks instead of a
  * reversed meaning.
- * Each card: { id, arcana: 'major' | 'minor', number, suit?, rank?, name: { en, ja },
+ * Each card: { id, arcana: 'major' | 'minor', number, suit?, rank?, sign?, name: { en, ja },
  * pros: { en: [..2], ja: [..2] }, cons: { en: [..2], ja: [..2] } }.
  * Ids are stable (they may end up in links): `major-<n>` and `<suit>-<rank>`.
  */
@@ -38,6 +38,25 @@ export const SUITS = {
     cups: { en: 'cups', ja: 'カップ', element: { en: 'water', ja: '水' } },
     swords: { en: 'swords', ja: 'ソード', element: { en: 'air', ja: '風' } },
     pentacles: { en: 'pentacles', ja: 'ペンタクル', element: { en: 'earth', ja: '地' } },
+};
+
+/**
+ * Zodiac signs of the major arcana (golden dawn attribution), by card number. The other majors stand
+ * for a planet or an element, not a sign. The glyph ends in U+FE0E so it renders as text, not emoji.
+ */
+export const MAJOR_SIGNS = {
+    4: { glyph: '\u2648\uFE0E', en: 'aries', ja: '牡羊座' },
+    5: { glyph: '\u2649\uFE0E', en: 'taurus', ja: '牡牛座' },
+    6: { glyph: '\u264A\uFE0E', en: 'gemini', ja: '双子座' },
+    7: { glyph: '\u264B\uFE0E', en: 'cancer', ja: '蟹座' },
+    8: { glyph: '\u264C\uFE0E', en: 'leo', ja: '獅子座' },
+    9: { glyph: '\u264D\uFE0E', en: 'virgo', ja: '乙女座' },
+    11: { glyph: '\u264E\uFE0E', en: 'libra', ja: '天秤座' },
+    13: { glyph: '\u264F\uFE0E', en: 'scorpio', ja: '蠍座' },
+    14: { glyph: '\u2650\uFE0E', en: 'sagittarius', ja: '射手座' },
+    15: { glyph: '\u2651\uFE0E', en: 'capricorn', ja: '山羊座' },
+    17: { glyph: '\u2652\uFE0E', en: 'aquarius', ja: '水瓶座' },
+    18: { glyph: '\u2653\uFE0E', en: 'pisces', ja: '魚座' },
 };
 
 export const RANKS = ['ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'page', 'knight', 'queen', 'king'];
@@ -119,6 +138,7 @@ function buildDeck() {
         arcana: 'major',
         number,
         name: { en, ja },
+        ...(MAJOR_SIGNS[number] && { sign: MAJOR_SIGNS[number] }),
         pros: { en: words(prosEn), ja: words(prosJa) },
         cons: { en: words(consEn), ja: words(consJa) },
     }));

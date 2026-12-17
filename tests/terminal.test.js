@@ -333,6 +333,19 @@ describe('Terminal', () => {
         expect(window.bringToFront).toHaveBeenCalled();
         delete window.bringToFront;
     });
+    it('matrix wakes you up, then goes back', () => {
+        typeCommand('matrix');
+        expect(document.documentElement.classList.contains('matrix-theme')).toBe(true);
+        const lines = [...document.querySelectorAll('#terminal-output-container .terminal-output')].map((el) => el.textContent);
+        expect(lines).toEqual(['wake up, anon... NULLSTAR has you.']);
+        expect(document.querySelector('#terminal-output-container .brand-caps.brand').textContent).toBe('NULLSTAR');
+        expect(document.querySelector('#terminal-output-container .brand .brand-a').textContent).toBe('A');
+        typeCommand('matrix');
+        expect(document.documentElement.classList.contains('matrix-theme')).toBe(false);
+        expect(outputText()).toContain('back to the simulation.');
+        typeCommand('clear');
+    });
+
     it('redraws printed lines in the new language when the language changes', () => {
         window.I18n = { locale: 'en' };
         typeCommand('ls /nope');

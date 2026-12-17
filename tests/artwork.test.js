@@ -59,8 +59,8 @@ describe('ArtworkApp', () => {
         const items = document.querySelectorAll('.file-item');
         expect(items.length).toBe(app.images.length);
         expect(items[0].querySelector('img').src).toContain('/pages/artwork/');
-        expect(items[0].querySelector('.file-name').textContent).toBe('summer');
-        expect(items[0].querySelector('img').alt).toBe('summer');
+        expect(items[0].querySelector('.file-name').textContent).toBe('nodev0.0001');
+        expect(items[0].querySelector('img').alt).toBe('nodev0.0001');
         app.open();
         expect(document.querySelectorAll('.file-item').length).toBe(app.images.length);
         openSpy.mockRestore();
@@ -74,7 +74,7 @@ describe('ArtworkApp', () => {
         const modal = document.getElementById('artwork-image-modal');
         expect(modal.style.display).toBe('flex');
         expect(modal.style.opacity).toBe('1');
-        expect(modal.querySelector('img').src).toContain('summer.webp');
+        expect(modal.querySelector('img').src).toContain('nodev0.0001.webp');
         expect(modal.querySelector('.artwork-share-link')).toBeNull();
     });
 
@@ -84,7 +84,7 @@ describe('ArtworkApp', () => {
         app.openImage('/pages/artwork/love.webp');
         const modal = document.getElementById('artwork-image-modal');
         expect(new URL(modal.querySelector('img').src).pathname).toBe('/pages/artwork/love.webp');
-        expect(app.currentImage).toBe('love.webp');
+        expect(new URLSearchParams(location.search).get('artwork')).toBe('love.webp');
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         expect(modal.style.display).toBe('flex');
         modal.querySelector('img').dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -97,6 +97,18 @@ describe('ArtworkApp', () => {
         modal.click();
         vi.advanceTimersByTime(300);
         expect(modal.style.display).toBe('none');
+    });
+
+    it('keeps the picture open when it is reopened while the last one is still fading out', () => {
+        vi.useFakeTimers();
+        const app = new window.ArtworkAppClass();
+        app.openImage('love.webp');
+        app.closeImage();
+        app.openImage('lion.webp');
+        vi.advanceTimersByTime(300);
+        const modal = document.getElementById('artwork-image-modal');
+        expect(modal.style.display).toBe('flex');
+        expect(modal.querySelector('img').src).toContain('lion.webp');
     });
 
     it('ensureModal reuses an existing modal', () => {
@@ -164,7 +176,7 @@ describe('ArtworkApp', () => {
         history.replaceState(null, '', '/?artwork=lion.webp');
         app.openImageFromUrl();
         expect(openSpy).toHaveBeenCalled();
-        expect(app.currentImage).toBe('lion.webp');
+        expect(new URL(document.querySelector('#artwork-image-modal img').src).pathname).toBe('/pages/artwork/lion.webp');
         app.closeImage();
         history.replaceState(null, '', '/?artwork=unknown.webp');
         openSpy.mockClear();

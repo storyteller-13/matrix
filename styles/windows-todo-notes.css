@@ -97,6 +97,16 @@
     word-break: break-word;
 }
 
+.todo-link {
+    color: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+}
+
+.todo-link:hover {
+    color: #E879A9;
+}
+
 .todo-empty {
     display: flex;
     flex-direction: column;
@@ -318,6 +328,41 @@
 
 .notes-folder .notes-date-item:hover {
     background: rgba(255, 133, 162, 0.12);
+}
+
+/* An archived folder: greyed out, with a dashed frame. */
+.notes-folder--archived {
+    background: rgba(245, 243, 246, 0.55);
+    border-style: dashed;
+    border-color: rgba(120, 110, 125, 0.35);
+}
+
+.notes-folder--archived > .notes-folder-title {
+    background: rgba(120, 110, 125, 0.10);
+    color: #6b6470;
+}
+
+.notes-folder--archived > .notes-folder-title:hover {
+    background: rgba(120, 110, 125, 0.16);
+}
+
+.notes-folder--archived .notes-folder-year {
+    color: #6b6470;
+}
+
+.notes-folder--archived > .notes-folder-title::after {
+    background: rgba(255, 255, 255, 0.6);
+    border-color: rgba(120, 110, 125, 0.35);
+    box-shadow: none;
+    color: #6b6470;
+}
+
+.notes-folder--archived > .notes-folder-title .notes-folder-name {
+    font-weight: 700;
+}
+
+.notes-folder--archived .notes-date-item {
+    filter: grayscale(0.7);
 }
 
 /* An empty folder: the same soft pink as the app's own empty state, with a small envelope. */

@@ -1,4 +1,4 @@
-import { isNarrowViewport } from '../../core/env.js';
+import { isNarrowViewport, isPanelOpen, markPanelClosing } from '../../core/env.js';
 
 /**
  * Calendar Panel – current-month grid with moon / post markers.
@@ -13,6 +13,7 @@ const EVENT_ICONS = {
     'full-moon': '🌕',
     'post': '📖',
     'd-day': '🌞',
+    'christmas': '🎄',
     'free': '🕊',
     'earthDay': '🌍',
     'equinox': '⚖',
@@ -24,6 +25,7 @@ const EVENT_ICONS = {
     'starWarsDay': '★',
     'valentines': '♥',
     'worldSnowDay': '❄',
+    'special': '✨',
 };
 
 class CalendarPanel {
@@ -313,13 +315,16 @@ class CalendarPanel {
     toggleVisibility() {
         const box = this.getBox();
         if (!box) return;
-        if (window.getComputedStyle(box).display !== 'none') this.hideBox();
+        if (isPanelOpen(box)) this.hideBox();
         else this.showBox();
     }
 
     showBox() {
         const box = this.getBox();
         if (!box) return;
+        // A close still fading out must not hide the panel again once it has been reopened.
+        clearTimeout(this.hideTimer);
+        markPanelClosing(box, false);
         this.render();
         box.style.display = 'block';
         this.setDockActive(true);
@@ -340,7 +345,9 @@ class CalendarPanel {
         this.setDockActive(false);
         box.style.opacity = '0';
         box.style.transform = 'translate(-50%, -50%) translateY(-10px) scale(0.95)';
-        setTimeout(() => { box.style.display = 'none'; }, 400);
+        markPanelClosing(box, true);
+        clearTimeout(this.hideTimer);
+        this.hideTimer = setTimeout(() => { box.style.display = 'none'; markPanelClosing(box, false); }, 400);
     }
 }
 

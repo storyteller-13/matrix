@@ -98,7 +98,7 @@ describe('MusicPlayerStorage', () => {
         });
     });
 
-    it('includes Per Te in the machines dreaming playlist', () => {
+    it('includes 2099 in the machines dreaming playlist', () => {
         const storage = new window.MusicPlayerStorage({
             defaultData: window.SOUNDTRACK_2027
         });
@@ -108,8 +108,8 @@ describe('MusicPlayerStorage', () => {
             'electric sounds of the machines dreaming'
         );
         expect(machines.songs).toContainEqual({
-            id: 'Z6cHzdciti8',
-            title: 'per te (silvio capeccia)'
+            id: '2anYwDUg1hg',
+            title: '2099 (blade runner)'
         });
     });
 

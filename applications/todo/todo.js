@@ -49,6 +49,13 @@ class TodoApp extends BaseApp {
 
         if (this.elements.todoList) {
             this.elements.todoList.addEventListener('click', (e) => {
+                const link = e.target.closest?.('.todo-link');
+                if (link && window.openListWindow) {
+                    // Opens the list in place instead of reloading the page.
+                    e.preventDefault();
+                    window.openListWindow(link.dataset.listId);
+                    return;
+                }
                 const { todoId } = e.target.dataset;
                 if (!todoId) return;
                 if (e.target.classList.contains('todo-checkbox')) {
@@ -82,7 +89,7 @@ class TodoApp extends BaseApp {
             const key = activeCount === 1 ? 'todo.itemLeft' : 'todo.itemsLeft';
             todoCount.textContent = window.I18n
                 ? window.I18n.t(key, { count: activeCount })
-                : `${activeCount} ${activeCount === 1 ? 'item' : 'items'} left`;
+                : `${activeCount} ${activeCount === 1 ? 'item' : 'items'}`;
         }
 
         // Show/hide footer
@@ -104,9 +111,17 @@ class TodoApp extends BaseApp {
         todoList.innerHTML = this.todos.map(todo => `
             <div class="todo-item ${todo.completed ? 'completed' : ''}" data-todo-id="${todo.id}">
                 <div class="todo-checkbox ${todo.completed ? 'checked' : ''}" data-todo-id="${todo.id}"></div>
-                <div class="todo-text">${this.escapeHtml(this.todoLabel(todo))}</div>
+                <div class="todo-text">${this.todoTextHtml(todo)}</div>
             </div>
         `).join('');
+    }
+
+    /** The item's text; the part inside «…» links to the item's list, when it has one. */
+    todoTextHtml(todo) {
+        const label = this.escapeHtml(this.todoLabel(todo) ?? '');
+        if (!todo.listId) return label.replace(/[«»]/g, '');
+        const id = this.escapeHtml(todo.listId);
+        return label.replace(/«([^»]*)»/, (_, text) => `<a class="todo-link" href="?list=${id}" data-list-id="${id}">${text}</a>`);
     }
 
     todoLabel(todo) {

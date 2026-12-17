@@ -1,5 +1,5 @@
 // Bump the version when the app shell changes shape. Old caches are deleted on activate.
-const CACHE_NAME = 'matrix-shell-v11';
+const CACHE_NAME = 'matrix-shell-v15';
 const APP_SHELL = [
     '/',
     '/index.html',
@@ -64,6 +64,7 @@ const APP_SHELL = [
     '/applications/terminal/terminal-core.js',
     '/applications/terminal/terminal-text.js',
     '/applications/terminal/terminal-picture.js',
+    '/applications/terminal/terminal-countdown.js',
     '/applications/terminal/terminal.js',
     '/styles/base.css',
     '/styles/404.css',
@@ -96,6 +97,8 @@ const APP_SHELL = [
     '/pages/artwork/love.webp',
     '/pages/artwork/lion.webp',
     '/pages/artwork/steinkirch.webp',
+    '/pages/artwork/sublime.webp',
+    '/pages/artwork/nodev0.0001.webp',
 ];
 
 self.addEventListener('install', (event) => {

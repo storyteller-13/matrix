@@ -351,10 +351,10 @@ describe('FlowerPanel', () => {
         expect(box.style.display).toBe('block');
         expect(load).toHaveBeenCalledTimes(1);
         panel.toggleVisibility();
-        panel.showBox({ reload: false });
+        panel.toggleVisibility(); // clicked again during the fade: reopens
         vi.advanceTimersByTime(400);
         expect(box.style.display).toBe('block');
-        expect(load).toHaveBeenCalledTimes(1);
+        expect(load).toHaveBeenCalledTimes(2);
 
         vi.spyOn(panel, 'isMobile').mockReturnValue(true);
         panel.showBox({ reload: false });

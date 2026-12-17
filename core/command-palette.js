@@ -110,6 +110,19 @@ function sourcesNow() {
     };
 }
 
+const FOCUSABLE = 'input, button, select, textarea, a[href], [tabindex]:not([tabindex="-1"])';
+
+/** Keeps Tab and Shift+Tab inside the open palette (it is a modal dialog), cycling through what can take focus. */
+function trapTab(e, panel) {
+    if (e.key !== 'Tab') return;
+    const focusable = [...panel.querySelectorAll(FOCUSABLE)].filter((el) => !el.disabled && !el.hidden);
+    e.preventDefault();
+    if (focusable.length === 0) return;
+    const at = focusable.indexOf(panel.ownerDocument.activeElement);
+    const next = e.shiftKey ? (at <= 0 ? focusable.length - 1 : at - 1) : (at + 1) % focusable.length;
+    focusable[next].focus();
+}
+
 const isOpenShortcut = (e) => (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k';
 
 /** Adds the palette to the page. Safe to call once; it builds its DOM when first opened. */
@@ -138,6 +151,7 @@ export function initCommandPalette(doc = document) {
         list = root.querySelector('ul');
         input.addEventListener('input', () => render());
         input.addEventListener('keydown', onKey);
+        root.addEventListener('keydown', (e) => trapTab(e, root.querySelector('.command-palette-panel')));
         root.addEventListener('click', (e) => {
             if (e.target === root) close();
         });
@@ -188,7 +202,8 @@ export function initCommandPalette(doc = document) {
     function open() {
         // Rebuild if the page removed the palette's DOM since it was last opened.
         if (!root || !root.isConnected) build();
-        returnFocus = doc.activeElement;
+        // Opening it again while it is open must not make the palette's own input the place to return to.
+        if (root.hidden) returnFocus = doc.activeElement;
         root.hidden = false;
         // Read the sources once per opening; typing then only filters this list.
         items = allItems();

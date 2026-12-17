@@ -429,7 +429,7 @@
 }
 
 .chess-play-link {
-    color: #86efac;
+    color: #1E7F47; /* the mint, deepened to 4.5:1 on the panel */
     font-size: 10px;
     text-decoration: none;
     text-shadow: none;

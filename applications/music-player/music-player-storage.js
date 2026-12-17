@@ -16,8 +16,8 @@ const SOUNDTRACK_2027 = {
             name: 'electric sounds of the machines dreaming',
             songs: [
                 { id: 'NFy_7j3GEx8', title: 'ex machina (salisbury + barrow)' },
+                { id: '2anYwDUg1hg', title: '2099 (blade runner)' },
                 { id: 'Huezj5_-264', title: 'into the red (fejká + vraell)' },
-                { id: 'Z6cHzdciti8', title: 'per te (silvio capeccia)' },
             ]
         },
 
@@ -36,8 +36,8 @@ const SOUNDTRACK_2027 = {
             name: 'life around our beautiful planet ➜ japan',
             songs: [
                 { id: 'D4cAD8sJ6Gc', title: 'dream odyssey (mono)' },
-                { id: 'CbnGz3qyzRA', title: 'ember (ichika nito)' },
-                { id: 'TK1Ij_-mank', title: "one summer's day (joe hisaishi)" }
+                { id: 'CbnGz3qyzRA', title: '残火 (ichika nito)' },
+                { id: 'TK1Ij_-mank', title: 'あの夏へ (joe hisaishi)' }
             ]
         },
     ],

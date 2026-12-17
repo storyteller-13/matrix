@@ -78,8 +78,22 @@ describe('NotesApp', () => {
         expect(app.elements.menuCount.style.display).toBe('flex');
     });
 
+    it('lists the notes ascending, oldest first, with the december story last in 2026 brazil', () => {
+        const app = new window.NotesAppClass();
+        app.render();
+        const items = [...document.querySelectorAll('#notes-entries-list .notes-folder[data-folder="2026 brazil"] .notes-date-item')];
+        const keys = items.map(item => item.dataset.dateKey);
+        expect(keys.length).toBeGreaterThan(1);
+        expect(keys).toEqual([...keys].sort());
+        expect(items.at(-1).dataset.noteId).toBe('story-december-2026');
+        const sf = [...document.querySelectorAll('#notes-entries-list .notes-folder[data-folder="2027 san francisco"] .notes-date-item')];
+        expect(sf.map(item => item.dataset.noteId)).toEqual(['story-december-2026-matrix']);
+    });
+
     it('shows existing notes in the bottom folder and keeps new notes in the main list', () => {
         const app = new window.NotesAppClass();
+        // leave 2027 san francisco empty to cover the empty-folder state
+        app.entries = app.entries.filter(entry => entry.folder !== '2027 san francisco');
         const existingCount = app.entries.length;
         app.entries.unshift({
             id: 'new-note',
@@ -108,6 +122,25 @@ describe('NotesApp', () => {
         folder.querySelector('.notes-folder-title').click();
         expect(folder.open).toBe(true);
         expect(folder.querySelectorAll('.notes-date-item')).toHaveLength(existingCount);
+    });
+
+    it('marks 2026 brazil as archived and leaves 2027 san francisco alone', () => {
+        const app = new window.NotesAppClass();
+        app.render();
+        const brazil = document.querySelector('.notes-folder[data-folder="2026 brazil"]');
+        const sf = document.querySelector('.notes-folder[data-folder="2027 san francisco"]');
+        expect(brazil.classList.contains('notes-folder--archived')).toBe(true);
+        expect(brazil.querySelector('.notes-folder-title').textContent).toBe('2026 returning to brazil after decades for a sabbatical');
+        expect(sf.classList.contains('notes-folder--archived')).toBe(false);
+    });
+
+    it('turns «q»…«/q» into a one-line headline card', () => {
+        const app = new window.NotesAppClass();
+        const box = document.createElement('div');
+        box.innerHTML = app.formatContent('«q»news: now you too can have a matrix!«/q»\n\nyou might be new here');
+        const card = box.querySelector('.letter-epigraph.letter-headline');
+        expect(card.textContent).toBe('news: now you too can have a matrix!');
+        expect(card.nextSibling.textContent).toBe('you might be new here');
     });
 
     it('still shows a folder that only a note names, below the declared ones', () => {
@@ -205,6 +238,38 @@ describe('NotesApp', () => {
         expect(box.querySelector('a').getAttribute('href')).toBe('https://www.nullstar.games/');
         expect(box.innerHTML).toContain('https://marina.nullstar.fun/');
         expect(box.textContent).toContain('NULLSTAR and NULLSTAR');
+    });
+
+    it('renders a framed "ps:" line as a smaller postscript, not a heading', () => {
+        const app = new window.NotesAppClass();
+        app.currentAsciiArt = false;
+        const box = document.createElement('div');
+        box.innerHTML = app.formatContent('bye\n\n-----\nps: a secret\n-----\n');
+        const ps = box.querySelector('.letter-ps');
+        expect(ps.textContent).toBe('ps: a secret');
+        expect(ps.classList.contains('letter-section')).toBe(true);
+        expect(ps.getAttribute('role')).toBeNull();
+        box.innerHTML = app.formatContent('-----\nps: my node in nullstar\'s network\n-----');
+        const branded = box.querySelector('.letter-ps');
+        expect(branded.children.length).toBe(1);
+        expect(branded.firstElementChild.querySelector('.brand')).not.toBeNull();
+        expect(branded.textContent).toBe("ps: my node in NULLSTAR's network");
+        box.innerHTML = app.formatContent('-----\nchapter\n-----');
+        expect(box.querySelector('.letter-section').getAttribute('role')).toBe('heading');
+        expect(box.querySelector('.letter-ps')).toBeNull();
+    });
+
+    it('keeps LOGIC-13 in capitals, inside a link too', () => {
+        const app = new window.NotesAppClass();
+        app.currentAsciiArt = false;
+        const box = document.createElement('div');
+        box.innerHTML = app.formatContent("nullstar's «a:https://nullstar.games/worlds»LOGIC-13«/a» world, and logic-13 again");
+        const caps = [...box.querySelectorAll('.brand-caps')].map((el) => el.textContent);
+        expect(caps).toEqual(['NULLSTAR', 'LOGIC-13', 'LOGIC-13']);
+        // only NULLSTAR wears the rainbow
+        expect([...box.querySelectorAll('.brand')].map((el) => el.textContent)).toEqual(['NULLSTAR']);
+        expect(box.querySelector('.brand .brand-a').textContent).toBe('A');
+        expect(box.querySelector('a').getAttribute('href')).toBe('https://nullstar.games/worlds');
     });
 
     it('links words with «a:url»…«/a» markers, http(s) only', () => {

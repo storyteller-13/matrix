@@ -19,6 +19,20 @@
         }
     }
 
+    /**
+     * index.html marks what starts hidden with class="is-boot-hidden" instead of style="display: none;",
+     * so the CSP needs no 'unsafe-inline' for styles. The apps read `el.style.display === 'none'`
+     * to know what is open, so before any of them runs (this is main.js's first import) the class
+     * becomes that same inline display, set through the CSSOM, which the CSP allows.
+     */
+    function applyBootHidden(root = document) {
+        for (const el of root.querySelectorAll('.is-boot-hidden')) {
+            el.style.display = 'none';
+            el.classList.remove('is-boot-hidden');
+        }
+    }
+
+    applyBootHidden();
     document.addEventListener('click', handleAction);
-    window.Actions = { handleAction };
+    window.Actions = { handleAction, applyBootHidden };
 })();

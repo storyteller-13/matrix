@@ -30,6 +30,20 @@ describe('Application modules (coverage)', () => {
         expect(window.QUOTES[0]).toHaveProperty('author');
     });
 
+    it('every quote has a text, an author and one of the QUOTE_TYPES; her own are friends', async () => {
+        await import('../applications/quotes/quotes-data.js');
+        const ids = window.QUOTE_TYPES.map((type) => type.id);
+        expect(new Set(ids).size).toBe(ids.length);
+        for (const quote of window.QUOTES) {
+            expect(typeof quote.text).toBe('string');
+            expect(quote.text.length).toBeGreaterThan(0);
+            expect(typeof quote.author).toBe('string');
+            expect(ids).toContain(quote.type);
+            expect(quote.type === 'friends').toBe(quote.author === 'marina von steinkirch');
+        }
+        for (const id of ids) expect(window.QUOTES.some((quote) => quote.type === id)).toBe(true);
+    });
+
     it('about loads and exposes AboutAppClass and openAboutWindow', async () => {
         document.body.innerHTML = `
             <div id="about-window" class="window about-window"></div>

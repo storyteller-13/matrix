@@ -1,8 +1,8 @@
 /**
- * Deep links: parsing ?open= and ?item=, building shareable links, and opening the right window.
+ * Deep links: parsing ?open= and ?item=, and opening the right window.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { parseDeepLink, deepLinkFor, openFromLocation } from '../core/deep-link.js';
+import { parseDeepLink, openFromLocation } from '../core/deep-link.js';
 
 describe('deep links', () => {
     it('parses an app and an optional item, and rejects unknown apps and odd item ids', () => {
@@ -12,11 +12,6 @@ describe('deep links', () => {
         expect(parseDeepLink('?open=nope')).toBeNull();
         expect(parseDeepLink('?open=list&item=../etc')).toEqual({ app: 'list', item: undefined });
         expect(parseDeepLink('')).toBeNull();
-    });
-
-    it('builds shareable links', () => {
-        expect(deepLinkFor('list', 'books-2026', 'https://example.test/?old=1')).toBe('https://example.test/?open=list&item=books-2026');
-        expect(deepLinkFor('quotes', undefined, 'https://example.test/')).toBe('https://example.test/?open=quotes');
     });
 
     it('opens the app from the current location, leaving ?folder= to the lists app', () => {
@@ -52,6 +47,29 @@ describe('deep link openers', () => {
             expect(win.openQuotesWindow).toHaveBeenCalledTimes(1);
             expect(open('nope', undefined, { win, doc: document })).toBe(false);
         });
+    });
+
+    it('opens a panel again when it is still fading out (data-closing or is-closing)', async () => {
+        const { openApp: open } = await import('../core/app-catalog.js');
+        document.body.innerHTML = '<div id="quotes-box" style="display: block;" data-closing="true"></div><div id="sky-chart-box" class="is-closing" style="display: block;"></div>';
+        const win = { getComputedStyle: window.getComputedStyle.bind(window), openQuotesWindow: vi.fn(), openSkyWindow: vi.fn() };
+        open('quotes', undefined, { win, doc: document });
+        open('sky', undefined, { win, doc: document });
+        expect(win.openQuotesWindow).toHaveBeenCalledOnce();
+        expect(win.openSkyWindow).toHaveBeenCalledOnce();
+    });
+
+    it('does not close a daily panel that opened on load (?open=bird, ?open=chess, …)', async () => {
+        const { APPS, openApp: open } = await import('../core/app-catalog.js');
+        const panels = { apod: 'apod-box', bird: 'bird-box', flower: 'flower-box', chess: 'chess-box', sky: 'sky-chart-box', calendar: 'calendar-box' };
+        for (const [id, boxId] of Object.entries(panels)) {
+            const app = APPS.find((entry) => entry.id === id);
+            expect(app.shown).toBe(boxId);
+            document.body.innerHTML = `<div id="${boxId}" style="display: block;"></div>`;
+            const win = { getComputedStyle: window.getComputedStyle.bind(window), [app.fn]: vi.fn() };
+            expect(open(id, undefined, { win, doc: document })).toBe(true);
+            expect(win[app.fn]).not.toHaveBeenCalled();
+        }
     });
 
     it('passes an item to an already-open item-taking app', () => {

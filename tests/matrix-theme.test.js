@@ -83,6 +83,24 @@ describe('matrix theme', () => {
         expect(sky.classList.contains('matrix-open')).toBe(false);
     });
 
+    it.each([
+        ['tarot-box', 'openTarotWindow'],
+        ['love-box', 'openLoveWindow'],
+    ])('the %s panel is hidden in matrix mode until its icon opens it', (name, action) => {
+        document.body.innerHTML = `
+            <div class="${name}" id="${name}"><button class="${name}-close">x</button></div>
+            <button type="button" data-action="${action}" id="tray">icon</button>
+        `;
+        const box = document.getElementById(name);
+        setMatrixTheme(true);
+        expect(box.classList.contains('matrix-open')).toBe(false);
+        document.getElementById('tray').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(box.classList.contains('matrix-open')).toBe(true);
+        box.querySelector(`.${name}-close`).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(box.classList.contains('matrix-open')).toBe(false);
+        setMatrixTheme(false);
+    });
+
     it('the mixtape is hidden in matrix mode until its menu item opens it', () => {
         document.body.innerHTML = `
             <div class="music-player" id="music-player"><button class="music-close">x</button></div>

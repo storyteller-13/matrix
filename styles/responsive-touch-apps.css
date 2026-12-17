@@ -557,3 +557,76 @@
         line-height: 1.45;
     }
 }
+
+/* Touch screens: every panel close, the music and sky controls, window closes and the menu button keep
+   their look (32px or so) but get a touch area of at least 44px. The ::after hit area needs
+   overflow: visible, or the button clips it and taps on the rim miss. */
+@media (pointer: coarse) {
+    .sky-chart-box-close,
+    .tarot-box-close,
+    .love-box-close,
+    .humor-box-close,
+    .calendar-box-close {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+    }
+
+    .sky-chart-day-button {
+        width: 32px;
+        height: 32px;
+    }
+
+    /* Room around the sky's close button, so its touch area isn't clipped by the panel or the date bar */
+    .sky-chart-box-content {
+        padding-top: 12px;
+    }
+
+    .sky-chart-box-header {
+        margin-bottom: 12px;
+    }
+
+    :is(.quotes-box-close, .bird-box-close, .flower-box-close, .apod-box-close, .chess-box-close,
+        .calendar-box-close, .sky-chart-box-close, .tarot-box-close, .love-box-close, .humor-box-close,
+        .music-close, .music-nav, .music-toggle, .calendar-nav, .sky-chart-day-button, .control.close,
+        .menu-button.cherry-icon) {
+        position: relative;
+        z-index: 1; /* the hit area sits above the next row (e.g. the sky's date bar) */
+        overflow: visible;
+    }
+
+    .locale-toggle::after {
+        inset: -13px -2px;
+    }
+
+    :is(.quotes-box-close, .bird-box-close, .flower-box-close, .apod-box-close, .chess-box-close,
+        .calendar-box-close, .sky-chart-box-close, .tarot-box-close, .love-box-close, .humor-box-close,
+        .music-close, .music-nav, .music-toggle, .calendar-nav, .sky-chart-day-button, .control.close)::after {
+        content: '';
+        position: absolute;
+        inset: -7px;
+    }
+
+    /* contain: paint would clip the hit area to the button */
+    .menu-button.cherry-icon {
+        contain: none;
+    }
+
+    .menu-button.cherry-icon::after {
+        content: '';
+        position: absolute;
+        inset: -5px;
+    }
+}
+
+/* Phones and small tablets: a panel is a centred sheet (and only one is open at a time, core/panel.js),
+   so the desktop's heavy black drop shadow becomes a soft pink one. */
+@media (max-width: 768px), (max-height: 500px) {
+    html :is(.quotes-box, .chess-box, .sky-chart-box, .bird-box, .flower-box, .apod-box, .humor-box,
+        .love-box, .tarot-box, .calendar-box, .music-player),
+    html :is(.quotes-box, .chess-box, .sky-chart-box, .bird-box, .flower-box, .apod-box, .humor-box,
+        .love-box, .tarot-box, .calendar-box, .music-player):hover {
+        box-shadow: 0 10px 30px rgba(180, 100, 130, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+}

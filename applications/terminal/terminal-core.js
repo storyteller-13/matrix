@@ -72,6 +72,8 @@ const ROOT = dir({
         'lion.webp': image(),
         'memories.webp': image(),
         'steinkirch.webp': image(),
+        'sublime.webp': image(),
+        'nodev0.0001.webp': image(),
     }),
 });
 

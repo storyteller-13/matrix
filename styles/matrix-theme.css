@@ -210,7 +210,8 @@ html.matrix-theme .icon-matrix {
 
 /* The "enter it" label: a lighter purple, so it reads on black */
 html.matrix-theme .icon-label.icon-matrix {
-    color: var(--mx-violet) !important;
+    color: #C933FF !important; /* --mx-violet lifted a touch: 5:1 on the black */
+    font-size: 13px;
     font-weight: 900;
     text-transform: uppercase;
 }
@@ -324,7 +325,7 @@ html.matrix-theme #calendar-dock-item {
 }
 
 /* "Today's" panels: hidden in matrix mode until their icon (top-right bar or menu) opens them */
-html.matrix-theme :is(.quotes-box, .chess-box, .sky-chart-box, .bird-box, .flower-box, .humor-box, .apod-box, .music-player):not(.matrix-open) {
+html.matrix-theme :is(.quotes-box, .chess-box, .sky-chart-box, .bird-box, .flower-box, .humor-box, .apod-box, .tarot-box, .love-box, .music-player):not(.matrix-open) {
     display: none !important;
 }
 
@@ -409,10 +410,10 @@ html.matrix-theme #terminal-dock-item .dock-icon svg {
 }
 
 html.matrix-theme #terminal-dock-item .terminal-tv-label {
-    color: var(--mx-violet) !important;
+    color: #C933FF !important; /* same lifted violet as the door's label */
     display: block;
     font-family: var(--mx-font);
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 900;
     line-height: 1.2;
     text-transform: uppercase;
@@ -481,7 +482,7 @@ html.matrix-theme .menu-item:focus-visible .menu-item-icon::after {
     to { left: 120%; }
 }
 
-/* Desktop: in matrix mode only "enter it" stays on the desktop; "who i am" and "what i do" are hidden there (the dock keeps them) */
+/* Desktop: in matrix mode only "enter it" stays on the desktop; "who i am" and "what i do" are hidden there */
 html.matrix-theme #about-desktop-icon,
 html.matrix-theme #home-desktop-icon {
     display: none;
@@ -710,9 +711,11 @@ html.matrix-theme .window .control.close .close-icon::after {
     border-radius: 0;
 }
 
-/* The brand name NULLSTAR in terminal output: the same violet as the "enter" label */
-html.matrix-theme .terminal-output .brand-caps {
-    color: var(--mx-violet) !important;
+/* NULLSTAR in matrix mode: the pastel rainbow on the dark screen, in the terminal and in letters alike */
+html.matrix-theme .brand {
+    --brand-l: 82% !important;
+    background-image: var(--brand-gradient) !important;
+    color: transparent !important;
 }
 
 /* Music player playlist and volume in matrix mode: green accents in place of the pink fills. */
@@ -796,11 +799,12 @@ html.matrix-theme .sky-chart .sky-chart-cusp-tick, html.matrix-theme .sky-chart 
 html.matrix-theme .sky-chart .sky-chart-planet-tick { stroke: var(--mx-glow); }
 html.matrix-theme .sky-chart .sky-chart-asc-line { stroke: var(--mx-bright); }
 html.matrix-theme .sky-chart .sky-chart-asc-pill-bg { fill: rgb(0,10,3); stroke: var(--mx-bright); }
-html.matrix-theme .sky-chart .sky-chart-core { fill: rgba(18,246,87,.12); }
-html.matrix-theme .sky-chart .sky-chart-heart { fill: var(--mx-bright); }
 html.matrix-theme .sky-chart [class*="sky-chart-planet--"] .sky-chart-planet-bubble { fill: rgb(0,18,6); stroke: var(--mx-line); }
 html.matrix-theme .sky-chart text, html.matrix-theme .sky-chart-asc { color: var(--mx-bright); fill: var(--mx-bright); }
 html.matrix-theme .sky-chart .sky-chart-house { fill: rgba(18,246,87,.7); }
+html.matrix-theme .sky-chart .sky-chart-sign-chip.sky-chart-sign-chip { fill: rgb(0,18,6); stroke: var(--mx-line); }
+html.matrix-theme .sky-chart .sky-chart-asc-line { stroke-dasharray: none; }
+html.matrix-theme .sky-chart .sky-chart-planet { filter: none; }
 html.matrix-theme .sky-chart .sky-element--fire, html.matrix-theme .sky-chart .sky-element--earth,
 html.matrix-theme .sky-chart .sky-element--air, html.matrix-theme .sky-chart .sky-element--water,
 html.matrix-theme .sky-chart [class*="sky-chart-planet--"] .sky-chart-planet-glyph,
@@ -846,4 +850,232 @@ html.matrix-theme :is(.flower-popup-content, .bird-popup-content, .apod-popup-co
 
 html.matrix-theme :is(.flower-popup, .bird-popup, .apod-popup, .humor-popup) :is([class*="-date"], .humor-num, .humor-alt-label) {
     color: #A57BD6 !important;
+}
+
+/* "load up your matrix": a call to action centred on the bottom line, only in matrix mode */
+.matrix-cta {
+    display: none;
+}
+
+/* Sized by --cta-h and centred on the TV icon's middle (--cta-row-mid above the bottom edge),
+   so it lines up with the door and the TV and keeps the same breathing room under it. */
+html.matrix-theme .matrix-cta {
+    --cta-h: 54px;
+    --cta-row-mid: 48px;
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--cta-row-mid) - var(--cta-h) / 2 + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: var(--cta-h);
+    max-width: calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    padding: 0 34px;
+    border: 1px solid var(--mx-bright);
+    border-radius: 999px;
+    background: #12F657 !important;
+    background-image: none;
+    color: var(--mx-ink) !important;
+    font-family: var(--mx-font);
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none !important;
+    white-space: nowrap;
+    text-shadow: none;
+    box-shadow: 0 0 14px rgba(18, 246, 87, 0.35), inset 0 0 10px rgba(18, 246, 87, 0.15);
+    overflow: hidden;
+    transition: box-shadow 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+    animation: matrix-cta-pulse 2.8s ease-in-out infinite;
+}
+
+/* A sheen slides across, like the menu icons */
+html.matrix-theme .matrix-cta::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+    width: 40%;
+    background: linear-gradient(100deg, transparent, rgba(248, 248, 242, 0.35), transparent);
+    transform: skewX(-20deg);
+    pointer-events: none;
+    animation: matrix-cta-sheen 4.2s ease-in-out infinite;
+}
+
+html.matrix-theme .matrix-cta-label {
+    color: var(--mx-ink) !important;
+}
+
+html.matrix-theme .matrix-cta:hover,
+html.matrix-theme .matrix-cta:focus-visible {
+    background: transparent !important;
+    color: var(--mx-bright) !important;
+    text-shadow: 0 0 6px rgba(18, 246, 87, 0.7);
+    box-shadow: 0 0 24px rgba(18, 246, 87, 0.35);
+    animation: none;
+}
+
+html.matrix-theme .matrix-cta:hover .matrix-cta-label,
+html.matrix-theme .matrix-cta:focus-visible .matrix-cta-label {
+    color: var(--mx-bright) !important;
+}
+
+@keyframes matrix-cta-pulse {
+    0%, 100% { box-shadow: 0 0 14px rgba(18, 246, 87, 0.35), inset 0 0 10px rgba(18, 246, 87, 0.15); }
+    50% { box-shadow: 0 0 22px rgba(18, 246, 87, 0.6), inset 0 0 12px rgba(18, 246, 87, 0.25); }
+}
+
+@keyframes matrix-cta-sheen {
+    0%, 60% { left: -60%; }
+    100% { left: 120%; }
+}
+
+/* Phones: smaller door and TV labels */
+@media (max-width: 600px) {
+    html.matrix-theme .icon-label.icon-matrix,
+    html.matrix-theme #terminal-dock-item .terminal-tv-label {
+        font-size: 10px;
+    }
+
+}
+
+/* Tablets, small laptops and phones on their side: the bottom row sits a little lower */
+@media (max-width: 768px), (max-height: 500px) {
+    html.matrix-theme .matrix-cta {
+        --cta-h: 48px;
+        --cta-row-mid: 45px;
+        padding: 0 28px;
+        font-size: 14px;
+    }
+}
+
+/* Phones upright: no room between the door and the TV, so it stands centred just above them */
+@media (max-width: 600px) and (min-height: 501px) {
+    html.matrix-theme .matrix-cta {
+        --cta-h: 48px;
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+        padding: 0 26px;
+        font-size: 14px;
+        letter-spacing: 0.08em;
+    }
+}
+
+@media (max-width: 360px) and (min-height: 501px) {
+    html.matrix-theme .matrix-cta {
+        --cta-h: 44px;
+        padding: 0 20px;
+        font-size: 13px;
+        letter-spacing: 0.05em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.matrix-theme .matrix-cta,
+    html.matrix-theme .matrix-cta::after {
+        animation: none;
+    }
+}
+
+/* Countdown to the next matrix update (Monday 01:37 PT): a sticky first line of the terminal, matrix mode only. */
+.terminal-countdown {
+    display: none;
+}
+
+html.matrix-theme .terminal-countdown {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--mx-line) !important;
+    background-color: var(--mx-surface) !important;
+    color: var(--mx-bright) !important;
+    font-family: var(--mx-font);
+    /* Big enough to read at a glance: 18px on desktop, down to 13px on a phone */
+    font-size: clamp(13px, 1.2vw + 6px, 18px);
+    font-weight: 700;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+}
+
+html.matrix-theme .terminal-countdown::before {
+    content: "> ";
+    color: var(--mx-bright);
+}
+
+/* The time stays on one line; "-> load up your matrix" (mymatrix.fun) follows it and wraps below on narrow phones */
+html.matrix-theme .terminal-countdown-time {
+    color: var(--mx-bright) !important;
+    white-space: nowrap;
+}
+
+/* The whole line ("> next system payload in … -> load up your matrix") flickers like a neon sign on an old CRT:
+   a soft glow that breathes, with a quick glitchy stutter every few seconds. A block cursor blinks at the end. */
+html.matrix-theme .terminal-countdown::before,
+html.matrix-theme .terminal-countdown-time,
+html.matrix-theme .terminal-countdown-cta {
+    animation: terminal-countdown-neon 3.2s linear infinite;
+}
+
+html.matrix-theme .terminal-countdown::after {
+    content: "\2588";
+    display: inline-block;
+    margin-left: 0.35em;
+    color: var(--mx-bright);
+    font-size: 0.85em;
+    animation: terminal-countdown-cursor 1s steps(1, end) infinite;
+}
+
+@keyframes terminal-countdown-neon {
+    0%, 100% { opacity: 1; text-shadow: 0 0 4px currentColor, 0 0 12px currentColor; }
+    40% { opacity: 0.8; text-shadow: 0 0 2px currentColor; }
+    70% { opacity: 1; text-shadow: 0 0 6px currentColor, 0 0 18px currentColor; }
+    72% { opacity: 0.2; text-shadow: none; }
+    74% { opacity: 1; text-shadow: 0 0 6px currentColor, 0 0 18px currentColor; }
+    76% { opacity: 0.35; text-shadow: none; }
+    79% { opacity: 1; text-shadow: 0 0 4px currentColor, 0 0 12px currentColor; }
+}
+
+@keyframes terminal-countdown-cursor {
+    0% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.matrix-theme .terminal-countdown::before,
+    html.matrix-theme .terminal-countdown-time,
+    html.matrix-theme .terminal-countdown-cta,
+    html.matrix-theme .terminal-countdown::after {
+        animation: none;
+    }
+}
+
+/* "-> load up your matrix": the arrow is plain text, only "load up your matrix" (the link to mymatrix.fun) is underlined */
+html.matrix-theme .terminal-countdown-cta {
+    margin-left: 0.6em;
+    color: var(--mx-bright) !important;
+    white-space: nowrap;
+}
+
+html.matrix-theme .terminal-countdown-link {
+    color: var(--mx-bright) !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+html.matrix-theme .terminal-countdown-link:hover,
+html.matrix-theme .terminal-countdown-link:focus-visible {
+    color: var(--mx-bright) !important;
+    text-decoration-thickness: 2px;
+}
+
+/* Matrix mode: no "anon@nullstar: ~" title on the terminal window. Hidden, not removed, so the header
+   and its close button keep exactly the same size and place. */
+html.matrix-theme #terminal-window .window-title {
+    visibility: hidden;
 }

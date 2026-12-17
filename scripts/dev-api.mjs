@@ -12,6 +12,21 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const API_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'api');
 
+/**
+ * Query string to req.query the way Vercel builds it: a repeated parameter becomes an array,
+ * so createHandler answers 400 for `?date=a&date=b` locally just as it does in production.
+ */
+export function parseQuery(queryString = '') {
+    // No prototype: a `__proto__` parameter stays a plain (unsupported) key instead of vanishing.
+    const query = Object.create(null);
+    for (const [key, value] of new URLSearchParams(queryString)) {
+        if (!Object.hasOwn(query, key)) query[key] = value;
+        else if (Array.isArray(query[key])) query[key].push(value);
+        else query[key] = [query[key], value];
+    }
+    return query;
+}
+
 export async function runApi(name, queryString = '') {
     if (!/^[a-z][a-z0-9-]*$/.test(name || '')) {
         return { status: 404, headers: {}, body: JSON.stringify({ error: 'not found' }) };
@@ -22,7 +37,7 @@ export async function runApi(name, queryString = '') {
     }
 
     const { default: handler } = await import(pathToFileURL(file).href);
-    const query = Object.fromEntries(new URLSearchParams(queryString));
+    const query = parseQuery(queryString);
     const result = { status: 200, headers: {}, body: '' };
     const res = {
         setHeader(key, value) { result.headers[key] = String(value); return res; },

@@ -57,6 +57,21 @@ describe('Actions', () => {
     it('ignores events whose target is not an element', () => {
         expect(() => window.Actions.handleAction({ target: document })).not.toThrow();
     });
+
+    it('turns is-boot-hidden into an inline display: none the apps can read', () => {
+        document.body.innerHTML = `
+            <div id="a" class="window is-boot-hidden"></div>
+            <span id="b" class="is-boot-hidden"></span>
+            <div id="c" class="window"></div>`;
+        window.Actions.applyBootHidden();
+        for (const id of ['a', 'b']) {
+            const el = document.getElementById(id);
+            expect(el.style.display).toBe('none');
+            expect(el.classList.contains('is-boot-hidden')).toBe(false);
+        }
+        expect(document.getElementById('a').classList.contains('window')).toBe(true);
+        expect(document.getElementById('c').style.display).toBe('');
+    });
 });
 
 describe('index.html has no inline script', () => {

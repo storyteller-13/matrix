@@ -687,6 +687,13 @@ window.CALENDAR_EVENTS = [
         label: 'new story',
     },
     {
+        date: '2026-12-25',
+        type: 'post',
+        labelKey: 'calendar.event.mymatrixLaunch',
+        label: 'mymatrix.fun launch',
+        icon: '🌞',
+    },
+    {
         date: '2027-01-15',
         type: 'post',
         labelKey: 'calendar.event.newPost',
@@ -993,7 +1000,7 @@ window.CALENDAR_EVENTS = [
     {
         date: '2027-02-14',
         type: 'valentines',
-        label: 'valentines day'
+        label: 'valentine\'s day'
     },
     {
         date: '2027-03-20',
@@ -1050,6 +1057,20 @@ window.CALENDAR_EVENTS = [
         icon: '🏂'
     },
     {
+        date: '2026-12-25',
+        type: 'christmas',
+        label: 'merry xmas',
+        icon: '🎄'
+    },
+    {
+        date: '2026-12-18',
+        type: 'valentines',
+        label: 'world cute lovely coffee day',
+        icon: '☕'
+    },
+
+    // 2027
+    {
         date: '2027-12-21',
         type: 'solstice',
         label: 'winter solstice',
@@ -1065,7 +1086,7 @@ window.CALENDAR_EVENTS = [
     {
         date: '2028-02-14',
         type: 'valentines',
-        label: 'valentines day'
+        label: 'valentine\'s day'
     },
     {
         date: '2028-03-20',
@@ -1131,7 +1152,7 @@ window.CALENDAR_EVENTS = [
     {
         date: '2029-02-14',
         type: 'valentines',
-        label: 'valentines day'
+        label: 'valentine\'s day'
     },
     {
         date: '2029-03-20',
@@ -1197,7 +1218,7 @@ window.CALENDAR_EVENTS = [
     {
         date: '2030-02-14',
         type: 'valentines',
-        label: 'valentines day'
+        label: 'valentine\'s day'
     },
     {
         date: '2030-03-20',

@@ -100,3 +100,15 @@ describe('BuildingApp', () => {
         expect(document.getElementById('building-iframe').getAttribute('src')).toBe('about:blank');
     });
 });
+
+describe('building window header', () => {
+    it('links to the original page in a new tab', async () => {
+        const { readFileSync } = await import('node:fs');
+        const html = readFileSync(`${__dirname}/../index.html`, 'utf8');
+        const win = html.slice(html.indexOf('id="building-window"'), html.indexOf('id="building-iframe"'));
+        const link = win.match(/<a class="window-open-link" id="building-open-link" href="([^"]+)" target="_blank" rel="noopener noreferrer"/);
+        expect(link).not.toBeNull();
+        const src = html.match(/id="building-iframe"[\s\S]*?data-src="([^"]+)"/)[1];
+        expect(link[1]).toBe(src);
+    });
+});

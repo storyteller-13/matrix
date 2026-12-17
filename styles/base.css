@@ -17,29 +17,24 @@
     width: 100%;
 }
 
+/* Starts hidden. core/actions.js turns it into an inline display: none (CSSOM) before the apps run;
+   !important stands in for the old style="display: none;" attribute, which beat every stylesheet. */
+.is-boot-hidden {
+    display: none !important;
+}
+
 :root {
     --bg-solid: #FFF0F5;
     --bg-gradient: linear-gradient(160deg, #FFF5F7 0%, #FFE4EC 50%, #FDF2F8 100%);
-    --surface: rgba(255, 255, 255, 0.88);
-    --surface-elevated: rgba(255, 250, 252, 0.95);
-    --surface-header: rgba(255, 245, 249, 0.95);
-    --surface-dark: rgba(255, 240, 245, 0.8);
     --accent: #FF85A2;
-    --accent-light: #F9A8C9;
     --accent-deep: #F472B6;
-    --accent-soft: rgba(255, 133, 162, 0.2);
-    --accent-border: rgba(255, 133, 162, 0.35);
     --secondary: #D946A6;
     --secondary-light: #E879A9;
-    --secondary-soft: rgba(216, 70, 166, 0.2);
-    --lavender: #C4B5FD;
     --text: #6B4F5B;
     --text-muted: #A8919C;
-    --text-on-accent: #FFF1F5;
     --text-bright: #FCE7F3;
     --shadow-soft: 0 4px 24px rgba(180, 100, 130, 0.12);
     --shadow-medium: 0 8px 32px rgba(180, 100, 130, 0.18);
-    --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.6);
     --top-panel-height: 38px;
     --dock-clearance: 76px;
     --desktop-gap: 10px;
@@ -305,5 +300,76 @@ body {
 
     .wallpaper-milkyway {
         filter: blur(10px);
+    }
+}
+
+/* NULLSTAR, wherever it appears: bold, in the pastel rainbow of nullstar.games. The pastels are made
+   for dark backgrounds (terminal, matrix mode); light paper sets --brand-l lower to stay readable. */
+.brand {
+    --brand-l: 82%;
+    --brand-gradient: linear-gradient(
+        90deg,
+        hsl(0 62% var(--brand-l)) 0%,
+        hsl(48 62% var(--brand-l)) 20%,
+        hsl(100 62% var(--brand-l)) 40%,
+        hsl(160 62% var(--brand-l)) 58%,
+        hsl(210 62% var(--brand-l)) 74%,
+        hsl(265 62% var(--brand-l)) 88%,
+        hsl(320 62% var(--brand-l)) 100%
+    );
+    font-weight: 700;
+    /* the name never splits across two lines (the triangle A is its own box, which would allow a break) */
+    white-space: nowrap;
+    background-image: var(--brand-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* The name's A is a triangle, as on nullstar.games: NULLST<span class="brand-a"><span>A</span></span>R.
+   The real A stays in the text at no size, so the name still reads, copies and is found as NULLSTAR.
+   An invisible A (::before) keeps the letter's width in whatever font is in use (nunito, the terminal's
+   monospace, matrix mode's plex), and the triangle (::after) stands in its slot on the baseline, one cap
+   height tall, in the rainbow's colour at the A's spot (the A starts at about 74% of the name and is about
+   1/7.5 of it wide, in any of these fonts). */
+.brand-a {
+    display: inline-grid;
+}
+
+.brand-a > span,
+.brand-a::before,
+.brand-a::after {
+    grid-area: 1 / 1;
+    align-self: baseline;
+}
+
+.brand-a > span {
+    font-size: 0;
+}
+
+.brand-a::before {
+    content: "A";
+    text-transform: none;
+    visibility: hidden;
+}
+
+.brand-a::after {
+    --brand-tri: min(0.3em, 47.16%);
+    content: "";
+    height: 0.7em;
+    background-image: var(--brand-gradient);
+    background-size: 750% 100%;
+    background-position: 85.3% 0;
+    clip-path: polygon(
+        evenodd,
+        50% 0%, calc(50% + var(--brand-tri)) 100%, calc(50% - var(--brand-tri)) 100%, 50% 0%,
+        50% 41.82%, calc(50% + var(--brand-tri) * 0.4175) 83.57%, calc(50% - var(--brand-tri) * 0.4175) 83.57%, 50% 41.82%
+    );
+}
+
+@supports (height: 1cap) {
+    .brand-a::after {
+        --brand-tri: min(0.4273cap, 47.16%);
+        height: 1cap;
     }
 }

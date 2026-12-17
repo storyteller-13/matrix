@@ -80,6 +80,9 @@ class LovePanel {
         clearTimeout(this.closeTimer);
         box.classList.remove('is-closing');
         box.style.display = 'block';
+        // Matrix mode hides today's panels unless they carry matrix-open; the menu click adds it, but the
+        // terminal, command palette and deep links call the opener directly, so add it here too (as sky does).
+        if (document.documentElement.classList.contains('matrix-theme')) box.classList.add('matrix-open');
         this.startTicking();
     }
 
@@ -91,7 +94,7 @@ class LovePanel {
         clearTimeout(this.closeTimer);
         this.closeTimer = setTimeout(() => {
             box.style.display = 'none';
-            box.classList.remove('is-closing');
+            box.classList.remove('is-closing', 'matrix-open');
         }, CLOSE_MS);
     }
 

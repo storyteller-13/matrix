@@ -31,8 +31,6 @@ export function wholeSignHouses(ascLon) {
     const first = Math.floor(normalize(ascLon) / 30);
     return Array.from({ length: 12 }, (_, i) => ({ house: i + 1, sign: SIGN_ORDER[(first + i) % 12], startLon: ((first + i) % 12) * 30 }));
 }
-/** Find the whole-sign house containing a longitude. */
-export function houseOf(lon, ascLon) { return ((Math.floor(normalize(lon) / 30) - Math.floor(normalize(ascLon) / 30) + 12) % 12) + 1; }
 /** Project an ecliptic longitude onto the chart face. */
 export function toPoint(lon, ascLon, r, c) {
     const a = (180 + lon - ascLon) * Math.PI / 180;
@@ -44,6 +42,9 @@ const R = { outer: 146, sign: 134, houseRing: 122, house: 111, inner: 100 };
 const LEVEL_RADII = [79, 56, 33];
 const BUBBLE = 10.5;
 const ASC_PILL = { r: 52, size: 13 };
+const SIGN_CHIP = 9.5;
+/** The small dot that marks the chart's centre. */
+const CENTER_DOT = 3;
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const NUDGES = [0, 4, -4, 8, -8, 12, -12, 16, -16, 20, -20];
 /**
@@ -85,13 +86,13 @@ export function buildChart({ planets, ascLon, label: chartLabel, ascLabel = 'asc
     wholeSignHouses(ascLon).forEach(({ house, sign, startLon }) => {
         root.append(radial(startLon, ascLon, R.inner, R.outer, 'sky-chart-cusp'), radial(startLon, ascLon, R.inner - 7, R.inner, 'sky-chart-cusp-tick'));
         const signPoint = toPoint(startLon + 15, ascLon, R.sign, C);
+        root.append(svg('circle', { cx: signPoint.x, cy: signPoint.y, r: SIGN_CHIP, class: `sky-chart-sign-chip sky-element--${ELEMENTS[sign]}` }));
         root.append(label({ x: signPoint.x, y: signPoint.y, class: `sky-chart-sign sky-element--${ELEMENTS[sign]}` }, SIGN_GLYPHS[sign] + TEXT_STYLE));
         const housePoint = toPoint(startLon + 15, ascLon, R.house, C);
         root.append(label({ x: housePoint.x, y: housePoint.y, class: 'sky-chart-house' }, String(house)));
     });
-    const center = svg('g', { transform: `translate(${C} ${C})`, class: 'sky-chart-center' });
-    center.append(svg('circle', { cx: 0, cy: 0, r: 8, class: 'sky-chart-core' }), svg('path', { d: 'M0 3.4C-5.4-.4-4-5.6 0-3 4-5.6 5.4-.4 0 3.4Z', class: 'sky-chart-heart' }));
-    root.append(center, radial(ascLon, ascLon, 12, R.outer, 'sky-chart-asc-line'));
+    const center = svg('circle', { cx: C, cy: C, r: CENTER_DOT, class: 'sky-chart-center' });
+    root.append(center, radial(ascLon, ascLon, CENTER_DOT + 5, R.outer, 'sky-chart-asc-line'));
     const pillPoint = toPoint(ascLon, ascLon, ASC_PILL.r, C);
     const spread = spreadPlanets(planets.filter((p) => Number.isFinite(p.lon)), { ascLon, avoid: [{ ...pillPoint, r: ASC_PILL.size }] });
     const leaders = svg('g', { class: 'sky-chart-leaders' });
