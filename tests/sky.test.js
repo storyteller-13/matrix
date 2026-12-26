@@ -318,6 +318,65 @@ describe('SkyPanel', () => {
         expect(document.getElementById('sky-chart-box').style.display).toBe('block');
     });
 
+    describe('dragging by the title bar', () => {
+        const setup = () => {
+            const box = document.getElementById('sky-chart-box');
+            box.insertAdjacentHTML('afterbegin', '<div class="sky-chart-box-header"><span>sky</span><button>x</button></div>');
+            const panel = new window.SkyPanelClass();
+            window.innerWidth = 1366;
+            window.innerHeight = 768;
+            // Laid out at (300, 60), 780x500, plus whatever it has been dragged by.
+            box.getBoundingClientRect = () => ({ left: 300 + panel.dragX, top: 60 + panel.dragY, width: 780, height: 500 });
+            panel.showBox({ reload: false });
+            const header = box.querySelector('.sky-chart-box-header');
+            const fire = (type, x, y, target = header) => target.dispatchEvent(
+                Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 }), { pointerId: 1 }));
+            return { box, panel, header, fire };
+        };
+
+        it('follows the pointer, stops on release and stays inside the screen', () => {
+            const { box, fire } = setup();
+            fire('pointerdown', 400, 70);
+            fire('pointermove', 450, 100);
+            expect(box.style.transform).toBe('translate(50px, 30px)');
+            fire('pointermove', 9000, 9000);
+            expect(box.style.transform).toBe('translate(274px, 196px)');
+            fire('pointerup', 9000, 9000);
+            fire('pointermove', 400, 70);
+            expect(box.style.transform).toBe('translate(274px, 196px)');
+            window.innerWidth = 1300;
+            window.dispatchEvent(new Event('resize'));
+            expect(box.style.transform).toBe('translate(208px, 196px)');
+        });
+
+        it('opens centred again after being closed', () => {
+            vi.useFakeTimers();
+            const { box, panel, fire } = setup();
+            fire('pointerdown', 400, 70);
+            fire('pointermove', 450, 100);
+            panel.hideBox();
+            vi.advanceTimersByTime(250);
+            panel.showBox({ reload: false });
+            expect(box.style.transform).toBe('');
+        });
+
+        it('does not drag from the close button or on phones, and a phone-size resize recentres it', () => {
+            const { box, header, fire } = setup();
+            fire('pointerdown', 400, 70, header.querySelector('button'));
+            fire('pointermove', 450, 100);
+            expect(box.style.transform).toBe('');
+            fire('pointerdown', 400, 70);
+            fire('pointermove', 450, 100);
+            fire('pointerup', 450, 100);
+            window.matchMedia = () => ({ matches: true });
+            window.dispatchEvent(new Event('resize'));
+            expect(box.style.transform).toBe('');
+            fire('pointerdown', 400, 70);
+            fire('pointermove', 450, 100);
+            expect(box.style.transform).toBe('');
+        });
+    });
+
     it('stays open when reopened while its close is still fading out', () => {
         vi.useFakeTimers();
         vi.stubGlobal('requestAnimationFrame', (cb) => cb());

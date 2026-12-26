@@ -86,6 +86,51 @@ test('the sky deep link opens its centred list and whole-sign chart', async ({ p
     expect(page.errors).toEqual([]);
 });
 
+test('today\'s sky leaves the desktop undimmed and stacks like any other window', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'on phones every panel is a centred sheet');
+    await page.goto('/?open=sky');
+    const box = page.locator('#sky-chart-box');
+    await expect(box).toBeVisible();
+    // No page-wide veil: a shadow spread is the only way this box has ever dimmed the desktop.
+    const spreads = await box.evaluate((el) => [...getComputedStyle(el).boxShadow.matchAll(/(-?[\d.]+)px(?=\s*(?:inset|,|$))/g)].map((m) => Number(m[1])));
+    expect(Math.max(...spreads)).toBeLessThanOrEqual(20);
+
+    const onTop = (selector) => page.locator(selector).evaluate((el) => {
+        const sky = document.getElementById('sky-chart-box').getBoundingClientRect();
+        const own = el.getBoundingClientRect();
+        const x = (Math.max(sky.left, own.left) + Math.min(sky.right, own.right)) / 2;
+        const y = (Math.max(sky.top, own.top) + Math.min(sky.bottom, own.bottom)) / 2;
+        return el.contains(document.elementFromPoint(x, y));
+    });
+    await page.click('#terminal-dock-item');
+    await expect.poll(() => onTop('#terminal-window')).toBe(true);
+    await page.click('#sky-chart-box-title');
+    await expect.poll(() => onTop('#sky-chart-box')).toBe(true);
+    await expect(page.locator('#terminal-window')).toBeVisible();
+});
+
+test('today\'s sky can be dragged by its title bar', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'on phones every panel is a centred sheet');
+    // The big size is where the panels are zoomed.
+    for (const viewport of [{ width: 1366, height: 768 }, { width: 2560, height: 1440 }]) {
+        await page.setViewportSize(viewport);
+        await page.goto('/?open=sky');
+        const box = page.locator('#sky-chart-box');
+        await expect(box).toBeVisible();
+        await box.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+        const before = await box.boundingBox();
+        const x = before.x + before.width / 2;
+        const y = before.y + 12;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x - 120, y + 40, { steps: 4 });
+        await page.mouse.up();
+        const after = await box.boundingBox();
+        expect(Math.abs(after.x - before.x + 120)).toBeLessThanOrEqual(2);
+        expect(Math.abs(after.y - before.y - 40)).toBeLessThanOrEqual(2);
+    }
+});
+
 test('the lists menu lists favorite movies last in movies and art last overall', async ({ page }) => {
     await page.goto('/');
     const root = page.locator('#lists-menu-root');

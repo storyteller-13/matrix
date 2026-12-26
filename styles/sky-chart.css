@@ -87,6 +87,10 @@
     .sky-chart-side { display:flex; flex-direction:column; }
     .sky-chart-box .sky-planet-list { flex:1 1 auto; align-content:space-between; }
 }
+/* Desktop: the title bar drags the window; it reaches the box's edges so it is easy to grab. */
+@media (min-width:769px) and (min-height:501px) {
+    .sky-chart-box-header { margin:-8px -8px 0; padding:8px 8px 6px; cursor:move; user-select:none; -webkit-user-select:none; touch-action:none; }
+}
 /* Short desktop screens: a tighter planet list, so the side column fits next to the wheel. */
 @media (min-width:769px) and (max-height:720px) {
     .sky-chart-box .sky-chart-side { padding:8px; }
@@ -119,10 +123,3 @@ html.matrix-theme .sky-chart .sky-chart-center { fill:var(--mx-bright); stroke:n
 html.matrix-theme .sky-chart-asc { letter-spacing:-.04em; word-spacing:-.1em; }
 @media (hover:hover) { .sky-chart-box:hover { transform:none; translate:-50% 0; scale:1; } }
 @media (prefers-reduced-motion:reduce) { .sky-chart-box { animation:none; } .sky-chart-box::before { animation:none; } }
-/* Desktops up to 1440px wide or 1060px tall: today's sky is bigger than the free middle of the desktop
-   (it would cover tarot, love and the side panels), so it opens as a focused sheet above them, with the
-   desktop dimmed behind it (the top bar stays clear). */
-@media (min-width:769px) and (max-width:1440px) and (min-height:501px), (min-width:769px) and (min-height:501px) and (max-height:1060px) {
-    .sky-chart-box { z-index:1500; box-shadow:0 0 0 100vmax rgba(255,240,246,.62), 0 8px 32px rgba(180,100,130,.35), inset 0 1px 0 rgba(255,255,255,.1); }
-    html.matrix-theme .sky-chart-box.sky-chart-box { box-shadow:0 0 0 100vmax rgba(0,0,0,.62) !important; }
-}

@@ -20,6 +20,13 @@ const SOUNDTRACK_2027 = {
                 { id: 'Huezj5_-264', title: 'into the red (fejká + vraell)' },
             ]
         },
+        {
+            id: 'maia says the future is about friendship',
+            name: 'maia says the future is all about friendship',
+            songs: [
+                { id: '820GYOzbflU', title: 'stand by me (stephen wilson jr)' },
+            ]
+        },
 
         {
             id: 'life around our beautiful planet ➜ california',

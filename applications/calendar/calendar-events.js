@@ -1062,13 +1062,6 @@ window.CALENDAR_EVENTS = [
         label: 'merry xmas',
         icon: '🎄'
     },
-    {
-        date: '2026-12-18',
-        type: 'valentines',
-        label: 'world cute lovely coffee day',
-        icon: '☕'
-    },
-
     // 2027
     {
         date: '2027-12-21',

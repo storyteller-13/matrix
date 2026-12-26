@@ -86,6 +86,8 @@ class SkyPanel {
         this.selectedDate = this.todayDateKey();
         this.dayCache = new Map();
         this.requestSequence = 0;
+        this.dragX = 0;
+        this.dragY = 0;
         this.init();
     }
 
@@ -108,6 +110,7 @@ class SkyPanel {
             if (this.lastSky) this.displaySky(this.lastSky, this.ascendantDate(this.selectedDate));
             else this.showError();
         });
+        this.setupDragging();
         this.updateDateControls();
         this.loadSky();
     }
@@ -181,6 +184,58 @@ class SkyPanel {
 
     isMobile() {
         return isNarrowViewport();
+    }
+
+    /** Drag by the title bar, like the windows. Phones keep the centred sheet. */
+    setupDragging() {
+        const box = this.getBox();
+        const header = box?.querySelector('.sky-chart-box-header');
+        if (!header) return;
+        let last = null;
+        header.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 || this.isMobile() || e.target.closest('button, a')) return;
+            e.preventDefault();
+            last = { id: e.pointerId, x: e.clientX, y: e.clientY, offsetX: this.dragX, offsetY: this.dragY };
+            header.setPointerCapture?.(e.pointerId);
+        });
+        header.addEventListener('pointermove', (e) => {
+            if (!last || e.pointerId !== last.id) return;
+            this.moveBox(last.offsetX + e.clientX - last.x, last.offsetY + e.clientY - last.y);
+        });
+        const end = (e) => { if (e.pointerId === last?.id) last = null; };
+        header.addEventListener('pointerup', end);
+        header.addEventListener('pointercancel', end);
+        window.addEventListener('resize', () => {
+            if (this.isMobile()) this.resetPosition();
+            else if (this.isOpen() && (this.dragX || this.dragY)) this.moveBox(this.dragX, this.dragY);
+        });
+    }
+
+    /** Moves the box to an offset (screen pixels) from its centred place, kept between the top bar, the dock and the sides. */
+    moveBox(x, y) {
+        const box = this.getBox();
+        if (!box) return;
+        const rect = box.getBoundingClientRect();
+        const homeX = rect.left - this.dragX;
+        const homeY = rect.top - this.dragY;
+        const wm = window.WindowManager;
+        const padding = wm?.viewportPadding ?? 12;
+        const top = wm?.getSafeTopY() ?? padding;
+        const bottom = wm?.getSafeBottomY() ?? window.innerHeight - padding;
+        const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+        this.dragX = clamp(x, padding - homeX, window.innerWidth - padding - rect.width - homeX);
+        this.dragY = clamp(y, top - homeY, bottom - rect.height - homeY);
+        // Big screens zoom the panels, and a transform is drawn in zoomed pixels.
+        const zoom = box.currentCSSZoom || 1;
+        box.style.transform = `translate(${this.dragX / zoom}px, ${this.dragY / zoom}px)`;
+    }
+
+    /** Back to the centre, as windows do each time they open. */
+    resetPosition() {
+        this.dragX = 0;
+        this.dragY = 0;
+        const box = this.getBox();
+        if (box) box.style.transform = '';
     }
 
     planetLabel(key) {
@@ -507,6 +562,7 @@ class SkyPanel {
         if (!box) return;
         // A close still fading out must not hide the panel again once it has been reopened.
         clearTimeout(this.hideTimer);
+        if (!this.isOpen()) this.resetPosition();
         box.style.display = 'block';
         box.classList.remove('is-closing');
         // Matrix mode hides today's panels unless they carry matrix-open; the menu click adds it, but

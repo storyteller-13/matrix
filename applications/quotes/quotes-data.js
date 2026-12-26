@@ -934,6 +934,9 @@ window.QUOTES = [
     { text: 'if you consider yourself a serious researcher, it’s essential to read the original sources.', author: 'marina von steinkirch', type: 'friends' },
     { text: 'i really really really cannot stand fake people.', author: 'marina von steinkirch', type: 'friends' },
     { text: 'perhaps one of the things people get most wrong about me is that i have a very capricornian sense of humor about everything.', author: 'marina von steinkirch', type: 'friends' },
+    { text: 'one day, it becomes absolutely clear in every thought inside of your brain that the only sane choice left is to simply leave.', author: 'marina von steinkirch', type: 'friends' },
+    { text: 'underdogs should always have a chance to win in a fair society. this principle gives us two sociological measures.', author: 'marina von steinkirch', type: 'friends' },
+    { text: 'the truth is perfectly symmetric from all sides.', author: 'marina von steinkirch', type: 'friends' },
     // rules of fame series
     { text: 'rule #1 of fame: it\'s a never-ending mixture of excruciating pain and heavy dopamine hits to your ego.', author: 'marina von steinkirch', type: 'friends' },
     { text: 'rule #2 of fame: there will never be any privacy anymore unless you find a way to become unfamous again.', author: 'marina von steinkirch', type: 'friends' },
